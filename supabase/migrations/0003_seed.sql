@@ -17,7 +17,7 @@ insert into auth.users (
 )
 select
   '00000000-0000-0000-0000-000000000000',
-  v.id,
+  v.id::uuid,
   'authenticated',
   'authenticated',
   v.email,
@@ -42,7 +42,7 @@ from (values
   ('22222222-2222-4222-8222-000000000007','noel.bautista@citadel.test','Noel Bautista'),
   ('22222222-2222-4222-8222-000000000008','sheila.navarro@citadel.test','Sheila Navarro'),
   ('22222222-2222-4222-8222-000000000009','paolo.villanueva@citadel.test','Paolo Villanueva'),
-  ('22222222-2222-4222-8222-00000000010','diana.rosales@citadel.test','Diana Rosales'),
+  ('22222222-2222-4222-8222-000000000010','diana.rosales@citadel.test','Diana Rosales'),
   ('33333333-3333-4333-8333-000000000001','admin@citadel.test','Citadel Admin')
 ) as v(id, email, full_name);
 

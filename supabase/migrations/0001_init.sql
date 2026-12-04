@@ -574,7 +574,7 @@ as $$
 declare
   v_requested text := coalesce(new.raw_user_meta_data ->> 'role', 'tenant');
 begin
-  insert into public.profiles (id, full_name, avatar_url, phone, role)
+  insert into public.profiles (id, full_name, avatar_url, role)
   values (
     new.id,
     coalesce(new.raw_user_meta_data ->> 'full_name', split_part(coalesce(new.email, ''), '@', 1)),
