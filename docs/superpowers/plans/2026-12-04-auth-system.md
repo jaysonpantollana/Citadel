@@ -52,9 +52,11 @@ src/lib/auth/
 ├── schemas.ts        # zod schemas + shared password rules
 ├── types.ts          # AuthService, AuthUser, AuthSession, AuthProfile, AuthError, StorageMode
 ├── mockAuth.ts       # MockAuthService (localStorage seed, MOCK_PASSWORD)
+│   ├── service.ts        # createAuthService() — VITE_USE_MOCK switch
 ├── supabaseAuth.ts   # SupabaseAuthService (thin wrapper)
 ├── client.ts         # getSupabaseClient() singleton
-└── AuthContext.tsx   # AuthProvider + useAuth() state machine
+├── AuthContext.tsx   # AuthProvider + useAuth() state machine
+│   └── index.ts          # barrel (added for consumer imports)
 src/components/auth/
 ├── AuthModal.tsx     # dialog with sign_in | register tabs
 ├── RequireAuth.tsx   # route guard
@@ -83,6 +85,14 @@ export interface AuthUser {
   email: string;
   emailConfirmed: boolean;
   createdAt: string;
+  /**
+   * Mirrors Supabase's `raw_app_meta_data`, written by the signup trigger.
+   * AuthContext resolution reads this FIRST; it is the only copy of
+   * account_type that never comes from a client claim.
+   */
+  app_metadata?: {
+    account_type?: AccountType;
+  };
 }
 export interface AuthSession {
   user: AuthUser;
@@ -134,6 +144,12 @@ export interface AuthService {
   resetPassword(email: string): Promise<void>;
   resendConfirmation(email: string): Promise<void>;
   getSession(): Promise<AuthSession | null>;
+  /**
+   * Fetch the profile row for a user id (tenant_profiles / landlord_profiles).
+   * Used by AuthContext's profile-membership fallback when app_metadata is
+   * missing. Returns null when no row exists.
+   */
+  getProfile(userId: string): Promise<AuthProfile | null>;
   onAuthChange(cb: (session: AuthSession | null) => void): () => void;
   exchangeCodeForSession(code: string): Promise<AuthSession>;
 }

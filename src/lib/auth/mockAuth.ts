@@ -11,6 +11,7 @@ import type { Profile } from "../../types/db";
 import { authStorage, AUTH_SESSION_KEY, type StorageMode } from "./storage";
 import {
   AuthOperationError,
+  type AccountType,
   type AuthProfile,
   type AuthService,
   type AuthSession,
@@ -35,9 +36,8 @@ interface MockSeed {
   profiles: AuthProfile[];
 }
 
-/** MockAuthService adds test/profile helpers on top of the shared contract. */
+/** MockAuthService adds test helpers on top of the shared contract. */
 export interface MockAuthService extends AuthService {
-  getProfile(userId: string): Promise<AuthProfile | null>;
   /** Test hook: last confirmation code issued by signUp (mock has no real email). */
   getLastIssuedCodeForTests(): string | null;
 }
@@ -140,14 +140,32 @@ export function resetMockAuthState(
   }
 }
 
-function userFrom(seed: SeedUser, storageMode: StorageMode): AuthSession {
+/**
+ * Builds a session for a seed user. `accountType` mirrors what the Supabase
+ * signup trigger writes into raw_app_meta_data, so the mock exercises the
+ * same app_metadata-first resolution path as production.
+ */
+function userFrom(
+  seedUser: SeedUser,
+  storageMode: StorageMode,
+  accountType?: AccountType,
+): AuthSession {
   const user: AuthUser = {
-    id: seed.id,
-    email: seed.email,
-    emailConfirmed: seed.emailConfirmed,
+    id: seedUser.id,
+    email: seedUser.email,
+    emailConfirmed: seedUser.emailConfirmed,
     createdAt: new Date().toISOString(),
+    app_metadata: accountType ? { account_type: accountType } : undefined,
   };
   return { user, storageMode };
+}
+
+/** Profile-row account type for a user id, or undefined when no row exists. */
+function profileTypeFor(
+  seed: MockSeed,
+  userId: string,
+): AccountType | undefined {
+  return seed.profiles.find((p) => p.id === userId)?.account_type;
 }
 
 /**
@@ -195,6 +213,7 @@ export function createMockAuthService(): MockAuthService {
         email: normalized,
         emailConfirmed: false,
         createdAt: new Date().toISOString(),
+        app_metadata: { account_type: input.accountType },
       };
       // needsConfirmation=true: the UI routes to the check-email screen.
       return { user, needsConfirmation: true };
@@ -213,7 +232,11 @@ export function createMockAuthService(): MockAuthService {
           "Invalid email or password",
         );
       }
-      const session = userFrom(found, input.remember ? "local" : "session");
+      const session = userFrom(
+        found,
+        input.remember ? "local" : "session",
+        profileTypeFor(seed, found.id),
+      );
       persistSession(session, input.remember);
       notify(session);
       return session;
@@ -265,6 +288,7 @@ export function createMockAuthService(): MockAuthService {
       const session = userFrom(
         found,
         authStorage.getRemember() ? "local" : "session",
+        profileTypeFor(seed, found.id),
       );
       const confirmed: AuthSession = {
         ...session,

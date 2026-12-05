@@ -6,9 +6,11 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_MAPTILER_API_KEY: string
+  readonly VITE_MAPTILER_API_KEY: string;
+  /** "true" (default) uses the mock auth provider; "false" uses Supabase. */
+  readonly VITE_USE_MOCK?: string;
 }
 
 interface ImportMeta {
-  readonly env: ImportMetaEnv
+  readonly env: ImportMetaEnv;
 }
