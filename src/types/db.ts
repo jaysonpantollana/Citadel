@@ -1,4 +1,4 @@
-// @context: Database schema types — 1:1 mirror of db/migrations/0001_init.sql
+// @context: Database schema types — 1:1 mirror of supabase/migrations/20261204134928_init.sql
 // @purpose: Single source of truth for table row shapes. mocks/db.ts and the
 //           future Supabase client share these types, so swapping mock data
 //           for live PostgREST queries requires no refactor.
@@ -13,7 +13,7 @@
 // @migration-history: v0.1.0 — added with db/ migrations (ERD + 0001/0002/0003)
 
 // ------------------------------------------------------------
-// Postgres enums (public schema, 0001_init.sql §2)
+// Postgres enums (public schema, 20261204134928_init.sql §2)
 // ------------------------------------------------------------
 export type UserRole = "tenant" | "landlord" | "admin";
 export type PropertyType =
@@ -57,7 +57,7 @@ export type NotificationType =
   | "system";
 
 // ------------------------------------------------------------
-// Table rows (public schema, 0001_init.sql §3)
+// Table rows (public schema, 20261204134928_init.sql §3)
 // ------------------------------------------------------------
 export interface Profile {
   id: string;
@@ -303,7 +303,7 @@ export interface VerificationDocument {
 }
 
 // ------------------------------------------------------------
-// Views (0001_init.sql §8)
+// Views (20261204134928_init.sql §8)
 // ------------------------------------------------------------
 export interface PropertyCard {
   id: string;
@@ -336,7 +336,7 @@ export interface PublicProfile {
 }
 
 // ------------------------------------------------------------
-// RPC contracts (0001_init.sql §7 / §9)
+// RPC contracts (20261204134928_init.sql §7 / §9)
 // ------------------------------------------------------------
 export interface CreateBookingArgs {
   p_room_id: string;

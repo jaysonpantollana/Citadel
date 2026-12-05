@@ -1,5 +1,5 @@
 -- ============================================================
--- Citadel — 0003_seed.sql
+-- Citadel — 20261204135438_seed.sql (formerly 0003_seed.sql)
 -- Realistic seed for Quezon City, Metro Manila.
 -- 1 admin, 5 landlords, 10 tenants, 12 properties, 30 rooms,
 -- bookings / payments / reviews / viewings / favorites /

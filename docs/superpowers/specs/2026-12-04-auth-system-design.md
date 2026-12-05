@@ -32,18 +32,18 @@ Citadel is an Airbnb-style boarding-house rental app for Iligan City. It current
 
 ## 2. Constraints & Assumptions
 
-| #   | Constraint / Assumption                                                                                                                                                                                                                                                                                |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| C1  | **HashRouter stays** (ADR-001). Auth URLs are `/#/auth/login?returnTo=...`. Email redirects target `/#/auth/callback`.                                                                                                                                                                                 |
-| C2  | **Existing route is `/listing/:id` (singular).** The brief says `/listings/:id`; we keep the existing singular path to avoid breaking links. Guard behavior is identical.                                                                                                                              |
-| C3  | Live Supabase already has migrations `0001_init.sql` + `0002_rls_storage.sql` applied. This work **authors** `db/migrations/0003_split_profiles.sql` plus run/verify handoff docs; the user applies it to the live project (decided 2026-12-04). No destructive SQL runs without the user in the loop. |
-| C3b | The live DB is **empty of users** (decided 2026-12-04): no `auth.users` metadata backfill is needed and the §7.2 data-migration step is a defensive no-op. No admin accounts exist today; seeding any is out of scope.                                                                                 |
-| C4  | ADR-002 mock-first: API layer falls back to mocks. `VITE_USE_MOCK` selects the `AuthService` implementation.                                                                                                                                                                                           |
-| C5  | Existing `useAuth()` consumers (App, Navbar, Profile, ManageListings, LandlordProperties, LandlordReviews, CreateListingModal, EditListingModal, ListingDetail) are migrated to the new hook shape.                                                                                                    |
-| C6  | Existing `profiles.role` data migrates: `tenant` → `tenant_profiles`, `landlord` → `landlord_profiles`, `admin` → new `admin_users` table. Written defensively so it is correct even though the table is currently empty.                                                                              |
-| C7  | zod is v4 (`^4.4.3`). Use `standardSchemaResolver` from `@hookform/resolvers` (zod v4 implements Standard Schema); `zodResolver` targets zod v3.                                                                                                                                                       |
-| C8  | Supabase email confirmation uses PKCE. `detectSessionInUrl: false`; the callback route exchanges the code explicitly (reads it from both `location.search` and the hash query to survive either append order).                                                                                         |
-| C9  | Design tokens preserved: `#17294F` (dark blue), `#2252D6` (button blue), `rounded-3xl` / `rounded-[1.5rem]` cards, neutral grays. Reuse `FocusTrap`, `ConfirmDialog`, `useFocusTrap`, `useIsAnyModalOpen`.                                                                                             |
+| #   | Constraint / Assumption                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1  | **HashRouter stays** (ADR-001). Auth URLs are `/#/auth/login?returnTo=...`. Email redirects target `/#/auth/callback`.                                                                                                                                                                                                                                                                                                                                                                                                            |
+| C2  | **Existing route is `/listing/:id` (singular).** The brief says `/listings/:id`; we keep the existing singular path to avoid breaking links. Guard behavior is identical.                                                                                                                                                                                                                                                                                                                                                         |
+| C3  | Live Supabase has migrations `20261204134928_init.sql` + `20261204134937_rls_storage.sql` + `20261204135438_seed.sql` applied (verified 2026-12-04; originally recorded as already-applied, which was inaccurate — the DB was empty and they were applied during that session via the Supabase MCP). This work **authors** `supabase/migrations/<timestamp>_split_profiles.sql` plus run/verify handoff docs; the user applies it to the live project (decided 2026-12-04). No destructive SQL runs without the user in the loop. |
+| C3b | The live DB **had no users** when this design was written; on 2026-12-04 `0003_seed` was applied, so it now holds **16 users** (1 admin, 5 landlords, 10 tenants). The §7.2 data-migration step is therefore **not** a no-op — it must move real rows. Re-verify counts before applying. No admin accounts existed at design time; one is now seeded.                                                                                                                                                                             |
+| C4  | ADR-002 mock-first: API layer falls back to mocks. `VITE_USE_MOCK` selects the `AuthService` implementation.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| C5  | Existing `useAuth()` consumers (App, Navbar, Profile, ManageListings, LandlordProperties, LandlordReviews, CreateListingModal, EditListingModal, ListingDetail) are migrated to the new hook shape.                                                                                                                                                                                                                                                                                                                               |
+| C6  | Existing `profiles.role` data migrates: `tenant` → `tenant_profiles`, `landlord` → `landlord_profiles`, `admin` → new `admin_users` table. Written defensively so it is correct regardless of row count; note the table holds 16 seeded rows as of 2026-12-04 (was empty when this design was written).                                                                                                                                                                                                                           |
+| C7  | zod is v4 (`^4.4.3`). Use `standardSchemaResolver` from `@hookform/resolvers` (zod v4 implements Standard Schema); `zodResolver` targets zod v3.                                                                                                                                                                                                                                                                                                                                                                                  |
+| C8  | Supabase email confirmation uses PKCE. `detectSessionInUrl: false`; the callback route exchanges the code explicitly (reads it from both `location.search` and the hash query to survive either append order).                                                                                                                                                                                                                                                                                                                    |
+| C9  | Design tokens preserved: `#17294F` (dark blue), `#2252D6` (button blue), `rounded-3xl` / `rounded-[1.5rem]` cards, neutral grays. Reuse `FocusTrap`, `ConfirmDialog`, `useFocusTrap`, `useIsAnyModalOpen`.                                                                                                                                                                                                                                                                                                                        |
 
 ---
 
@@ -335,7 +335,7 @@ SPA state does not survive the trip to the email inbox, so cross-email state liv
 
 ---
 
-## 7. SQL Migration — `db/migrations/0003_split_profiles.sql`
+## 7. SQL Migration — `supabase/migrations/<timestamp>_split_profiles.sql`
 
 ### 7.1 New tables
 
@@ -364,7 +364,7 @@ CREATE TABLE landlord_profiles (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
--- verification_status enum: pending | approved | rejected (exists from 0001)
+-- verification_status enum: pending | approved | rejected (exists from 20261204134928_init.sql)
 ```
 
 ### 7.2 Data migration
@@ -484,7 +484,7 @@ LANGUAGE sql SECURITY DEFINER STABLE SET search_path = public AS $$
       JOIN properties p ON p.id = b.property_id
       WHERE p.owner_id = p_landlord
         AND b.tenant_id = auth.uid()
-        AND b.status IN (/* active/confirmed literals read from 0001_init.sql */)
+        AND b.status IN (/* active/confirmed literals read from 20261204134928_init.sql */)
     ) $$;
 GRANT EXECUTE ON FUNCTION landlord_phone_for_tenant(uuid) TO authenticated;
 ```
@@ -542,7 +542,7 @@ REVOKE EXECUTE ON FUNCTION approve_landlord(uuid), reject_landlord(uuid)
 `FavoritesPage.tsx`, `MessagesPage.tsx`, `BookingsPage.tsx` (mock-backed, tenant), `src/pages/landlord/DashboardPage.tsx` + tab components `LandlordBookingsTab.tsx`, `LandlordMessagesTab.tsx` (mock-backed, landlord — Listings/Profile tabs reuse existing `LandlordProperties` / `LandlordProfile` content)
 
 **New — other:**
-`db/migrations/0003_split_profiles.sql`, `.env.example`
+`supabase/migrations/<timestamp>_split_profiles.sql`, `.env.example`
 
 **Modified:**
 `src/App.tsx` (routes + guards), `src/components/Navbar.tsx` (ModeToggle, new `useAuth`), `src/components/AuthModal.tsx` (rewritten → `src/components/auth/AuthModal.tsx`), `src/lib/AuthContext.tsx` (replaced by `src/lib/auth/`), `src/pages/ListingDetail.tsx` (guard + read-only landlord), `src/pages/Profile.tsx`, `src/pages/ManageListings.tsx`, `src/pages/LandlordProperties.tsx`, `src/pages/LandlordReviews.tsx`, `src/components/CreateListingModal.tsx`, `src/components/EditListingModal.tsx` (new `useAuth` shape), `package.json`
@@ -604,7 +604,7 @@ Dev/test: `vitest`, `@testing-library/react`, `@testing-library/user-event` alre
 ## 11. Deliverables Checklist
 
 1. ✅ This plan — routes table (§3) + Mermaid auth state diagram (§4).
-2. ⬜ `db/migrations/0003_split_profiles.sql` (§7) — **authored + dry-run verified on a scratch DB, handed off for the user to apply live** (no live destructive run by the builder).
+2. ⬜ `supabase/migrations/<timestamp>_split_profiles.sql` (§7) — **authored + dry-run verified on a scratch DB, handed off for the user to apply live** (no live destructive run by the builder).
 3. ⬜ All code files in full (§8), strict TS, no `any`, no placeholders.
 4. ⬜ `.env.example` + Supabase dashboard settings guide (Site URL, Redirect URLs incl. `/#/auth/callback`, email confirmation, anon key) + **migration run/verify instructions**.
 5. ⬜ Manual test checklist (§10 SQL section expanded into a standalone checklist, incl. `approve_landlord` step).

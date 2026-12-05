@@ -1,7 +1,7 @@
 -- ============================================================
--- Citadel — 0002_rls_storage.sql
+-- Citadel — 20261204134937_rls_storage.sql (formerly 0002_rls_storage.sql)
 -- Row Level Security for EVERY table + storage buckets & policies.
--- Depends on 0001_init.sql (helpers is_admin(), can_read_property(), …).
+-- Depends on 20261204134928_init.sql (helpers is_admin(), can_read_property(), …).
 -- ============================================================
 
 -- ------------------------------------------------------------

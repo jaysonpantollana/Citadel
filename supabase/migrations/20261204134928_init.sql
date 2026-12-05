@@ -1,6 +1,6 @@
 -- ============================================================
 -- Citadel — Boarding House / Room / Bedspace Rentals
--- 0001_init.sql — core schema
+-- 20261204134928_init.sql — core schema (formerly 0001_init.sql)
 -- Runs top-to-bottom in the Supabase SQL editor with zero errors.
 -- Order: extensions → enums → tables → constraints → indexes
 --        → triggers → functions → views

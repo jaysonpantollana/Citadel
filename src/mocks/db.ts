@@ -1,4 +1,4 @@
-// @context: Typed mock database — 1:1 mirror of db/migrations/0003_seed.sql
+// @context: Typed mock database — 1:1 mirror of supabase/migrations/20261204135438_seed.sql
 // @purpose: Frontend starts on these mocks; every row uses the exact types in
 //           src/types/db.ts, so swapping to Supabase (same queries, same
 //           shapes) requires no refactor — only replacing the data source.
@@ -2400,7 +2400,7 @@ export const verification_documents: VerificationDocument[] = [
 ];
 
 // ------------------------------------------------------------
-// Seed §18 + view property_cards (0001_init.sql §8)
+// Seed §18 + view property_cards (20261204134928_init.sql §8)
 // Only published, non-deleted properties appear in the public card view.
 // ------------------------------------------------------------
 export const property_cards: PropertyCard[] = properties
