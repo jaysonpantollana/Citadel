@@ -1,4 +1,4 @@
- // @context: ESLint configuration — code quality + code review automation
+// @context: ESLint configuration — code quality + code review automation
 // @purpose: Enforces coding standards, catches unused vars, strict any usage, and hook dependency completeness
 // @purpose: Serves as automated code review checklist — these rules are enforced in CI
 // @purpose: Review checklist (cross-reference with automated rules):
@@ -12,31 +12,43 @@
 // @dependencies: @eslint/js, typescript-eslint, eslint-plugin-react, eslint-plugin-react-hooks
 // @owner: Core team
 
-import js from '@eslint/js';
-import globals from 'globals';
-import reactHooks from 'eslint-plugin-react-hooks';
-import react from 'eslint-plugin-react';
-import tseslint from 'typescript-eslint';
+import js from "@eslint/js";
+import globals from "globals";
+import reactHooks from "eslint-plugin-react-hooks";
+import react from "eslint-plugin-react";
+import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ['dist'] },
+  {
+    ignores: [
+      "dist",
+      // Nested independent projects — each has its own package.json, lint
+      // script and (for codex-orchestrator/api) its own eslint.config.js.
+      // Root `eslint .` must not lint them with the app's rules.
+      "codex-orchestrator/**",
+      ".opencode/**",
+    ],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
-    files: ['**/*.{ts,tsx}'],
+    files: ["**/*.{ts,tsx}"],
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
     },
     plugins: {
-      'react-hooks': reactHooks,
+      "react-hooks": reactHooks,
       react,
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      'react-hooks/set-state-in-effect': 'off',
-      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
-      '@typescript-eslint/no-explicit-any': 'warn',
-      'react-hooks/exhaustive-deps': 'warn',
+      "react-hooks/set-state-in-effect": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
+      "@typescript-eslint/no-explicit-any": "warn",
+      "react-hooks/exhaustive-deps": "warn",
     },
-  }
+  },
 );
