@@ -1,28 +1,29 @@
-// @context: AuthModal — accessible sign-in / create-account dialog (plan T5.4)
-// @purpose: The single auth surface the app opens. Sign-in and register share
-//           one dialog, one focus trap, and the same generic error copy
-//           (mapAuthError) so a rejection can never reveal whether an email
-//           is registered (invalid_credentials is the same string for an
-//           unknown email and a wrong password — types.ts invariant).
-// @behavior: Tabs are local state (`mode` preselects; the user may still
-//           switch). The two useForms hooks live on this component while the
-//           <form> elements are keyed per tab, so field values survive a tab
-//           switch but each form mounts with a clean DOM. The focus trap is
-//           keyed by tab too: its first/last focusable elements are captured
-//           once on mount, so it must remount when the DOM changes — the
-//           selected tab is re-focused afterwards (ARIA tab pattern).
-// @behavior: On success: sanitized returnTo -> navigate(replace), else close.
-//           Register needing email confirmation -> /auth/check-email with
-//           state.email (T6.2 CheckEmailPage contract).
-// @invariant: dialog aria-label always equals the visible heading text, and
-//           exactly one heading exists inside the dialog.
+// @context: AuthModal — the shared sign-in / registration dialog (plan T5.3)
+// @purpose: One accessible surface serves every auth entry point (listing
+//           click, header, landlord routes), differing only by `account` and
+//           by the `returnTo` the caller wants restored afterwards.
+// @behavior: Tabs are local state seeded from `mode`; both react-hook-form
+//           instances are created unconditionally (hooks rule) but only the
+//           active form renders. Every rejection is funnelled through
+//           mapAuthError so no service message can reveal whether an email
+//           exists. On success the modal navigates to the sanitized returnTo
+//           with replace:true and always closes.
+// @invariant: The account type comes from the `account` prop — it is never a
+//             user-editable field, so a client cannot self-declare as landlord.
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
 import { FocusTrap } from "../ui/FocusTrap";
+import {
+  ErrorBanner,
+  PasswordField,
+  StrengthMeter,
+  SubmitButton,
+} from "./AuthFormControls";
 import { useAuth } from "../../lib/auth/AuthContext";
 import { mapAuthError } from "../../lib/auth/errors";
 import { sanitizeReturnTo } from "../../lib/auth/returnTo";
@@ -31,413 +32,433 @@ import {
   signInSchema,
   type RegisterFormValues,
   type SignInFormInput,
+  type SignInFormValues,
 } from "../../lib/auth/schemas";
-import {
-  ErrorBanner,
-  PasswordField,
-  StrengthMeter,
-  SubmitButton,
-} from "./AuthFormControls";
 
-export type AuthMode = "sign_in" | "register";
+export type AuthTab = "sign_in" | "register";
+export type AuthAccount = "tenant" | "landlord";
 
 export interface AuthModalProps {
   isOpen: boolean;
-  onClose: () => void;
-  /** Selects register rules (landlord phone required) and the account claim. */
-  account?: "tenant" | "landlord";
-  /** Preselects the tab; the user can still switch inside the modal. */
-  mode?: AuthMode;
-  /** Post-auth redirect target; sanitized before navigating. */
+  /** Initial tab; the modal owns tab state from then on. */
+  mode?: AuthTab;
+  /** Account type being registered — never a form field. */
+  account?: AuthAccount;
+  /** Same-origin path to restore after a successful sign-in. */
   returnTo?: string;
-  /** Fires when the user picks the other tab (pages may sync their URL). */
-  onSwitchMode?: (mode: AuthMode) => void;
+  onClose: () => void;
+  /** Notified when the user picks the other tab (pages may sync their URL). */
+  onSwitchMode?: (tab: AuthTab) => void;
 }
 
-const inputClass =
-  "w-full rounded-xl border border-neutral-200 bg-neutral-100 px-4 py-3 text-base font-medium text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent focus:bg-white transition-all";
+const fieldClass =
+  "w-full px-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium";
 
-const labelClass = "text-sm font-medium text-neutral-700";
-const fieldErrorClass = "text-xs font-medium text-red-600";
+const labelClass = "block text-sm font-medium text-neutral-700 mb-1";
+
+const fieldErrorClass = "block text-xs text-red-600 mt-1";
 
 function tabClass(active: boolean): string {
-  return `rounded-lg py-2 text-sm transition-colors ${
+  return `flex-1 rounded-lg py-2 text-sm font-bold transition-colors ${
     active
-      ? "bg-white text-[#2252D6] font-bold shadow-sm"
-      : "text-neutral-500 font-medium"
+      ? "bg-white text-[#17294F] shadow-sm"
+      : "text-neutral-500 hover:text-neutral-700"
   }`;
 }
 
 export function AuthModal({
   isOpen,
-  onClose,
+  mode = "sign_in",
   account = "tenant",
-  mode,
   returnTo,
+  onClose,
   onSwitchMode,
 }: AuthModalProps) {
-  const { signIn, signUp } = useAuth();
   const navigate = useNavigate();
+  const { signIn, signUp } = useAuth();
 
-  const [tab, setTab] = useState<AuthMode>(mode ?? "sign_in");
+  const [tab, setTab] = useState<AuthTab>(mode);
   const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  // Set when registration succeeded but the address still needs confirming.
+  const [pendingConfirmation, setPendingConfirmation] = useState<string | null>(
+    null,
+  );
 
-  const signInForm = useForm<SignInFormInput>({
+  const signInEmailId = useId();
+  const registerEmailId = useId();
+  const registerNameId = useId();
+  const registerPhoneId = useId();
+  const registerBusinessId = useId();
+
+  const signInForm = useForm<SignInFormInput, unknown, SignInFormValues>({
     resolver: zodResolver(signInSchema),
     defaultValues: { email: "", password: "", remember: true },
   });
-  const registerForm = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-      fullName: "",
-      accountType: account,
-      phone: "",
-      businessName: "",
+
+  const registerForm = useForm<RegisterFormValues, unknown, RegisterFormValues>(
+    {
+      resolver: zodResolver(registerSchema),
+      defaultValues: {
+        email: "",
+        password: "",
+        fullName: "",
+        accountType: account,
+        phone: "",
+        businessName: "",
+      },
     },
-  });
+  );
 
-  const signInTabRef = useRef<HTMLButtonElement>(null);
-  const registerTabRef = useRef<HTMLButtonElement>(null);
+  const signInPassword = signInForm.watch("password");
+  const registerPassword = registerForm.watch("password");
 
-  // Reactive password value for the strength meter — useWatch is the
-  // memoizable RHF API (render-time watch() trips the React Compiler).
-  const registerPassword = useWatch({
-    control: registerForm.control,
-    name: "password",
-  });
-
-  // Keep the preselected tab in sync when the page-level `mode` prop changes.
+  // The focus trap re-arms whenever its escape handler changes identity, which
+  // would steal focus on every keystroke if we handed it an inline closure.
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
-    if (mode) setTab(mode);
-  }, [mode]);
+    onCloseRef.current = onClose;
+  }, [onClose]);
+  const handleClose = useCallback(() => {
+    onCloseRef.current();
+  }, []);
 
-  // The focus trap remounts with the tab (key below), which briefly drops
-  // focus to the close button; return it to the selected tab per the ARIA
-  // tab pattern. On a closed modal the refs are null, so this is a no-op.
-  useEffect(() => {
-    (tab === "sign_in" ? signInTabRef : registerTabRef).current?.focus();
-  }, [tab]);
+  const handleSwitchMode = useCallback(
+    (next: AuthTab) => {
+      setTab(next);
+      setFormError(null);
+      onSwitchMode?.(next);
+    },
+    [onSwitchMode],
+  );
 
-  const finishSuccess = () => {
-    const target = returnTo ? sanitizeReturnTo(returnTo) : null;
+  const finish = useCallback(() => {
+    const target = sanitizeReturnTo(returnTo);
     if (target) navigate(target, { replace: true });
-    onClose();
-  };
+    handleClose();
+  }, [returnTo, navigate, handleClose]);
 
-  const onSignInSubmit = signInForm.handleSubmit(async (values) => {
+  const handleSignIn = signInForm.handleSubmit(async (values) => {
     setFormError(null);
+    setSubmitting(true);
     try {
       await signIn({
         email: values.email,
         password: values.password,
-        // default(true) in the schema; ?? true keeps the input type honest.
-        remember: values.remember ?? true,
+        remember: values.remember,
       });
-      finishSuccess();
-    } catch (error) {
-      setFormError(mapAuthError(error, "sign_in"));
+      finish();
+    } catch (err) {
+      setFormError(mapAuthError(err));
+    } finally {
+      setSubmitting(false);
     }
   });
 
-  const onRegisterSubmit = registerForm.handleSubmit(async (values) => {
+  const handleRegister = registerForm.handleSubmit(async (values) => {
     setFormError(null);
+    setSubmitting(true);
     try {
+      const phone = values.phone?.trim();
+      const businessName = values.businessName?.trim();
       const result = await signUp({
         email: values.email,
         password: values.password,
         fullName: values.fullName,
-        accountType: account,
-        phone: values.phone?.trim() || undefined,
-        businessName: values.businessName?.trim() || undefined,
+        accountType: values.accountType,
+        phone: phone ? phone : undefined,
+        businessName: businessName ? businessName : undefined,
       });
       if (result.needsConfirmation) {
-        navigate("/auth/check-email", { state: { email: values.email } });
-        onClose();
+        setPendingConfirmation(values.email);
         return;
       }
-      finishSuccess();
-    } catch (error) {
-      setFormError(mapAuthError(error, "sign_up"));
+      finish();
+    } catch (err) {
+      setFormError(mapAuthError(err));
+    } finally {
+      setSubmitting(false);
     }
   });
 
-  const selectTab = (next: AuthMode) => {
-    if (next === tab) return;
-    setTab(next);
-    setFormError(null);
-    signInForm.clearErrors();
-    registerForm.clearErrors();
-    onSwitchMode?.(next);
-  };
-
   if (!isOpen) return null;
 
-  const isSignIn = tab === "sign_in";
-  const heading = isSignIn ? "Sign in" : "Create account";
-  const signInErrors = signInForm.formState.errors;
-  const registerErrors = registerForm.formState.errors;
+  const heading = pendingConfirmation
+    ? "Check your email"
+    : tab === "sign_in"
+      ? "Welcome back"
+      : "Create your account";
 
-  return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
+  const subtitle = pendingConfirmation
+    ? null
+    : tab === "sign_in"
+      ? account === "landlord"
+        ? "Sign in to manage your listings."
+        : "Sign in to continue to Citadel."
+      : account === "landlord"
+        ? "Create a landlord account to list your property."
+        : "Create an account to start booking.";
+
+  const forgotPasswordPath =
+    account === "landlord"
+      ? "/landlord/forgot-password"
+      : "/auth/forgot-password";
+
+  const signInFormElement = (
+    <form noValidate onSubmit={handleSignIn} className="flex flex-col gap-4">
+      <div>
+        <label htmlFor={signInEmailId} className={labelClass}>
+          Email
+        </label>
+        <input
+          id={signInEmailId}
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          className={fieldClass}
+          {...signInForm.register("email")}
+        />
+        {signInForm.formState.errors.email && (
+          <span className={fieldErrorClass}>
+            {signInForm.formState.errors.email.message}
+          </span>
+        )}
+      </div>
+
+      <div>
+        <PasswordField
+          autoComplete="current-password"
+          {...signInForm.register("password")}
+        />
+        {signInForm.formState.errors.password && (
+          <span className={fieldErrorClass}>
+            {signInForm.formState.errors.password.message}
+          </span>
+        )}
+        <StrengthMeter password={signInPassword} />
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        <label className="flex items-center gap-2 text-sm text-neutral-600">
+          <input
+            type="checkbox"
+            className="h-4 w-4 rounded border-neutral-300 focus:ring-[#17294F]"
+            {...signInForm.register("remember")}
+          />
+          Remember me
+        </label>
+        <Link
+          to={forgotPasswordPath}
+          className="text-sm font-medium text-[#2252D6] hover:underline"
+        >
+          Forgot password?
+        </Link>
+      </div>
+
+      <SubmitButton loading={submitting}>Sign in</SubmitButton>
+    </form>
+  );
+
+  const registerFormElement = (
+    <form noValidate onSubmit={handleRegister} className="flex flex-col gap-4">
+      <div>
+        <label htmlFor={registerNameId} className={labelClass}>
+          Full name
+        </label>
+        <input
+          id={registerNameId}
+          type="text"
+          autoComplete="name"
+          placeholder="Juan dela Cruz"
+          required
+          className={fieldClass}
+          {...registerForm.register("fullName")}
+        />
+        {registerForm.formState.errors.fullName && (
+          <span className={fieldErrorClass}>
+            {registerForm.formState.errors.fullName.message}
+          </span>
+        )}
+      </div>
+
+      <div>
+        <label htmlFor={registerEmailId} className={labelClass}>
+          Email
+        </label>
+        <input
+          id={registerEmailId}
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          required
+          className={fieldClass}
+          {...registerForm.register("email")}
+        />
+        {registerForm.formState.errors.email && (
+          <span className={fieldErrorClass}>
+            {registerForm.formState.errors.email.message}
+          </span>
+        )}
+      </div>
+
+      <div>
+        <PasswordField
+          autoComplete="new-password"
+          {...registerForm.register("password")}
+        />
+        {registerForm.formState.errors.password && (
+          <span className={fieldErrorClass}>
+            {registerForm.formState.errors.password.message}
+          </span>
+        )}
+        <StrengthMeter password={registerPassword} />
+      </div>
+
+      <div>
+        <label htmlFor={registerPhoneId} className={labelClass}>
+          Phone number
+        </label>
+        <input
+          id={registerPhoneId}
+          type="tel"
+          autoComplete="tel"
+          placeholder="+63 9XX XXX XXXX"
+          required={account === "landlord"}
+          className={fieldClass}
+          {...registerForm.register("phone")}
+        />
+        {registerForm.formState.errors.phone && (
+          <span className={fieldErrorClass}>
+            {registerForm.formState.errors.phone.message}
+          </span>
+        )}
+      </div>
+
+      {account === "landlord" && (
+        <div>
+          <label htmlFor={registerBusinessId} className={labelClass}>
+            Business name (optional)
+          </label>
+          <input
+            id={registerBusinessId}
+            type="text"
+            autoComplete="organization"
+            placeholder="Santos Boarding House"
+            className={fieldClass}
+            {...registerForm.register("businessName")}
+          />
+          {registerForm.formState.errors.businessName && (
+            <span className={fieldErrorClass}>
+              {registerForm.formState.errors.businessName.message}
+            </span>
+          )}
+        </div>
+      )}
+
+      <SubmitButton loading={submitting}>Create account</SubmitButton>
+    </form>
+  );
+
+  return createPortal(
+    <div className="fixed inset-0 z-[1000] z-modal-backdrop flex items-center justify-center p-4">
       <div
         data-testid="auth-backdrop"
-        onClick={onClose}
+        aria-hidden="true"
+        onClick={handleClose}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
       />
-      {/* key={tab} remounts the trap so its focusable list matches the DOM. */}
       <FocusTrap
-        key={tab}
-        onClose={onClose}
+        onClose={handleClose}
         ariaLabel={heading}
-        className="relative w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl z-10"
+        className="relative w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl z-10 z-modal"
       >
+        <div className="p-8">
+          <h2 className="mb-2 text-center text-2xl font-bold font-display text-[#17294F]">
+            {heading}
+          </h2>
+
+          {pendingConfirmation !== null ? (
+            <div className="flex flex-col gap-4 text-center">
+              <p className="text-sm font-medium text-neutral-500">
+                We sent a confirmation link to{" "}
+                <span className="font-bold text-[#17294F] break-all">
+                  {pendingConfirmation}
+                </span>
+                . Confirm your address to finish creating your account.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingConfirmation(null);
+                  setFormError(null);
+                }}
+                className="text-sm font-bold text-[#2252D6] hover:underline"
+              >
+                Back to sign in
+              </button>
+            </div>
+          ) : (
+            <>
+              <p className="mb-6 text-center text-sm font-medium text-neutral-500">
+                {subtitle}
+              </p>
+
+              <div
+                role="tablist"
+                aria-label="Authentication"
+                className="mb-4 flex rounded-xl bg-neutral-100 p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  id="auth-tab-sign-in"
+                  aria-selected={tab === "sign_in"}
+                  aria-controls="auth-panel"
+                  onClick={() => handleSwitchMode("sign_in")}
+                  className={tabClass(tab === "sign_in")}
+                >
+                  Sign in
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="auth-tab-register"
+                  aria-selected={tab === "register"}
+                  aria-controls="auth-panel"
+                  onClick={() => handleSwitchMode("register")}
+                  className={tabClass(tab === "register")}
+                >
+                  Create account
+                </button>
+              </div>
+
+              <ErrorBanner message={formError ?? undefined} />
+
+              <div
+                role="tabpanel"
+                id="auth-panel"
+                aria-labelledby={
+                  tab === "sign_in" ? "auth-tab-sign-in" : "auth-tab-register"
+                }
+                className="mt-4"
+              >
+                {tab === "sign_in" ? signInFormElement : registerFormElement}
+              </div>
+            </>
+          )}
+        </div>
+
         <button
           type="button"
-          onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 p-2 bg-neutral-100 rounded-full transition-colors z-20"
+          onClick={handleClose}
+          className="absolute right-4 top-4 z-20 rounded-full bg-neutral-100 p-2 transition-colors hover:bg-neutral-200"
         >
           <X size={20} className="text-neutral-500" aria-hidden="true" />
         </button>
-
-        <div className="p-8">
-          <h2 className="text-2xl font-bold font-display text-[#17294F] mb-1 text-center">
-            {heading}
-          </h2>
-          <p className="text-sm text-neutral-500 font-medium text-center mb-6">
-            {isSignIn
-              ? "Welcome back — sign in to continue."
-              : "Create an account to start with Citadel."}
-          </p>
-
-          <div
-            role="tablist"
-            aria-label="Authentication"
-            className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              id="auth-tab-sign-in"
-              ref={signInTabRef}
-              aria-selected={isSignIn}
-              aria-controls="auth-panel"
-              tabIndex={isSignIn ? 0 : -1}
-              onClick={() => selectTab("sign_in")}
-              className={tabClass(isSignIn)}
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="auth-tab-register"
-              ref={registerTabRef}
-              aria-selected={!isSignIn}
-              aria-controls="auth-panel"
-              tabIndex={isSignIn ? -1 : 0}
-              onClick={() => selectTab("register")}
-              className={tabClass(!isSignIn)}
-            >
-              Create account
-            </button>
-          </div>
-
-          <div
-            id="auth-panel"
-            role="tabpanel"
-            aria-labelledby={
-              isSignIn ? "auth-tab-sign-in" : "auth-tab-register"
-            }
-          >
-            {formError !== null && (
-              <div className="mb-4">
-                <ErrorBanner message={formError} />
-              </div>
-            )}
-
-            {isSignIn ? (
-              <form
-                key="sign-in"
-                noValidate
-                onSubmit={onSignInSubmit}
-                className="flex flex-col gap-4"
-              >
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="auth-sign-in-email" className={labelClass}>
-                    Email
-                  </label>
-                  <input
-                    id="auth-sign-in-email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    aria-invalid={signInErrors.email ? true : undefined}
-                    {...signInForm.register("email")}
-                    className={inputClass}
-                  />
-                  {signInErrors.email && (
-                    <p className={fieldErrorClass}>
-                      {signInErrors.email.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <PasswordField
-                    {...signInForm.register("password")}
-                    id="auth-sign-in-password"
-                    label="Password"
-                    autoComplete="current-password"
-                    placeholder="Your password"
-                  />
-                  {signInErrors.password && (
-                    <p className={fieldErrorClass}>
-                      {signInErrors.password.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between text-sm">
-                  <label
-                    htmlFor="auth-remember"
-                    className="flex items-center gap-2 font-medium text-neutral-600"
-                  >
-                    <input
-                      id="auth-remember"
-                      type="checkbox"
-                      {...signInForm.register("remember")}
-                      className="h-4 w-4 rounded border-neutral-300 accent-[#2252D6]"
-                    />
-                    Remember me
-                  </label>
-                  <Link
-                    to="/auth/forgot-password"
-                    className="font-bold text-[#2252D6]"
-                  >
-                    Forgot password?
-                  </Link>
-                </div>
-
-                <SubmitButton loading={signInForm.formState.isSubmitting}>
-                  Sign in
-                </SubmitButton>
-              </form>
-            ) : (
-              <form
-                key="register"
-                noValidate
-                onSubmit={onRegisterSubmit}
-                className="flex flex-col gap-4"
-              >
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="auth-register-full-name"
-                    className={labelClass}
-                  >
-                    Full name
-                  </label>
-                  <input
-                    id="auth-register-full-name"
-                    type="text"
-                    autoComplete="name"
-                    placeholder="Juan Dela Cruz"
-                    aria-invalid={registerErrors.fullName ? true : undefined}
-                    {...registerForm.register("fullName")}
-                    className={inputClass}
-                  />
-                  {registerErrors.fullName && (
-                    <p className={fieldErrorClass}>
-                      {registerErrors.fullName.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="auth-register-email" className={labelClass}>
-                    Email
-                  </label>
-                  <input
-                    id="auth-register-email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    aria-invalid={registerErrors.email ? true : undefined}
-                    {...registerForm.register("email")}
-                    className={inputClass}
-                  />
-                  {registerErrors.email && (
-                    <p className={fieldErrorClass}>
-                      {registerErrors.email.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="auth-register-phone" className={labelClass}>
-                    Phone number
-                  </label>
-                  <input
-                    id="auth-register-phone"
-                    type="tel"
-                    autoComplete="tel"
-                    required={account === "landlord"}
-                    placeholder="0917 123 4567"
-                    aria-invalid={registerErrors.phone ? true : undefined}
-                    {...registerForm.register("phone")}
-                    className={inputClass}
-                  />
-                  {registerErrors.phone && (
-                    <p className={fieldErrorClass}>
-                      {registerErrors.phone.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="auth-register-business"
-                    className={labelClass}
-                  >
-                    Business name (optional)
-                  </label>
-                  <input
-                    id="auth-register-business"
-                    type="text"
-                    autoComplete="organization"
-                    placeholder="ABC Rentals"
-                    {...registerForm.register("businessName")}
-                    className={inputClass}
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <PasswordField
-                    {...registerForm.register("password")}
-                    id="auth-register-password"
-                    label="Password"
-                    autoComplete="new-password"
-                    placeholder="At least 8 characters"
-                  />
-                  <StrengthMeter password={registerPassword ?? ""} />
-                  {registerErrors.password && (
-                    <p className={fieldErrorClass}>
-                      {registerErrors.password.message}
-                    </p>
-                  )}
-                </div>
-
-                <SubmitButton loading={registerForm.formState.isSubmitting}>
-                  Create account
-                </SubmitButton>
-              </form>
-            )}
-          </div>
-        </div>
       </FocusTrap>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

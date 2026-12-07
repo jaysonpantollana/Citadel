@@ -1,67 +1,37 @@
-// @context: Auth error → UI copy mapping (plan T5.4, design §5.1)
-// @purpose: Keeps every auth surface on the same generic, non-enumerating
-//           strings so a rejected sign-in can never reveal whether an email
-//           is registered (invalid_credentials is returned for both unknown
-//           email and wrong password — types.ts invariant).
-// @behavior: Maps by stable AuthErrorCode, never by the raw service message.
-//           sign_in and sign_up have different defaults per design §5.1:
-//           sign-in failures read as credential failures, sign-up failures
-//           as a generic "could not create account".
+// @context: Auth error mapping — one place turns service errors into safe copy
+// @purpose: Every auth surface shows the same generic messages so no flow can
+//           leak whether an email exists in the system (design §6.1).
+// @behavior: AuthOperationError codes map to fixed strings; every other code
+//            and every non-AuthOperationError falls back to the generic message.
 
 import { AuthOperationError } from "./types";
-import type { AuthErrorCode } from "./types";
 
-/** Which flow produced the failure — selects the default copy. */
-export type AuthErrorFlow = "sign_in" | "sign_up";
+type AuthErrorCode = AuthOperationError["code"];
 
-const SIGN_IN_COPY: Record<AuthErrorCode, string> = {
-  invalid_credentials: "Invalid email or password",
-  email_not_confirmed:
-    "Check your email to confirm your account, then try again.",
-  user_exists: "Invalid email or password",
-  weak_password: "Invalid email or password",
+const ERROR_MESSAGES: Record<AuthErrorCode, string> = {
+  invalid_credentials: "Invalid email or password.",
+  user_exists: "Could not create account. Please try again.",
+  weak_password: "Password must be at least 8 characters.",
+  email_not_confirmed: "Please confirm your email before signing in.",
   rate_limited: "Too many attempts. Please wait a moment and try again.",
-  network: "You appear to be offline. Check your connection and try again.",
+  network: "Something went wrong. Please try again.",
   unknown: "Something went wrong. Please try again.",
 };
 
-const SIGN_UP_DEFAULT = "Could not create account. Please try again.";
-
-const SIGN_UP_COPY: Partial<Record<AuthErrorCode, string>> = {
-  weak_password: "Password must be at least 8 characters.",
-  rate_limited: "Too many attempts. Please wait a moment and try again.",
-  network: "You appear to be offline. Check your connection and try again.",
-};
-
-/** Extracts a stable code from either a thrown service error or a stored AuthError. */
-function codeOf(error: unknown): AuthErrorCode | null {
-  if (error instanceof AuthOperationError) return error.code;
-  if (
-    error !== null &&
-    typeof error === "object" &&
-    "code" in error &&
-    typeof (error as { code: unknown }).code === "string"
-  ) {
-    return (error as { code: AuthErrorCode }).code;
-  }
-  return null;
-}
-
 /**
- * Maps an auth failure to generic, user-facing copy.
+ * Maps an auth service rejection to user-facing copy.
  *
- * @param error - Rejected value from an AuthService/AuthContext operation.
- * @param flow  - Which operation failed; selects the default message.
- * @returns The message to render in an ErrorBanner (role="alert").
+ * Never forwards `error.message` — Supabase messages can reveal whether an
+ * account exists, which the product must not disclose.
+ *
+ * @param error - Rejection from any AuthService operation.
+ * @returns Safe, generic copy for the error banner.
  */
-export function mapAuthError(error: unknown, flow: AuthErrorFlow): string {
-  // fetch() failures surface as TypeError — treat them as connectivity.
-  if (error instanceof TypeError) return SIGN_IN_COPY.network;
-
-  const code = codeOf(error);
-  if (!code) {
-    return flow === "sign_in" ? SIGN_IN_COPY.unknown : SIGN_UP_DEFAULT;
+export function mapAuthError(error: unknown): string {
+  if (error instanceof AuthOperationError) {
+    return (
+      ERROR_MESSAGES[error.code] ?? "Something went wrong. Please try again."
+    );
   }
-  if (flow === "sign_in") return SIGN_IN_COPY[code];
-  return SIGN_UP_COPY[code] ?? SIGN_UP_DEFAULT;
+  return "Something went wrong. Please try again.";
 }

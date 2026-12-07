@@ -1,78 +1,62 @@
-// @context: ReturnToHandler — post-auth redirect + switch-account bridge (plan T5.5)
-// @purpose: Renderless app-level helper. (1) After a successful sign-in it
-//           navigates once to the sanitized ?returnTo= target from the current
-//           URL, so a deep link that bounced through /auth/login lands back
-//           where the user was. (2) It listens for the citadel:switch-account
-//           window event and opens SwitchAccountDialog, keeping the event
-//           producer (any page) decoupled from the dialog wiring.
-// @behavior: returnTo is parsed with URLSearchParams then sanitizeReturnTo —
-//           an absent or unsafe value means "stay here", never "go anywhere".
-//           A ref guard makes the redirect one-shot: later status churn
-//           (profile refresh, sign-out) must not re-fire navigation.
-// @invariant: only navigates while signed in ("tenant" | "landlord" status —
-//           AuthStatus has no "authenticated" member), never during "loading"
-//           or "signed_out".
+// @context: ReturnToHandler — post-login redirect + switch-account bridge (plan T5.6)
+// @purpose: Completes the ?returnTo= round trip once a session exists, and
+//           relays the listing-page "switch account" event into the shared
+//           confirmation dialog without coupling ListingDetail to auth state.
+// @behavior: Navigates at most once per mount (a ref guard), only to a
+//           sanitized same-origin path, and only after status resolves to a
+//           signed-in account. The dialog is controlled by the event payload.
+// @invariant: Never renders visibly on its own — the consumer decides placement.
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../lib/auth/AuthContext";
 import { sanitizeReturnTo } from "../../lib/auth/returnTo";
-import type { AccountType } from "../../lib/auth/types";
 import { SwitchAccountDialog } from "./SwitchAccountDialog";
+import type { AccountType } from "../../lib/auth/types";
 
-/** Window event asking the app to offer switching to the other account type. */
-export const SWITCH_ACCOUNT_EVENT = "citadel:switch-account";
-
-export interface SwitchAccountDetail {
+export interface SwitchAccountEventDetail {
   from: AccountType;
   to: AccountType;
 }
 
-/** Extracts the sanitized redirect target from a location search string. */
-function readReturnTo(search: string): string | null {
-  return sanitizeReturnTo(new URLSearchParams(search).get("returnTo"));
-}
-
 export function ReturnToHandler() {
   const { status } = useAuth();
-  const location = useLocation();
   const navigate = useNavigate();
-  const [switchAccount, setSwitchAccount] =
-    useState<SwitchAccountDetail | null>(null);
-
-  const returnTo = useMemo(
-    () => readReturnTo(location.search),
-    [location.search],
-  );
+  const [searchParams] = useSearchParams();
+  const [dialog, setDialog] = useState<SwitchAccountEventDetail | null>(null);
   const navigatedRef = useRef(false);
 
-  const signedIn = status === "tenant" || status === "landlord";
+  const returnTo = sanitizeReturnTo(searchParams.get("returnTo"));
 
   useEffect(() => {
-    if (!signedIn || !returnTo || navigatedRef.current) return;
+    if (navigatedRef.current) return;
+    if (status !== "tenant" && status !== "landlord") return;
+    if (!returnTo) return;
     navigatedRef.current = true;
     navigate(returnTo, { replace: true });
-  }, [signedIn, returnTo, navigate]);
+  }, [status, returnTo, navigate]);
 
   useEffect(() => {
-    const onSwitchAccount = (event: Event) => {
-      const detail = (event as CustomEvent<Partial<SwitchAccountDetail>>)
-        .detail;
-      if (!detail?.from || !detail.to) return;
-      setSwitchAccount({ from: detail.from, to: detail.to });
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<SwitchAccountEventDetail>).detail;
+      if (!detail) return;
+      setDialog({ from: detail.from, to: detail.to });
     };
-
-    window.addEventListener(SWITCH_ACCOUNT_EVENT, onSwitchAccount);
-    return () =>
-      window.removeEventListener(SWITCH_ACCOUNT_EVENT, onSwitchAccount);
+    window.addEventListener("citadel:switch-account", handler);
+    return () => {
+      window.removeEventListener("citadel:switch-account", handler);
+    };
   }, []);
+
+  if (!dialog) return null;
 
   return (
     <SwitchAccountDialog
-      isOpen={switchAccount !== null}
-      from={switchAccount?.from ?? "tenant"}
-      to={switchAccount?.to ?? "landlord"}
-      onCancel={() => setSwitchAccount(null)}
+      isOpen
+      from={dialog.from}
+      to={dialog.to}
+      onCancel={() => setDialog(null)}
+      onConfirm={() => setDialog(null)}
     />
   );
 }
