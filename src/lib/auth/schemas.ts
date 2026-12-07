@@ -43,6 +43,13 @@ export const signInSchema = z.object({
   remember: z.boolean().default(true),
 });
 export type SignInFormValues = z.infer<typeof signInSchema>;
+/**
+ * Input side of the schema — what react-hook-form holds before resolution.
+ * Differs from SignInFormValues only in `remember` (default makes it optional
+ * on input, required on output); forms should use this type so zodResolver's
+ * input/output generics line up without a cast.
+ */
+export type SignInFormInput = z.input<typeof signInSchema>;
 
 export const registerSchema = z
   .object({
