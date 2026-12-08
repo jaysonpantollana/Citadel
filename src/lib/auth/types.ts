@@ -92,6 +92,11 @@ export interface AuthService {
   signOut(): Promise<void>;
   resetPassword(email: string): Promise<void>;
   resendConfirmation(email: string): Promise<void>;
+  /**
+   * Set a new password for the currently signed-in user (recovery flow).
+   * Requires an active session — the email link establishes it first.
+   */
+  updatePassword(password: string): Promise<void>;
   getSession(): Promise<AuthSession | null>;
   /**
    * Fetch the profile row for a user id (tenant_profiles / landlord_profiles).
@@ -115,6 +120,7 @@ export interface AuthContextValue {
   signOut(): Promise<void>;
   resetPassword(email: string): Promise<void>;
   resendConfirmation(email: string): Promise<void>;
+  updatePassword(password: string): Promise<void>;
   exchangeCodeForSession(code: string): Promise<void>;
   clearError(): void;
 }

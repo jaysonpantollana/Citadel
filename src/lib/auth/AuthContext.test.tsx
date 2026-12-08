@@ -57,6 +57,7 @@ function makeService(overrides: Partial<AuthService> = {}): FakeService {
     },
     async resetPassword() {},
     async resendConfirmation() {},
+    async updatePassword() {},
     async exchangeCodeForSession() {
       throw new Error("exchangeCodeForSession not stubbed for this test");
     },

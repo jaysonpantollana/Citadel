@@ -242,6 +242,11 @@ export function AuthProvider({ children, service }: AuthProviderProps) {
     [runOp, svc],
   );
 
+  const updatePassword = useCallback(
+    (password: string) => runOp(() => svc.updatePassword(password)),
+    [runOp, svc],
+  );
+
   const exchangeCodeForSession = useCallback(
     (code: string) =>
       runOp(async () => {
@@ -262,6 +267,7 @@ export function AuthProvider({ children, service }: AuthProviderProps) {
       signOut,
       resetPassword,
       resendConfirmation,
+      updatePassword,
       exchangeCodeForSession,
       clearError,
     }),
@@ -273,6 +279,7 @@ export function AuthProvider({ children, service }: AuthProviderProps) {
       signOut,
       resetPassword,
       resendConfirmation,
+      updatePassword,
       exchangeCodeForSession,
       clearError,
     ],

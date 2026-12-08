@@ -35,6 +35,7 @@ function makeService(session: AuthSession | null): AuthService {
     async signOut() {},
     async resetPassword() {},
     async resendConfirmation() {},
+    async updatePassword() {},
     async getSession() {
       return session;
     },

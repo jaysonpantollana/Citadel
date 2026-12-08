@@ -223,6 +223,50 @@ describe("MockAuthService", () => {
     await expect(svc.resendConfirmation(TENANT_EMAIL)).resolves.toBeUndefined();
   });
 
+  it("updatePassword changes the credential so the old password stops working", async () => {
+    const svc = createMockAuthService();
+    await svc.signIn({
+      email: TENANT_EMAIL,
+      password: MOCK_PASSWORD,
+      remember: true,
+    });
+    await svc.updatePassword("NewPass123!");
+    await svc.signOut();
+    await expect(
+      svc.signIn({
+        email: TENANT_EMAIL,
+        password: "NewPass123!",
+        remember: true,
+      }),
+    ).resolves.toBeTruthy();
+    await expect(
+      svc.signIn({
+        email: TENANT_EMAIL,
+        password: MOCK_PASSWORD,
+        remember: true,
+      }),
+    ).rejects.toBeInstanceOf(AuthOperationError);
+  });
+
+  it("updatePassword throws when no session is active", async () => {
+    const svc = createMockAuthService();
+    await expect(svc.updatePassword("NewPass123!")).rejects.toBeInstanceOf(
+      AuthOperationError,
+    );
+  });
+
+  it("updatePassword rejects passwords below the minimum length", async () => {
+    const svc = createMockAuthService();
+    await svc.signIn({
+      email: TENANT_EMAIL,
+      password: MOCK_PASSWORD,
+      remember: true,
+    });
+    await expect(svc.updatePassword("short")).rejects.toMatchObject({
+      code: "weak_password",
+    });
+  });
+
   it("getProfile returns the tenant profile for a tenant account", async () => {
     const svc = createMockAuthService();
     const session = await svc.signIn({

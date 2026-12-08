@@ -36,6 +36,7 @@ function makeService(overrides: Partial<AuthService> = {}): AuthService {
     async signOut() {},
     async resetPassword() {},
     async resendConfirmation() {},
+    async updatePassword() {},
     async getSession() {
       return null;
     },

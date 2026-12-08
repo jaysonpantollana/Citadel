@@ -8,6 +8,7 @@
 
 import { MOCK_PASSWORD, mockUserEmails, profiles } from "../../mocks/db";
 import type { Profile } from "../../types/db";
+import { MIN_PASSWORD_LENGTH } from "./schemas";
 import { authStorage, AUTH_SESSION_KEY, type StorageMode } from "./storage";
 import {
   AuthOperationError,
@@ -255,6 +256,29 @@ export function createMockAuthService(): MockAuthService {
 
     async resendConfirmation(_email: string): Promise<void> {
       // Mock: no email is sent; the cooldown still runs in the UI.
+    },
+
+    async updatePassword(password: string): Promise<void> {
+      if (password.length < MIN_PASSWORD_LENGTH) {
+        throw new AuthOperationError(
+          "weak_password",
+          "Password must be at least 8 characters",
+        );
+      }
+      const session = readStoredSession();
+      const seed = readSeed();
+      const found = session
+        ? seed.users.find((u) => u.id === session.user.id)
+        : undefined;
+      if (!found) {
+        // Mirrors Supabase: updateUser fails without an active (recovery) session.
+        throw new AuthOperationError(
+          "unknown",
+          "No active session for a password update",
+        );
+      }
+      found.password = password;
+      writeSeed(seed);
     },
 
     async getSession(): Promise<AuthSession | null> {

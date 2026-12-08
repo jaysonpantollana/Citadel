@@ -38,6 +38,7 @@ function makeService(
     async signOut() {},
     async resetPassword() {},
     async resendConfirmation() {},
+    async updatePassword() {},
     getSession,
     async getProfile() {
       return null;
