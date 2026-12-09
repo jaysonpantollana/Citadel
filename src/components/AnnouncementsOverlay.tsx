@@ -1,29 +1,59 @@
-// @context: Announcements overlay — app news and updates
-// @purpose: Modal overlay displaying MOCK_ANNOUNCEMENTS with title, message, date, and "New" badge
-// @behavior: Animated entrance/exit via AnimatePresence; backdrop click to close
-// @dependencies: motion, lucide-react
-
-import React from 'react';
-
-import { X, Megaphone } from 'lucide-react';
-import { FocusTrap } from './ui/FocusTrap';
+// @context: Announcements overlay — user notifications from Supabase
+import React, { useEffect, useState } from "react";
+import { X, Megaphone } from "lucide-react";
+import { FocusTrap } from "./ui/FocusTrap";
+import { getSupabase } from "../lib/supabaseClient";
 
 interface AnnouncementsOverlayProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const MOCK_ANNOUNCEMENTS = [
-  {
-    id: 1,
-    title: "Welcome to CITADEL!",
-    message: "We are excited to have you on board. Start exploring properties today.",
-    date: "2026-06-01",
-    isNew: true
-  },
-];
+interface Announcement {
+  id: string;
+  title: string;
+  message: string;
+  date: string;
+  isNew: boolean;
+}
 
-export function AnnouncementsOverlay({ isOpen, onClose }: AnnouncementsOverlayProps) {
+export function AnnouncementsOverlay({
+  isOpen,
+  onClose,
+}: AnnouncementsOverlayProps) {
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    (async () => {
+      try {
+        const sb = getSupabase();
+        const { data: userData } = await sb.auth.getUser();
+        if (!userData.user) {
+          setAnnouncements([]);
+          return;
+        }
+        const { data } = await sb
+          .from("notifications")
+          .select("*")
+          .eq("user_id", userData.user.id)
+          .eq("type", "system")
+          .order("created_at", { ascending: false });
+        setAnnouncements(
+          (data ?? []).map((n) => ({
+            id: n.id,
+            title: n.title,
+            message: n.body ?? "",
+            date: n.created_at,
+            isNew: !n.is_read,
+          })),
+        );
+      } catch {
+        setAnnouncements([]);
+      }
+    })();
+  }, [isOpen]);
+
   return (
     <>
       {isOpen && (
@@ -42,21 +72,44 @@ export function AnnouncementsOverlay({ isOpen, onClose }: AnnouncementsOverlayPr
                 <Megaphone size={24} className="text-black" />
                 Announcements
               </h3>
-              <button onClick={onClose} className="p-2 bg-neutral-100 rounded-full transition-colors">
+              <button
+                onClick={onClose}
+                className="p-2 bg-neutral-100 rounded-full transition-colors"
+              >
                 <X size={20} />
               </button>
             </div>
             <div className="p-6 overflow-y-auto space-y-4 bg-neutral-50">
-              {MOCK_ANNOUNCEMENTS.map((announcement) => (
-                <div key={announcement.id} className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm relative overflow-hidden">
+              {announcements.length === 0 && (
+                <p className="text-center text-neutral-500 text-sm py-8">
+                  No announcements yet.
+                </p>
+              )}
+              {announcements.map((announcement) => (
+                <div
+                  key={announcement.id}
+                  className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm relative overflow-hidden"
+                >
                   {announcement.isNew && (
                     <div className="absolute top-0 right-0">
-                       <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded-bl-lg uppercase tracking-wider">New</span>
+                      <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded-bl-lg uppercase tracking-wider">
+                        New
+                      </span>
                     </div>
                   )}
-                  <h4 className="text-base font-bold text-neutral-900 mb-1 pr-8">{announcement.title}</h4>
-                  <p className="text-neutral-600 text-sm leading-relaxed mb-3">{announcement.message}</p>
-                  <p className="text-xs text-neutral-400 font-medium">{new Date(announcement.date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</p>
+                  <h4 className="text-base font-bold text-neutral-900 mb-1 pr-8">
+                    {announcement.title}
+                  </h4>
+                  <p className="text-neutral-600 text-sm leading-relaxed mb-3">
+                    {announcement.message}
+                  </p>
+                  <p className="text-xs text-neutral-400 font-medium">
+                    {new Date(announcement.date).toLocaleDateString(undefined, {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </p>
                 </div>
               ))}
             </div>

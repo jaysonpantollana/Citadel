@@ -38,7 +38,9 @@ import Footer from "../components/Footer";
 import { useAuth } from "../lib/AuthContext";
 import { useLandlord } from "../lib/LandlordContext";
 import { useToast } from "../components/ToastProvider";
-import { updateListing } from "../lib/api/listings";
+import { updateListing, getListings } from "../lib/api/listings";
+import { getRoommates } from "../lib/api/roommates";
+import { getSupabase } from "../lib/supabaseClient";
 import { EditListingModal } from "../components/EditListingModal";
 
 const PhotoCarouselOverlay = lazy(() =>
@@ -53,9 +55,6 @@ import { ListingDetailModal } from "../components/ListingDetailModal";
 import EditProfileModal from "../components/profile/EditProfileModal";
 import ConfirmDialog from "../components/ConfirmDialog";
 import TenantProfileModal from "../components/TenantProfileModal";
-import { reservations } from "../mocks/reservations";
-import { LISTINGS } from "../mocks/listings";
-import { ROOMMATES } from "../mocks/roommates";
 import { ItemsPopup } from "../components/ItemsPopup";
 import ListingCard from "../components/ListingCard";
 import RoommateCard from "../components/RoommateCard";
@@ -202,74 +201,85 @@ export default function Profile() {
     "houses" | "roommate" | "landlord" | null
   >(null);
 
-  const MOCK_TENANTS: TenantInfo[] = [
+  const [tenantInfos, setTenantInfos] = useState<TenantInfo[]>([]);
+  const [savedHouses, setSavedHouses] = useState<Listing[]>([]);
+  const [savedRoommates, setSavedRoommates] = useState<Roommate[]>([]);
+  const [savedLandlords, setSavedLandlords] = useState<
     {
-      id: "t1",
-      name: "Maria Santos",
-      image:
-        "https://api.dicebear.com/7.x/avataaars/svg?seed=MariaSantos&backgroundColor=b6e3f4",
-      email: "maria@email.com",
-      phone: "09171234567",
-      moveInDate: "2025-01-15",
-      status: "active",
-      paymentStatus: "paid",
-    },
-    {
-      id: "t2",
-      name: "Juan Dela Cruz",
-      image:
-        "https://api.dicebear.com/7.x/avataaars/svg?seed=JuanDelaCruz&backgroundColor=b6e3f4",
-      email: "juan@email.com",
-      phone: "09181234567",
-      moveInDate: "2025-02-01",
-      status: "active",
-      paymentStatus: "paid",
-    },
-    {
-      id: "t3",
-      name: "Ana Reyes",
-      image:
-        "https://api.dicebear.com/7.x/avataaars/svg?seed=AnaReyes&backgroundColor=b6e3f4",
-      email: "ana@email.com",
-      phone: "09191234567",
-      moveInDate: "2025-03-10",
-      status: "leaving",
-      paymentStatus: "pending",
-    },
-    {
-      id: "t4",
-      name: "Carlos Garcia",
-      image:
-        "https://api.dicebear.com/7.x/avataaars/svg?seed=CarlosGarcia&backgroundColor=b6e3f4",
-      email: "carlos@email.com",
-      phone: "09201234567",
-      moveInDate: "2025-04-01",
-      status: "active",
-      paymentStatus: "paid",
-    },
-    {
-      id: "t5",
-      name: "Sofia Lim",
-      image:
-        "https://api.dicebear.com/7.x/avataaars/svg?seed=SofiaLim&backgroundColor=b6e3f4",
-      email: "sofia@email.com",
-      phone: "09211234567",
-      moveInDate: "2025-05-15",
-      status: "moved_out",
-      paymentStatus: "overdue",
-    },
-  ];
+      id: string;
+      name: string;
+      image: string;
+      listings: number;
+      rating: number;
+    }[]
+  >([]);
 
-  // ponytail: mock saved data — real app would fetch from API/localStorage
-  const savedHouses = LISTINGS.slice(0, 12);
-  const savedRoommates = ROOMMATES.slice(0, 6);
-  const savedLandlords: {
-    id: string;
-    name: string;
-    image: string;
-    listings: number;
-    rating: number;
-  }[] = [];
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data: listings } = await getListings();
+        setSavedHouses(listings.slice(0, 12));
+      } catch {
+        /* empty */
+      }
+      try {
+        const { data: roommates } = await getRoommates();
+        setSavedRoommates(roommates.slice(0, 6));
+      } catch {
+        /* empty */
+      }
+      try {
+        const sb = getSupabase();
+        const { data: landlords } = await sb
+          .from("public_profiles")
+          .select("*")
+          .eq("role", "landlord")
+          .limit(20);
+        setSavedLandlords(
+          (landlords ?? []).map((l) => ({
+            id: l.id,
+            name: l.full_name,
+            image: l.avatar_url ?? "",
+            listings: 0,
+            rating: 0,
+          })),
+        );
+        const { data: userData } = await sb.auth.getUser();
+        if (userData.user) {
+          const { data: bookings } = await sb
+            .from("bookings")
+            .select(
+              "*, profiles:tenant_id(full_name, phone, avatar_url), rooms:room_id(name, properties:property_id(title, owner_id))",
+            );
+          setTenantInfos(
+            (bookings ?? [])
+              .filter(
+                (b: any) =>
+                  b.rooms?.properties?.owner_id === userData.user!.id ||
+                  b.tenant_id === userData.user!.id,
+              )
+              .map((b: any) => ({
+                id: b.id,
+                name: b.profiles?.full_name ?? "Tenant",
+                image: b.profiles?.avatar_url ?? "",
+                email: "",
+                phone: b.profiles?.phone ?? undefined,
+                moveInDate: b.move_in_date,
+                status:
+                  b.status === "cancelled"
+                    ? "moved_out"
+                    : b.status === "active"
+                      ? "active"
+                      : "leaving",
+                paymentStatus: "pending" as const,
+              })),
+          );
+        }
+      } catch {
+        /* empty */
+      }
+    })();
+  }, []);
 
   const getTenantsForListing = useCallback(
     (listingId: string): TenantInfo[] => {
@@ -277,9 +287,9 @@ export default function Profile() {
         .split("")
         .reduce((acc, c) => acc + c.charCodeAt(0), 0);
       const count = (hash % 4) + 2;
-      return MOCK_TENANTS.slice(0, Math.min(count, MOCK_TENANTS.length));
+      return tenantInfos.slice(0, Math.min(count, tenantInfos.length));
     },
-    [],
+    [tenantInfos],
   );
 
   const handleOpenGallery = (
@@ -399,11 +409,17 @@ export default function Profile() {
     setLoadingListings(true);
     const { getListings } = await import("../lib/api/listings");
     const { data } = await getListings();
-    setMyListings(
-      (data || []).filter(
-        (l) => l.host?.name === user?.email?.split("@")[0],
-      ) as Listing[],
-    );
+    try {
+      const sb = getSupabase();
+      const { data: myProps } = await sb
+        .from("properties")
+        .select("id")
+        .eq("owner_id", user.id);
+      const myIds = new Set((myProps ?? []).map((x: any) => x.id));
+      setMyListings((data || []).filter((l) => myIds.has(l.id)) as Listing[]);
+    } catch {
+      setMyListings([]);
+    }
     setLoadingListings(false);
   }, [user, setLoadingListings, setMyListings]);
 
@@ -423,7 +439,7 @@ export default function Profile() {
         { title: "Landlord", count: "0", sub: "Saved" },
       ];
 
-  const mockListed = listingVisibility["mock-listing"] ?? true;
+  const listingVisible = listingVisibility["listing-visibility"] ?? true;
 
   const handleStatClick = (title: string) => {
     if (title === "Tenants") navigate("/landlord/tenants");
@@ -669,11 +685,11 @@ export default function Profile() {
           ) : myListings.length === 0 ? (
             <>
               <div
-                className={`bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mx-auto max-w-[340px] md:max-w-none w-full text-left relative overflow-hidden transition-colors mb-6 ${!mockListed ? "opacity-60" : ""}`}
+                className={`bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mx-auto max-w-[340px] md:max-w-none w-full text-left relative overflow-hidden transition-colors mb-6 ${!listingVisible ? "opacity-60" : ""}`}
               >
                 <img
                   src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800"
-                  alt="Mock listing"
+                  alt="Listing"
                   className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] object-cover rounded-2xl md:rounded-[1.5rem] shrink-0"
                 />
                 <div className="flex-1 flex flex-col justify-between py-1 px-1 md:py-2 md:px-2 md:pr-4">
@@ -716,17 +732,17 @@ export default function Profile() {
                         </span>
                       </div>
                       <div className="flex items-center">
-                        {MOCK_TENANTS.slice(0, 4).map((t, i) => (
+                        {tenantInfos.slice(0, 4).map((t, i) => (
                           <div
                             key={t.id}
                             className="w-7 h-7 rounded-full bg-[#b6e3f4] flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-[#2252D6] hover:ring-offset-1 transition-all overflow-hidden"
                             style={{
                               marginLeft: i > 0 ? "-6px" : "0",
-                              zIndex: MOCK_TENANTS.length - i,
+                              zIndex: tenantInfos.length - i,
                             }}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSelectedTenants(MOCK_TENANTS);
+                              setSelectedTenants(tenantInfos);
                             }}
                           >
                             <img
@@ -736,16 +752,16 @@ export default function Profile() {
                             />
                           </div>
                         ))}
-                        {MOCK_TENANTS.length > 4 && (
+                        {tenantInfos.length > 4 && (
                           <span
                             className="w-7 h-7 rounded-full bg-[#4E4F50] text-white text-[10px] font-bold flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:bg-[#3a3b3c] transition-colors"
                             style={{ marginLeft: "-6px", zIndex: 0 }}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSelectedTenants(MOCK_TENANTS);
+                              setSelectedTenants(tenantInfos);
                             }}
                           >
-                            +{MOCK_TENANTS.length - 4}
+                            +{tenantInfos.length - 4}
                           </span>
                         )}
                       </div>
@@ -766,18 +782,18 @@ export default function Profile() {
                     >
                       <button
                         role="switch"
-                        aria-checked={mockListed}
+                        aria-checked={listingVisible}
                         aria-label="Toggle listing visibility"
                         onClick={() =>
                           setListingVisibility((prev) => ({
                             ...prev,
-                            "mock-listing": !mockListed,
+                            "listing-visibility": !listingVisible,
                           }))
                         }
-                        className={`relative w-11 h-6 rounded-full transition-colors duration-300 cursor-pointer ${mockListed ? "bg-[#4CAF50]" : "bg-neutral-300"}`}
+                        className={`relative w-11 h-6 rounded-full transition-colors duration-300 cursor-pointer ${listingVisible ? "bg-[#4CAF50]" : "bg-neutral-300"}`}
                       >
                         <div
-                          className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-all duration-300 ${mockListed ? "left-6" : "left-1"}`}
+                          className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-all duration-300 ${listingVisible ? "left-6" : "left-1"}`}
                         />
                       </button>
                     </div>
@@ -788,7 +804,7 @@ export default function Profile() {
                 <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mx-auto max-w-[340px] md:max-w-none w-full text-left relative overflow-hidden transition-colors mb-6">
                   <img
                     src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&q=80&w=800"
-                    alt="Mock listing"
+                    alt="Listing"
                     className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] object-cover rounded-2xl md:rounded-[1.5rem] shrink-0"
                   />
                   <div className="flex-1 flex flex-col justify-between py-1 px-1 md:py-2 md:px-2 md:pr-4">
@@ -838,23 +854,23 @@ export default function Profile() {
                         onClick={(e) => e.stopPropagation()}
                       >
                         {(() => {
-                          const mockListed2 =
-                            listingVisibility["mock-listing-2"] ?? false;
+                          const listingVisible2 =
+                            listingVisibility["listing-visibility-2"] ?? false;
                           return (
                             <button
                               role="switch"
-                              aria-checked={mockListed2}
+                              aria-checked={listingVisible2}
                               aria-label="Toggle listing visibility"
                               onClick={() =>
                                 setListingVisibility((prev) => ({
                                   ...prev,
-                                  "mock-listing-2": !mockListed2,
+                                  "listing-visibility-2": !listingVisible2,
                                 }))
                               }
-                              className={`relative w-11 h-6 rounded-full transition-colors duration-300 cursor-pointer ${mockListed2 ? "bg-[#4CAF50]" : "bg-neutral-300"}`}
+                              className={`relative w-11 h-6 rounded-full transition-colors duration-300 cursor-pointer ${listingVisible2 ? "bg-[#4CAF50]" : "bg-neutral-300"}`}
                             >
                               <div
-                                className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-all duration-300 ${mockListed2 ? "left-6" : "left-1"}`}
+                                className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-all duration-300 ${listingVisible2 ? "left-6" : "left-1"}`}
                               />
                             </button>
                           );
@@ -1061,11 +1077,9 @@ export default function Profile() {
           )
         ) : (
           (() => {
-            const reservationsWithTenants = reservations.map((res) => ({
-              ...res,
-              reviews: res.reviewCount,
-              tenants: MOCK_TENANTS.slice(0, (res.id.charCodeAt(4) % 4) + 2),
-            }));
+            const reservationsWithTenants = savedHouses
+              .slice(0, 1)
+              .map((res) => ({ ...res, reviews: 0, tenants: tenantInfos }));
 
             return (
               <div className="flex flex-col gap-6 mb-6">
@@ -1092,7 +1106,7 @@ export default function Profile() {
                             {res.title}
                           </h3>
                           <span className="bg-[#4E4F50] text-white text-[9px] md:text-xs font-bold px-2.5 py-1 md:px-3 md:py-1.5 rounded-full uppercase tracking-wider whitespace-nowrap self-start sm:self-auto">
-                            {res.available}
+                            {res.date}
                           </span>
                         </div>
                         <p className="text-neutral-500 text-xs md:text-base mb-3 md:mb-4 flex items-center gap-1">

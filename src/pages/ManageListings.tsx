@@ -11,6 +11,7 @@ import { Star, MapPin, Edit, Users } from 'lucide-react';
 import { EditListingModal } from '../components/EditListingModal';
 import { useNavigate } from 'react-router-dom';
 import { Listing } from '../types';
+import { getSupabase } from '../lib/supabaseClient';
 
 export default function ManageListings() {
   const { user, isLoading: authLoading } = useAuth();
@@ -25,11 +26,15 @@ export default function ManageListings() {
 
   const fetchMyListings = async () => {
     setLoading(true);
-    // Mock listings fetch
-    setTimeout(() => {
-      setListings([]);
-      setLoading(false);
-    }, 500);
+    try {
+      const sb = getSupabase();
+      const { data: myProps } = await sb.from('properties').select('id').eq('owner_id', user!.id);
+      const myIds = new Set((myProps ?? []).map((x: any) => x.id));
+      const { getListings } = await import('../lib/api/listings');
+      const { data } = await getListings();
+      setListings((data || []).filter((l) => myIds.has(l.id)));
+    } catch { setListings([]); }
+    setLoading(false);
   };
 
   useEffect(() => {

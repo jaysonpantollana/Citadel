@@ -68,8 +68,8 @@ export interface TenantInfo {
   email: string;
   phone?: string;
   moveInDate: string;
-  status: 'active' | 'leaving' | 'moved_out';
-  paymentStatus: 'paid' | 'pending' | 'overdue';
+  status: "active" | "leaving" | "moved_out";
+  paymentStatus: "paid" | "pending" | "overdue";
 }
 
 // @context: Listing category
@@ -84,13 +84,13 @@ export interface Category {
 
 // @context: Roommate seeker profile
 // @purpose: Profiles for the roommate matching feature; used by RoommateCard, RoommateModal, and roommate search
-// @dependencies: Mock data in mocks/roommates.ts
+// @dependencies: lib/api/roommates.ts (public_profiles, role=tenant)
 // @known-issues: No compatibility score algorithm implemented; matching is manual/exact-filter only
 export interface Roommate {
   id: string;
   name: string;
   age: number;
-  gender: 'Male' | 'Female' | 'Other';
+  gender: "Male" | "Female" | "Other";
   university: string;
   location: string;
   bio: string;
@@ -109,5 +109,5 @@ export interface FilterState {
   minPrice: number;
   maxPrice: number;
   minRating: number;
-  sortBy: 'relevance' | 'price-low' | 'price-high' | 'rating';
+  sortBy: "relevance" | "price-low" | "price-high" | "rating";
 }

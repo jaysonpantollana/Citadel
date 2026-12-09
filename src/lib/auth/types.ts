@@ -1,6 +1,6 @@
 // @context: Auth service contracts — the provider-agnostic boundary for all auth
-// @purpose: AuthContext depends only on these types, so mock and Supabase are
-//           interchangeable behind VITE_USE_MOCK without touching UI code.
+// @purpose: AuthContext depends only on these types; the Supabase provider
+//           (supabaseAuth.ts) implements them without touching UI code.
 // @invariant: accountType comes from the DB profile row, never from a client claim.
 
 export type AccountType = "tenant" | "landlord" | "admin";

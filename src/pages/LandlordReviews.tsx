@@ -8,87 +8,16 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Star, Trash2, MessageSquare, MapPin, AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
 import { Listing, Review } from '../types';
 import { useAuth } from '../lib/AuthContext';
+import { getSupabase } from '../lib/supabaseClient';
 import { Modal } from '../components/ui/Modal';
 
-const sampleListingsWithReviews: Listing[] = [
-  {
-    id: 'sample-1',
-    title: 'Sunset Boarding House',
-    location: 'Santiago, Iligan City',
-    description: 'A cozy boarding house with modern amenities.',
-    price: 4500,
-    rating: 4.8,
-    image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800',
-    gallery: [],
-    category: 'Boarding House',
-    date: '2026-01-15',
-    amenities: ['Wifi', 'Water', 'Electricity'],
-    reviews: [
-      { id: 'sr1', userName: 'Maria Santos', userImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=MariaSantos&backgroundColor=b6e3f4', rating: 5, date: 'May 2025', comment: 'Very clean and well-maintained. The landlord is responsive and helpful.' },
-      { id: 'sr2', userName: 'Juan Dela Cruz', userImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=JuanDelaCruz&backgroundColor=b6e3f4', rating: 4, date: 'April 2025', comment: 'Good location, quiet neighborhood. WiFi could be faster though.' },
-      { id: 'sr3', userName: 'Ana Reyes', userImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=AnaReyes&backgroundColor=b6e3f4', rating: 5, date: 'March 2025', comment: 'Best boarding house in the area. Highly recommended!' },
-    ],
-  },
-  {
-    id: 'sample-2',
-    title: 'City View Studio',
-    location: 'Pala-o, Iligan City',
-    description: 'Spacious studio apartment with city views.',
-    price: 6000,
-    rating: 4.5,
-    image: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&q=80&w=800',
-    gallery: [],
-    category: 'Studio',
-    date: '2026-02-01',
-    amenities: ['Wifi', 'AC', 'Parking'],
-    reviews: [
-      { id: 'sr4', userName: 'Carlos Garcia', userImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=CarlosGarcia&backgroundColor=b6e3f4', rating: 5, date: 'June 2025', comment: 'Amazing view! The apartment is spacious and well-furnished.' },
-      { id: 'sr5', userName: 'Sofia Lim', userImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=SofiaLim&backgroundColor=b6e3f4', rating: 4, date: 'May 2025', comment: 'Great place overall. A bit pricey but worth it for the view.' },
-    ],
-  },
-  {
-    id: 'sample-3',
-    title: 'Student Dorm',
-    location: 'Tibanga, Iligan City',
-    description: 'Affordable dormitory near the university.',
-    price: 2500,
-    rating: 4.2,
-    image: 'https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&q=80&w=800',
-    gallery: [],
-    category: 'Dormitory',
-    date: '2026-03-10',
-    amenities: ['Wifi', 'Water'],
-    reviews: [
-      { id: 'sr6', userName: 'Mark Wilson', userImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=MarkWilson&backgroundColor=b6e3f4', rating: 4, date: 'July 2025', comment: 'Affordable and close to campus. Perfect for students on a budget.' },
-      { id: 'sr7', userName: 'Sarah Connor', userImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=SarahConnor&backgroundColor=b6e3f4', rating: 5, date: 'June 2025', comment: 'Basic but clean. The landlord takes good care of the place.' },
-      { id: 'sr8', userName: 'Peter Parker', userImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=PeterParker&backgroundColor=b6e3f4', rating: 4, date: 'May 2025', comment: 'Good value for money. Shared kitchen is a nice touch.' },
-      { id: 'sr9', userName: 'Gwen Stacy', userImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=GwenStacy&backgroundColor=b6e3f4', rating: 5, date: 'April 2025', comment: 'Loved staying here. Great community feel.' },
-    ],
-  },
-  {
-    id: 'sample-4',
-    title: 'Riverside Apartment',
-    location: 'Bulua, Iligan City',
-    description: 'Peaceful apartment near the river.',
-    price: 7500,
-    rating: 4.9,
-    image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=800',
-    gallery: [],
-    category: 'Apartment',
-    date: '2026-04-05',
-    amenities: ['Wifi', 'AC', 'Water', 'Parking'],
-    reviews: [
-      { id: 'sr10', userName: 'Clark Kent', userImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=ClarkKent&backgroundColor=b6e3f4', rating: 5, date: 'July 2025', comment: 'Beautiful apartment with a serene riverside view. Top notch!' },
-    ],
-  },
-];
 
 export default function LandlordReviews() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
 
-  const [displayListings, setDisplayListings] = useState<Listing[]>(sampleListingsWithReviews);
+  const [displayListings, setDisplayListings] = useState<Listing[]>([]);
   const [loadingListings, setLoadingListings] = useState(false);
   const [expandedListings, setExpandedListings] = useState<Record<string, boolean>>({});
   const [deletingReview, setDeletingReview] = useState<string | null>(null);
@@ -101,12 +30,14 @@ export default function LandlordReviews() {
   const fetchMyListings = useCallback(async () => {
     if (!user) return;
     setLoadingListings(true);
-    const { getListings } = await import('../lib/api/listings');
-    const { data } = await getListings();
-    const filtered = (data || []).filter((l) => l.host?.name === user?.email?.split('@')[0]) as Listing[];
-    if (filtered.length > 0) {
-      setDisplayListings(filtered);
-    }
+    try {
+      const sb = getSupabase();
+      const { data: myProps } = await sb.from('properties').select('id').eq('owner_id', user.id);
+      const myIds = (myProps ?? []).map((x: any) => x.id);
+      const { getListing } = await import('../lib/api/listings');
+      const detailed = await Promise.all(myIds.map((id: string) => getListing(id)));
+      setDisplayListings(detailed.map(d => d.data).filter(Boolean) as Listing[]);
+    } catch { setDisplayListings([]); }
     setLoadingListings(false);
   }, [user]);
 
@@ -124,18 +55,19 @@ export default function LandlordReviews() {
     }
   }, [displayListings.length]);
 
-  const handleDeleteReview = useCallback((listingId: string, reviewId: string) => {
+  const handleDeleteReview = useCallback(async (listingId: string, reviewId: string) => {
     setDeletingReview(reviewId);
-    setTimeout(() => {
-      setDisplayListings(prev =>
-        prev.map(l =>
-          l.id === listingId
-            ? { ...l, reviews: l.reviews.filter(r => r.id !== reviewId) }
-            : l
-        )
-      );
-      setDeletingReview(null);
-    }, 300);
+    try {
+      await getSupabase().from('reviews').delete().eq('id', reviewId);
+    } catch { /* still remove locally below */ }
+    setDisplayListings(prev =>
+      prev.map(l =>
+        l.id === listingId
+          ? { ...l, reviews: l.reviews.filter(r => r.id !== reviewId) }
+          : l
+      )
+    );
+    setDeletingReview(null);
   }, []);
 
   const toggleListing = useCallback((listingId: string) => {

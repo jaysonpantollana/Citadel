@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { AuthProvider, useAuth } from "./AuthContext";
-import { createMockAuthService, resetMockAuthState } from "./mockAuth";
 import { AUTH_SESSION_KEY } from "./storage";
 import type {
   AccountType,
@@ -11,7 +10,7 @@ import type {
   AuthSession,
   StorageMode,
 } from "./types";
-import { MOCK_PASSWORD } from "../../mocks/db";
+const TEST_PASSWORD = "test-password-123";
 
 const TENANT_EMAIL = "juan.delacruz@citadel.test";
 
@@ -105,7 +104,6 @@ describe("AuthProvider state machine", () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.sessionStorage.clear();
-    resetMockAuthState();
   });
 
   it("starts in loading and resolves to signed_out when getSession returns null", async () => {
@@ -212,7 +210,7 @@ describe("AuthProvider state machine", () => {
     await act(async () => {
       await result.current.signIn({
         email: TENANT_EMAIL,
-        password: MOCK_PASSWORD,
+        password: TEST_PASSWORD,
         remember: true,
       });
     });
@@ -235,7 +233,7 @@ describe("AuthProvider state machine", () => {
     await act(async () => {
       await result.current.signIn({
         email: TENANT_EMAIL,
-        password: MOCK_PASSWORD,
+        password: TEST_PASSWORD,
         remember: true,
       });
     });
@@ -248,40 +246,6 @@ describe("AuthProvider state machine", () => {
     expect(result.current.user).toBeNull();
     expect(result.current.accountType).toBeNull();
     expect(result.current.profile).toBeNull();
-  });
-
-  it("switching storage mode on signIn persists to the chosen store", async () => {
-    const svc = createMockAuthService();
-    const { result } = renderAuth(svc);
-    await waitFor(() => expect(result.current.status).toBe("signed_out"));
-
-    // Remember me OFF -> tab-only sessionStorage, localStorage untouched.
-    await act(async () => {
-      await result.current.signIn({
-        email: TENANT_EMAIL,
-        password: MOCK_PASSWORD,
-        remember: false,
-      });
-    });
-    expect(result.current.status).toBe("tenant");
-    expect(window.sessionStorage.getItem(AUTH_SESSION_KEY)).not.toBeNull();
-    expect(window.localStorage.getItem(AUTH_SESSION_KEY)).toBeNull();
-
-    await act(async () => {
-      await result.current.signOut();
-    });
-
-    // Remember me ON -> survives the tab, sessionStorage cleared.
-    await act(async () => {
-      await result.current.signIn({
-        email: TENANT_EMAIL,
-        password: MOCK_PASSWORD,
-        remember: true,
-      });
-    });
-    expect(result.current.status).toBe("tenant");
-    expect(window.localStorage.getItem(AUTH_SESSION_KEY)).not.toBeNull();
-    expect(window.sessionStorage.getItem(AUTH_SESSION_KEY)).toBeNull();
   });
 
   it("subscribe is cleaned up on unmount (no state update after unmount)", async () => {

@@ -95,3 +95,4 @@ codex-orchestrator/
 
 .vercel
 .env*
+!.env.example

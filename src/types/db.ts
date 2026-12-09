@@ -1,13 +1,12 @@
 // @context: Database schema types — 1:1 mirror of supabase/migrations/20261204134928_init.sql
-// @purpose: Single source of truth for table row shapes. mocks/db.ts and the
-//           future Supabase client share these types, so swapping mock data
-//           for live PostgREST queries requires no refactor.
+// @purpose: Single source of truth for table row shapes, shared with the
+//           Supabase client (createClient<Database>).
 // @behavior: Pure type exports — no runtime code. Column names match the
 //            schema exactly (snake_case); TS mappings are uuid/text/time →
 //            string, numeric/int → number, boolean → boolean, text[] → string[].
 // @dependencies: None (matches db/ERD.md and the three migration files)
 //
-// @typeflow: mocks/db.ts (typed rows) → lib/api layer (same Row types) → supabase.from('table').select() → components
+// @typeflow: supabase.from('table').select() (Row types) → lib/api layer → components
 // @typeflow: search_properties(...) RPC → SearchPropertiesParams → SearchPropertiesRow[] → listing grid
 //
 // @migration-history: v0.1.0 — added with db/ migrations (ERD + 0001/0002/0003)

@@ -7,8 +7,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_MAPTILER_API_KEY: string;
-  /** "true" (default) uses the mock auth provider; "false" uses Supabase. */
-  readonly VITE_USE_MOCK?: string;
+  readonly VITE_SUPABASE_URL?: string;
+  readonly VITE_SUPABASE_ANON_KEY?: string;
 }
 
 interface ImportMeta {

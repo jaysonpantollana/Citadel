@@ -115,7 +115,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export interface AuthProviderProps {
   children: ReactNode;
-  /** Injectable for tests; defaults to createAuthService() (VITE_USE_MOCK). */
+  /** Injectable for tests; defaults to createAuthService() (Supabase). */
   service?: AuthService;
 }
 
