@@ -171,12 +171,13 @@ export default function Maps() {
     }
   };
 
-  // Pin/card click: zoom in just a little (+1.5, capped) toward the listing.
+  // Pin/card click: zoom in to level 15 (never zoom back out) toward the listing.
   const flyToListing = (listing: Listing) => {
     if (map.current && listing.lat != null && listing.lng != null) {
+      const currentZoom = map.current.getZoom() ?? 12.8;
       map.current.flyTo({
         center: [listing.lng, listing.lat],
-        zoom: Math.min((map.current.getZoom() ?? 12.8) + 1.5, 16),
+        zoom: currentZoom < 15 ? 15 : currentZoom,
         duration: 1200,
       });
     }
@@ -206,9 +207,9 @@ export default function Maps() {
           `${listing.title} - ₱${listing.price.toLocaleString()}/month`,
         );
         el.innerHTML = `
-          <div class="marker-pin" style="cursor: pointer; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); display: flex; align-items: center; justify-content: center;">
-            <svg width="26" height="34" viewBox="0 0 26 34" fill="none">
-              <path d="M13 0C5.8 0 0 5.8 0 13c0 2.5 1 4.8 2.6 6.5L13 34l10.4-14.5C24 17.8 25 15.5 25 13 25 5.8 20.2 0 13 0z" fill="#EA4335"/>
+          <div class="marker-pin" style="cursor: pointer; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35)); display: flex; align-items: center; justify-content: center;">
+            <svg width="30" height="39" viewBox="0 0 26 34" fill="none" aria-hidden="true">
+              <path d="M13 0C5.8 0 0 5.8 0 13c0 2.5 1 4.8 2.6 6.5L13 34l10.4-14.5C24 17.8 25 15.5 25 13 25 5.8 20.2 0 13 0z" fill="#ff3b30" stroke="rgba(255,255,255,0.9)" stroke-width="1.2"/>
               <circle cx="13" cy="11.5" r="4.25" fill="#fff"/>
             </svg>
           </div>
@@ -233,63 +234,63 @@ export default function Maps() {
                 "'": "&#39;",
               })[c]!,
           );
+        const popupImage = listing.image
+          ? `<img src="${esc(listing.image)}" alt="${esc(listing.title)}" onerror="this.style.display='none'" style="width: 100%; height: 104px; object-fit: cover; background: #f5f5f7; display: block;" />`
+          : `<div style="width: 100%; height: 104px; background: #f5f5f7; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: #86868b;">No photo</div>`;
         const popup = new Popup({
           closeButton: false,
           closeOnClick: false,
           anchor: "bottom",
-          offset: 36,
+          offset: 40,
           className: "listing-thumbnail-popup",
         }).setHTML(`
-          <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.25); width: 200px; cursor: pointer;">
-            <img src="${esc(listing.image)}" alt="${esc(listing.title)}" style="width: 100%; height: 100px; object-fit: cover;" />
-            <div style="padding: 8px 10px;">
-              <div style="font-size: 12px; font-weight: 700; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.title)}</div>
-              <div style="font-size: 11px; color: #666; margin-top: 2px;">📍 ${esc(listing.location)}</div>
-              <div style="font-size: 11px; color: #666; margin-top: 2px;">${esc(listing.category)}${listing.rating > 0 ? ` · ★ ${listing.rating.toFixed(1)}` : ""}</div>
-              <div style="font-size: 11px; color: #666; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.amenities.slice(0, 3).join(" · "))}</div>
-              <div style="font-size: 12px; font-weight: 700; color: #17294F; margin-top: 4px;">₱${listing.price.toLocaleString()}<span style="font-weight: 400; color: #666; font-size: 11px;"> /month</span></div>
+          <div role="button" tabindex="0" aria-label="View details for ${esc(listing.title)}" style="background: white; border-radius: 18px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.18); width: 220px; cursor: pointer; font-family: inherit;">
+            ${popupImage}
+            <div style="padding: 10px 12px 12px;">
+              <div style="font-size: 13px; font-weight: 600; letter-spacing: -0.01em; color: #1d1d1f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.title)}</div>
+              <div style="font-size: 11px; color: #6e6e73; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.location)}</div>
+              <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 8px;">
+                <span style="font-size: 13px; font-weight: 700; color: #17294F;">₱${listing.price.toLocaleString()}<span style="font-weight: 400; color: #86868b; font-size: 11px;"> /month</span></span>
+                ${listing.rating > 0 ? `<span style="font-size: 11px; font-weight: 600; color: #1d1d1f;">★ ${listing.rating.toFixed(1)}</span>` : ""}
+              </div>
+              <div style="font-size: 11px; font-weight: 600; color: #17294F; margin-top: 6px;">View details ›</div>
             </div>
           </div>
         `);
 
         mapPopups.current[listing.id] = popup;
 
-        popup.getElement()?.addEventListener("click", (e: MouseEvent) => {
+        // Clicking the preview (or an already-selected pin) opens the listing.
+        const openListing = () => navigate(`/listing/${listing.id}`);
+        const handlePopupActivate = (e: Event) => {
           e.stopPropagation();
-          if (selectedListingRef.current === listing.id) {
-            setSelectedListing(null);
-            popup.remove();
-            map.current?.flyTo({
-              center: [124.25, 8.235],
-              zoom: 12.8,
-              duration: 1500,
-            });
-          } else {
-            setSelectedListing(listing.id);
-            scrollToListing(listing.id);
-            flyToListing(listing);
-          }
+          openListing();
+        };
+        popup.getElement()?.addEventListener("click", handlePopupActivate);
+        popup.getElement()?.addEventListener("keydown", (e: KeyboardEvent) => {
+          if (e.key === "Enter" || e.key === " ") handlePopupActivate(e);
         });
 
         el.addEventListener("click", () => {
           if (selectedListingRef.current === listing.id) {
-            setSelectedListing(null);
-            map.current?.flyTo({
-              center: [124.25, 8.235],
-              zoom: 12.8,
-              duration: 1500,
-            });
+            openListing();
             return;
           }
           setSelectedListing(listing.id);
           scrollToListing(listing.id);
           flyToListing(listing);
         });
+        el.addEventListener("keydown", (e: KeyboardEvent) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            el.click();
+          }
+        });
 
         markers.current[listing.id] = marker;
       }
     });
-  }, [filteredListings]);
+  }, [filteredListings, navigate]);
 
   const updateMarkersRef = useRef(updateMarkers);
   useEffect(() => {

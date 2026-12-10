@@ -243,9 +243,19 @@ body::-webkit-scrollbar {
 
 .listing-thumbnail-popup .maplibregl-popup-content {
   padding: 0;
-  border-radius: 10px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  border-radius: 18px;
+  box-shadow: none;
   border: none;
+  background: transparent;
+}
+
+.custom-marker .marker-pin {
+  transition: transform 0.15s ease-out;
+  transform-origin: center bottom;
+}
+.custom-marker:hover .marker-pin,
+.custom-marker:focus-visible .marker-pin {
+  transform: scale(1.12);
 }
 
 .listing-thumbnail-popup .maplibregl-popup-tip {

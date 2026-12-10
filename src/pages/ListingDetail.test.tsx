@@ -114,6 +114,7 @@ describe("ListingDetail landlord contact in price section", () => {
     expect(screen.getAllByText(PHONE).length).toBeGreaterThan(0);
     const link = screen.getByRole("link", { name: /call landlord/i });
     expect(link.getAttribute("href")).toBe("tel:+639171234567");
+    expect(link.className).toContain("border-2");
     const message = screen.getByRole("link", { name: /message landlord/i });
     expect(message.getAttribute("href")).toBe("sms:+639171234567");
     expect(screen.getAllByAltText("Juan Dela Cruz").length).toBeGreaterThan(0);
