@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useCallback } from 'react';
-import * as maptilersdk from '@maptiler/sdk';
+import { Map, Marker, MapStyle, config } from '@maptiler/sdk';
 import '@maptiler/sdk/dist/maptiler-sdk.css';
 import { MapPin } from 'lucide-react';
 
@@ -15,8 +15,8 @@ const DEFAULT_ZOOM = 13;
 
 const MapPicker: React.FC<MapPickerProps> = ({ lat, lng, onLocationSelect }) => {
   const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<maptilersdk.Map | null>(null);
-  const marker = useRef<maptilersdk.Marker | null>(null);
+  const map = useRef<Map | null>(null);
+  const marker = useRef<Marker | null>(null);
   const apiKey = import.meta.env.VITE_MAPTILER_API_KEY || '';
   const onLocationSelectRef = useRef(onLocationSelect);
   const latRef = useRef(lat);
@@ -52,11 +52,11 @@ const MapPicker: React.FC<MapPickerProps> = ({ lat, lng, onLocationSelect }) => 
     return el;
   }, []);
 
-  const placeMarker = useCallback((mapInst: maptilersdk.Map, latVal: number, lngVal: number) => {
+  const placeMarker = useCallback((mapInst: Map, latVal: number, lngVal: number) => {
     if (marker.current) {
       marker.current.setLngLat([lngVal, latVal]);
     } else {
-      marker.current = new maptilersdk.Marker({ element: createMarkerElement(), anchor: 'bottom' })
+      marker.current = new Marker({ element: createMarkerElement(), anchor: 'bottom' })
         .setLngLat([lngVal, latVal])
         .addTo(mapInst);
     }
@@ -65,14 +65,14 @@ const MapPicker: React.FC<MapPickerProps> = ({ lat, lng, onLocationSelect }) => 
   useEffect(() => {
     if (!mapContainer.current || map.current) return;
 
-    maptilersdk.config.apiKey = apiKey;
+    config.apiKey = apiKey;
 
     const initialCenter: [number, number] = lat && lng ? [lng, lat] : DEFAULT_CENTER;
     const initialZoom = lat && lng ? 15 : DEFAULT_ZOOM;
 
-    map.current = new maptilersdk.Map({
+    map.current = new Map({
       container: mapContainer.current,
-      style: maptilersdk.MapStyle.STREETS,
+      style: MapStyle.STREETS,
       center: initialCenter,
       zoom: initialZoom,
       navigationControl: false,
@@ -108,7 +108,7 @@ const MapPicker: React.FC<MapPickerProps> = ({ lat, lng, onLocationSelect }) => 
       if (marker.current) {
         marker.current.setLngLat([clickedLng, clickedLat]);
       } else {
-        marker.current = new maptilersdk.Marker({ element: createMarkerElement(), anchor: 'bottom' })
+        marker.current = new Marker({ element: createMarkerElement(), anchor: 'bottom' })
           .setLngLat([clickedLng, clickedLat])
           .addTo(map.current!);
       }

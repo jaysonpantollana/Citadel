@@ -8,7 +8,7 @@
 // @known-issues: apiKey not included in useEffect deps (stale closure if key changes); silent error handling for style images
 
 import React, { useEffect, useRef, useState } from 'react';
-import * as maptilersdk from '@maptiler/sdk';
+import { Map, Marker, MapStyle, config } from '@maptiler/sdk';
 import "@maptiler/sdk/dist/maptiler-sdk.css";
 
 
@@ -22,7 +22,7 @@ interface MapTilerViewProps {
 
 const MapTilerView: React.FC<MapTilerViewProps> = ({ lat, lng, title, loadImmediately = false, hideControls = false }) => {
   const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<maptilersdk.Map | null>(null);
+  const map = useRef<Map | null>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
   const apiKey = import.meta.env.VITE_MAPTILER_API_KEY || '';
   const [shouldLoadMap] = useState(loadImmediately || !!apiKey);
@@ -35,12 +35,12 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({ lat, lng, title, loadImmedi
       console.warn('MapTiler API Key is missing. Please add VITE_MAPTILER_API_KEY to your secrets.');
     }
     
-    maptilersdk.config.apiKey = apiKey || '';
+    config.apiKey = apiKey || '';
 
     try {
-      map.current = new maptilersdk.Map({
+      map.current = new Map({
         container: mapContainer.current!,
-        style: maptilersdk.MapStyle.STREETS,
+        style: MapStyle.STREETS,
         center: [lng, lat],
         zoom: 14,
         navigationControl: false,
@@ -83,7 +83,7 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({ lat, lng, title, loadImmedi
         </div>
       `;
 
-      new maptilersdk.Marker({ element: el, anchor: 'bottom' })
+      new Marker({ element: el, anchor: 'bottom' })
         .setLngLat([lng, lat])
         .addTo(map.current);
 

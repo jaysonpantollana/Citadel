@@ -30,7 +30,7 @@ import { Listing } from "../types";
 import SearchDropdown from "../components/SearchDropdown";
 import PesoText from "../components/PesoText";
 import { FilterState } from "../types";
-import * as maptilersdk from "@maptiler/sdk";
+import { Map, Marker, Popup, MapStyle, config } from "@maptiler/sdk";
 import "@maptiler/sdk/dist/maptiler-sdk.css";
 import { BARANGAY_LOCATIONS } from "../lib/constants";
 export default function Maps() {
@@ -77,7 +77,6 @@ export default function Maps() {
   const map = useRef<any>(null);
   const markers = useRef<{ [key: string]: any }>({});
   const mapPopups = useRef<{ [key: string]: any }>({});
-  const sdkRef = useRef<any>(null);
   const filters: FilterState = {
     minPrice: 0,
     maxPrice: 50000,
@@ -167,7 +166,7 @@ export default function Maps() {
   };
 
   const updateMarkers = React.useCallback(() => {
-    if (!map.current || !sdkRef.current) return;
+    if (!map.current) return;
 
     // Remove existing markers and popups
     (Object.values(markers.current) as any[]).forEach((marker) =>
@@ -198,14 +197,14 @@ export default function Maps() {
           </div>
         `;
 
-        const marker = new sdkRef.current.Marker({
+        const marker = new Marker({
           element: el,
           anchor: "bottom",
         })
           .setLngLat([listing.lng, listing.lat])
           .addTo(map.current!);
 
-        const popup = new sdkRef.current.Popup({
+        const popup = new Popup({
           closeButton: false,
           closeOnClick: false,
           anchor: "bottom",
@@ -223,7 +222,7 @@ export default function Maps() {
 
         mapPopups.current[listing.id] = popup;
 
-        popup.getElement()?.addEventListener("click", (e: PointerEvent) => {
+        popup.getElement()?.addEventListener("click", (e: MouseEvent) => {
           e.stopPropagation();
           if (selectedListingRef.current === listing.id) {
             setSelectedListing(null);
@@ -280,12 +279,11 @@ export default function Maps() {
     if (!apiKey) return;
 
     // Create a new map directly with the imported SDK
-    sdkRef.current = maptilersdk;
-    maptilersdk.config.apiKey = apiKey;
+    config.apiKey = apiKey;
 
-    map.current = new maptilersdk.Map({
+    map.current = new Map({
       container: mapContainer.current!,
-      style: maptilersdk.MapStyle.STREETS,
+      style: MapStyle.STREETS,
       center: [124.25, 8.235],
       zoom: 12.8,
       pitch: 50,
