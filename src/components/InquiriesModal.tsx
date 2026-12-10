@@ -1,11 +1,12 @@
 // @context: Inquiries modal — list of property inquiries from potential tenants
-// @purpose: Shows DUMMY_INQUIRIES with status, contact info, property reference, and reply action
+// @purpose: Shows inquiries with status, contact info, property reference, and reply action
 // @behavior: Tab-based filtering (All/Unread/Replied); status badges with color coding
 // @behavior: "Reply via CITADEL" button placeholder; "View Property" link to navigate
 // @dependencies: motion, lucide-react, react-router-dom (useNavigate)
 // @known-issues: All data is static mock; reply button has no actual action
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { getSupabase } from '../lib/supabaseClient';
 
 import { X, Home } from 'lucide-react';
 import { FocusTrap } from './ui/FocusTrap';
@@ -15,61 +16,34 @@ interface InquiriesModalProps {
   onClose: () => void;
 }
 
-const DUMMY_INQUIRIES = [
-  {
-    id: 1,
-    name: 'Sarah Jenkins',
-    email: 'sarah.j@example.com',
-    phone: '+63 912 345 6789',
-    property: 'Coastal Villa',
-    type: 'Viewing Request',
-    status: 'Unread',
-    date: '2 hours ago',
-    message: 'Hello, I am interested in viewing the Coastal Villa this weekend. Let me know if possible.',
-  },
-  {
-    id: 2,
-    name: 'Michael Chang',
-    email: 'm.chang@example.com',
-    phone: '+63 987 654 3210',
-    property: 'Urban Loft Apartment',
-    type: 'Question',
-    status: 'Unread',
-    date: '5 hours ago',
-    message: 'Are pets allowed in the Urban Loft? I have a small dog.',
-  },
-  {
-    id: 3,
-    name: 'Emily Davis',
-    email: 'emily.d@example.com',
-    phone: '+63 911 222 3333',
-    property: 'Cozy Studio',
-    type: 'Application',
-    status: 'Responded',
-    date: 'Yesterday',
-    message: 'I have submitted my application for the Cozy Studio. Please review.',
-  },
-  {
-    id: 4,
-    name: 'David Wilson',
-    email: 'david.w@example.com',
-    phone: '+63 999 888 7777',
-    property: 'Modern Condo',
-    type: 'Maintenance',
-    status: 'Read',
-    date: '2 days ago',
-    message: 'The AC unit in my room (305) is making some weird noises. Can someone check it out?',
-  },
-];
 
 export function InquiriesModal({ isOpen, onClose }: InquiriesModalProps) {
   const [filter, setFilter] = useState<string>('All');
+  const [inquiries, setInquiries] = useState<{id:string;name:string;property:string;status:string;message:string}[]>([]);
+  useEffect(() => {
+    if (!isOpen) return;
+    (async () => {
+      try {
+        const sb = getSupabase();
+        const { data: userData } = await sb.auth.getUser();
+        if (!userData.user) { setInquiries([]); return; }
+        const { data } = await sb.from('viewing_requests').select('*, profiles:tenant_id(full_name), properties:property_id(title, owner_id)').order('created_at', { ascending: false });
+        setInquiries((data ?? []).filter((r: any) => r.properties?.owner_id === userData.user!.id).map((r: any) => ({
+          id: r.id,
+          name: r.profiles?.full_name ?? 'Tenant',
+          property: r.properties?.title ?? '',
+          status: r.status === 'pending' ? 'Unread' : 'Responded',
+          message: r.note ?? 'Viewing request',
+        })));
+      } catch { setInquiries([]); }
+    })();
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   const filters = ['All', 'Unread', 'Responded'];
   
-  const filteredInquiries = DUMMY_INQUIRIES.filter(inquiry => {
+  const filteredInquiries = inquiries.filter(inquiry => {
     if (filter === 'All') return true;
     return inquiry.status === filter;
   });
@@ -103,8 +77,8 @@ export function InquiriesModal({ isOpen, onClose }: InquiriesModalProps) {
             <div className="flex flex-wrap gap-2 mb-2 shrink-0">
               {filters.map((f) => {
                 const count = f === 'All' 
-                  ? DUMMY_INQUIRIES.length 
-                  : DUMMY_INQUIRIES.filter(i => i.status === f).length;
+                  ? inquiries.length 
+                  : inquiries.filter(i => i.status === f).length;
                 
                 return (
                   <button

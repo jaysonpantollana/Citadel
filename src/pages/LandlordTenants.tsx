@@ -12,16 +12,12 @@ import { EditTenantModal } from '../components/EditTenantModal';
 import type { SocialLink } from '../components/tenantSchemas';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { copyText } from '../lib/utils';
+import { getSupabase } from '../lib/supabaseClient';
 
-const initialTenants = [
-  { id: 1, client: 'North Studio', room: '101', property: 'Main Building', balance: 'Paid', tenancyStatus: 'Staying', email: 'billing@northstudio.co', phone: '+1 (555) 234-5678', social: { instagram: 'https://instagram.com/northstudio', x: 'https://x.com/northstudio', facebook: 'https://facebook.com/northstudio' } },
-  { id: 2, client: 'Atlas Works', room: '102', property: 'Main Building', balance: 'Unpaid', tenancyStatus: 'Leaving', email: 'accounts@atlasworks.io', phone: '+1 (555) 345-6789', social: { instagram: 'https://instagram.com/atlasworks', x: 'https://x.com/atlasworks', facebook: 'https://facebook.com/atlasworks' } },
-  { id: 3, client: 'Paper Trail', room: '201', property: 'East Wing', balance: 'Unpaid', tenancyStatus: 'Moved out', email: 'hello@papertrail.design', phone: '+1 (555) 456-7890', social: { instagram: 'https://instagram.com/papertrail', x: 'https://x.com/papertrail', facebook: 'https://facebook.com/papertrail' } },
-  { id: 4, client: 'Luma Team', room: '205', property: 'East Wing', balance: 'Paid', tenancyStatus: 'Staying', email: 'finance@luma.team', phone: '+1 (555) 567-8901', social: { instagram: 'https://instagram.com/lumateam', x: 'https://x.com/lumateam', facebook: 'https://facebook.com/lumateam' } },
-  { id: 5, client: 'Mono Labs', room: '302', property: 'North Tower', balance: 'Paid', tenancyStatus: 'Staying', email: 'ops@monolabs.dev', phone: '+1 (555) 678-9012', social: { instagram: 'https://instagram.com/monolabs', x: 'https://x.com/monolabs', facebook: 'https://facebook.com/monolabs' } },
-];
+type TenantRow = { id: number; client: string; room: string; property: string; balance: string; tenancyStatus: string; email: string; phone: string; social: { instagram: string; x: string; facebook: string } };
+const initialTenants: TenantRow[] = [];
 
-const propertyTags = [...new Set(initialTenants.map(t => t.property))];
+const propertyTags: string[] = [];
 
 export default function LandlordTenants() {
   const navigate = useNavigate();
@@ -47,6 +43,29 @@ export default function LandlordTenants() {
 
   useEffect(() => {
     document.title = "Tenants | CITADEL";
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const sb = getSupabase();
+        const { data: userData } = await sb.auth.getUser();
+        if (!userData.user) return;
+        const { data } = await sb.from('bookings').select('*, profiles:tenant_id(full_name, phone), rooms:room_id(name, properties:property_id(title, owner_id))').order('created_at', { ascending: false });
+        const rows = (data ?? []).filter((b: any) => b.rooms?.properties?.owner_id === userData.user!.id);
+        setTenants(rows.map((b: any, i: number) => ({
+          id: i + 1,
+          client: b.profiles?.full_name ?? 'Tenant',
+          room: b.rooms?.name ?? '',
+          property: b.rooms?.properties?.title ?? '',
+          balance: b.status === 'active' || b.status === 'completed' ? 'Paid' : 'Unpaid',
+          tenancyStatus: b.status === 'cancelled' ? 'Moved out' : b.status === 'active' ? 'Staying' : 'Leaving',
+          email: '',
+          phone: b.profiles?.phone ?? '',
+          social: { instagram: '', x: '', facebook: '' },
+        })));
+      } catch { /* no tenants */ }
+    })();
   }, []);
 
   const allPropertyTags = [...new Set([...propertyTags, ...additionalProperties])];

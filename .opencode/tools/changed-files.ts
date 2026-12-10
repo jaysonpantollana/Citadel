@@ -1,4 +1,3 @@
-import { tool, type ToolDefinition } from "@opencode-ai/plugin/tool"
 import {
   buildTree,
   getChangedPaths,
@@ -26,20 +25,20 @@ function renderTree(nodes: TreeNode[], indent: string): string {
   return lines.join("\n")
 }
 
-const changedFilesTool: ToolDefinition = tool({
+// Plain definition (no V1 tool() helper): { description, inputSchema, execute }.
+// Registered via ctx.tool.transform in ecc-hooks.ts; execute returns string text.
+const changedFilesTool = {
   description:
     "List files changed by agents in this session as a navigable tree. Shows added (+), modified (~), and deleted (-) indicators. Use filter to show only specific change types. Returns paths for git diff.",
-  args: {
-    filter: tool.schema
-      .enum(["all", "added", "modified", "deleted"])
-      .optional()
-      .describe("Filter by change type (default: all)"),
-    format: tool.schema
-      .enum(["tree", "json"])
-      .optional()
-      .describe("Output format: tree for terminal display, json for structured data (default: tree)"),
+  inputSchema: {
+    type: "object",
+    properties: {
+      filter: { type: "string", enum: ["all", "added", "modified", "deleted"], description: "Filter by change type (default: all)" },
+      format: { type: "string", enum: ["tree", "json"], description: "Output format: tree for terminal display, json for structured data (default: tree)" },
+    },
+    additionalProperties: false,
   },
-  async execute(args, context) {
+  async execute(args: { filter?: string; format?: string }) {
     const filter = args.filter === "all" || !args.filter ? undefined : (args.filter as ChangeType)
     const format = args.format ?? "tree"
 
@@ -78,6 +77,6 @@ const changedFilesTool: ToolDefinition = tool({
     }
     return output
   },
-})
+}
 
 export default changedFilesTool

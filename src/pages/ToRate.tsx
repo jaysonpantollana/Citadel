@@ -9,7 +9,14 @@ import { ArrowLeft, Star, MapPin, Send, Users, ChevronDown } from 'lucide-react'
 
 import { useToast } from '../components/ToastProvider';
 const PhotoCarouselOverlay = lazy(() => import('../components/PhotoCarouselOverlay').then(m => ({ default: m.PhotoCarouselOverlay })));
-import { reservations } from '../mocks/reservations';
+import { getSupabase, storageUrl } from '../lib/supabaseClient';
+
+interface TenantRef { name: string; image: string }
+interface Reservation {
+  id: string; bookingId: string; propertyId: string; title: string; location: string;
+  image: string; gallery: string[]; price: number; rating: number; reviewCount: number;
+  amenities: string[]; available: string; tenants: TenantRef[];
+}
 
 interface RatingData {
   rating: number;
@@ -79,6 +86,48 @@ export default function ToRate() {
   const [galleryIndex, setGalleryIndex] = useState(0);
 
   const realUserName = localStorage.getItem('user_profile_name') || 'Micheal B. Jordan';
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const sb = getSupabase();
+        const { data: userData } = await sb.auth.getUser();
+        if (!userData.user) return;
+        const { data: bookings } = await sb.from('bookings').select('*, rooms:room_id(monthly_price, property_id, properties:property_id(title, address, barangay, city, rating_avg, review_count))').eq('tenant_id', userData.user.id);
+        const mapped: Reservation[] = [];
+        for (const b of bookings ?? []) {
+          const prop: any = (b as any).rooms?.properties;
+          if (!prop) continue;
+          const [{ data: images }, { data: roomBookings }, { data: propertyRooms }] = await Promise.all([
+            sb.from('property_images').select('*').eq('property_id', prop.id ?? (b as any).rooms?.property_id).order('sort_order'),
+            sb.from('bookings').select('tenant_id, profiles:tenant_id(full_name, avatar_url)').eq('room_id', b.room_id),
+            sb.from('rooms').select('id').eq('property_id', (b as any).rooms?.property_id),
+          ]);
+          const gallery = (images ?? []).map(i => storageUrl(i.storage_path));
+          const roomIds = (propertyRooms ?? []).map(r => r.id);
+          const { data: allBookings } = roomIds.length ? await sb.from('bookings').select('tenant_id, profiles:tenant_id(full_name, avatar_url)').in('room_id', roomIds) : { data: [] };
+          void roomBookings;
+          mapped.push({
+            id: prop.id ?? b.id,
+            bookingId: b.id,
+            propertyId: prop.id ?? (b as any).rooms?.property_id,
+            title: prop.title ?? 'Property',
+            location: [prop.address, prop.barangay, prop.city].filter(Boolean).join(', '),
+            image: gallery[0] ?? '',
+            gallery,
+            price: (b as any).rooms?.monthly_price ?? b.monthly_price_snapshot ?? 0,
+            rating: Number(prop.rating_avg ?? 0),
+            reviewCount: prop.review_count ?? 0,
+            amenities: [],
+            available: '',
+            tenants: (allBookings ?? []).map((x: any) => ({ name: x.profiles?.full_name ?? 'Tenant', image: x.profiles?.avatar_url ?? '' })),
+          });
+        }
+        setReservations(mapped);
+      } catch { /* signed out / not configured */ }
+    })();
+  }, []);
 
   const realAvatarUrl = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200';
 
@@ -126,10 +175,25 @@ export default function ToRate() {
     });
   };
 
-  const handleSubmit = (propertyId: string, propertyTitle: string) => {
+  const handleSubmit = async (propertyId: string, propertyTitle: string) => {
     const data = ratings[propertyId];
     if (!data || data.rating === 0) {
       showToast('Please select a star rating', 'error');
+      return;
+    }
+    try {
+      const sb = getSupabase();
+      const { data: userData } = await sb.auth.getUser();
+      const res = reservations.find(r => r.id === propertyId);
+      if (!userData.user || !res) throw new Error('You must be signed in to submit a review');
+      const { error } = await sb.from('reviews').insert({
+        booking_id: res.bookingId, reviewer_id: userData.user.id, property_id: res.propertyId,
+        rating_overall: data.rating, rating_cleanliness: data.rating, rating_location: data.rating, rating_value: data.rating,
+        comment: data.comment,
+      });
+      if (error) throw error;
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Failed to submit review', 'error');
       return;
     }
     const anonymityText = data.isAnonymous ? ' (Anonymous)' : '';

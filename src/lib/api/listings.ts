@@ -1,5 +1,40 @@
-import { Listing } from '../../types';
-import { LISTINGS as MOCK_LISTINGS } from '../../mocks/listings';
+// @context: Listings API — Supabase-backed (property_cards / properties)
+// @purpose: Maps DB rows onto the UI Listing shape; no local fallback data.
+
+import { Listing } from "../../types";
+import type { PropertyCard, PropertyType } from "../../types/db";
+import { getSupabase, storageUrl } from "../supabaseClient";
+
+const CATEGORY_LABEL: Record<PropertyType, string> = {
+  boarding_house: "Boarding House",
+  apartment: "Apartment",
+  dormitory: "Dormitory",
+  house: "House",
+  studio: "Studio",
+};
+
+function cardToListing(c: PropertyCard): Listing {
+  const image = storageUrl(c.cover_image_path);
+  return {
+    id: c.id,
+    title: c.title,
+    location: [c.address, c.barangay, c.city, c.province]
+      .filter(Boolean)
+      .join(", "),
+    description: "",
+    price: c.min_monthly_price ?? 0,
+    rating: Number(c.rating_avg ?? 0),
+    image,
+    gallery: image ? [image] : [],
+    category: CATEGORY_LABEL[c.property_type] ?? c.property_type,
+    date: `${c.available_room_count} available`,
+    amenities: [],
+    lat: c.lat ?? undefined,
+    lng: c.lng ?? undefined,
+    reviews: [],
+    isActive: true,
+  };
+}
 
 export async function getListings(params?: {
   category?: string;
@@ -7,48 +42,242 @@ export async function getListings(params?: {
   minPrice?: number;
   maxPrice?: number;
 }) {
-  await new Promise((r) => setTimeout(r, 500));
-  let filtered = [...MOCK_LISTINGS];
-  if (params?.category && params.category !== 'ALL') {
-    filtered = filtered.filter((l) => l.category === params.category);
+  try {
+    let query = getSupabase()
+      .from("property_cards")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (params?.category && params.category !== "ALL") {
+      const type = (Object.entries(CATEGORY_LABEL).find(
+        ([, v]) => v === params.category,
+      )?.[0] ?? params.category) as PropertyType;
+      query = query.eq("property_type", type);
+    }
+    if (params?.minPrice)
+      query = query.gte("min_monthly_price", params.minPrice);
+    if (params?.maxPrice)
+      query = query.lte("min_monthly_price", params.maxPrice);
+    const { data, error } = await query;
+    if (error) return { data: [] as Listing[], error: error.message };
+    let listings = (data ?? []).map(cardToListing);
+    if (params?.search) {
+      const q = params.search.toLowerCase();
+      listings = listings.filter(
+        (l) =>
+          l.title.toLowerCase().includes(q) ||
+          l.location.toLowerCase().includes(q) ||
+          l.description.toLowerCase().includes(q),
+      );
+    }
+    return { data: listings, error: null };
+  } catch (e) {
+    return {
+      data: [] as Listing[],
+      error: e instanceof Error ? e.message : "Failed to load listings",
+    };
   }
-  if (params?.search) {
-    const q = params.search.toLowerCase();
-    filtered = filtered.filter(
-      (l) =>
-        l.title.toLowerCase().includes(q) ||
-        l.location.toLowerCase().includes(q) ||
-        l.description.toLowerCase().includes(q),
-    );
-  }
-  return { data: filtered, error: null };
 }
 
 export async function getListing(id: string) {
-  await new Promise((r) => setTimeout(r, 500));
-  const listing = MOCK_LISTINGS.find((l) => l.id === id) || null;
-  return { data: listing, error: null };
+  try {
+    const sb = getSupabase();
+    const [propRes, imagesRes, roomsRes, reviewsRes] = await Promise.all([
+      sb.from("properties").select("*").eq("id", id).maybeSingle(),
+      sb
+        .from("property_images")
+        .select("*")
+        .eq("property_id", id)
+        .order("sort_order"),
+      sb.from("rooms").select("*").eq("property_id", id),
+      sb
+        .from("reviews")
+        .select("*, profiles:reviewer_id(full_name, avatar_url)")
+        .eq("property_id", id)
+        .order("created_at", { ascending: false }),
+    ]);
+    if (propRes.error) return { data: null, error: propRes.error.message };
+    if (!propRes.data) return { data: null, error: null };
+    const p = propRes.data;
+    const gallery = (imagesRes.data ?? []).map((i) =>
+      storageUrl(i.storage_path),
+    );
+    const minPrice = (roomsRes.data ?? []).reduce<number>(
+      (m, r) => Math.min(m, r.monthly_price),
+      Infinity,
+    );
+    const available = (roomsRes.data ?? []).filter(
+      (r) => r.status === "available",
+    ).length;
+    const listing: Listing = {
+      id: p.id,
+      title: p.title,
+      location: [p.address, p.barangay, p.city, p.province]
+        .filter(Boolean)
+        .join(", "),
+      description: p.description,
+      price: Number.isFinite(minPrice) ? minPrice : 0,
+      rating: Number(p.rating_avg ?? 0),
+      image: gallery[0] ?? "",
+      gallery,
+      category:
+        CATEGORY_LABEL[p.property_type as PropertyType] ??
+        (p.property_type as string),
+      date: `${available} available`,
+      amenities: [],
+      lat: p.lat ?? undefined,
+      lng: p.lng ?? undefined,
+      reviews: (reviewsRes.data ?? []).map((r) => ({
+        id: r.id,
+        userName:
+          (r as unknown as { profiles?: { full_name?: string } | null })
+            .profiles?.full_name ?? "Resident",
+        userImage:
+          (r as unknown as { profiles?: { avatar_url?: string | null } | null })
+            .profiles?.avatar_url ?? "",
+        date: r.created_at,
+        comment: r.comment,
+        rating: r.rating_overall,
+      })),
+    };
+    return { data: listing, error: null };
+  } catch (e) {
+    return {
+      data: null,
+      error: e instanceof Error ? e.message : "Failed to load listing",
+    };
+  }
 }
 
-export async function createListing(listing: Omit<Listing, 'id' | 'date' | 'reviews'>) {
-  await new Promise((r) => setTimeout(r, 300));
-  const newListing: Listing = {
-    ...listing,
-    id: 'mock_' + Date.now(),
-    date: new Date().toISOString(),
-    reviews: [],
-  };
-  return { data: newListing, error: null };
+export async function createListing(
+  listing: Omit<Listing, "id" | "date" | "reviews">,
+) {
+  try {
+    const sb = getSupabase();
+    const { data: userData } = await sb.auth.getUser();
+    if (!userData.user)
+      return { data: null, error: "You must be signed in to create a listing" };
+    const propertyType = (Object.entries(CATEGORY_LABEL).find(
+      ([, v]) => v === listing.category,
+    )?.[0] ?? "boarding_house") as PropertyType;
+    const parts = listing.location
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const { data, error } = await sb
+      .from("properties")
+      .insert({
+        owner_id: userData.user.id,
+        title: listing.title,
+        description: listing.description,
+        property_type: propertyType,
+        address: parts[0] ?? listing.location,
+        barangay: parts[1] ?? "",
+        city: parts[2] ?? "Iligan City",
+        province: parts[3] ?? "",
+        lat: listing.lat ?? null,
+        lng: listing.lng ?? null,
+        status: "pending_review",
+      })
+      .select("*")
+      .single();
+    if (error || !data)
+      return {
+        data: null,
+        error: error?.message ?? "Failed to create listing",
+      };
+    // Price lives on rooms in the schema — create one room carrying it.
+    await sb.from("rooms").insert({
+      property_id: data.id,
+      name: listing.title,
+      room_type: "private",
+      capacity: 1,
+      monthly_price: listing.price,
+      deposit_amount: 0,
+      advance_months: listing.advancePaymentMonths ?? 0,
+      status: "available",
+    });
+    if (listing.image) {
+      await sb.from("property_images").insert({
+        property_id: data.id,
+        storage_path: listing.image,
+        sort_order: 0,
+        is_cover: true,
+      });
+    }
+    const full = await getListing(data.id);
+    return {
+      data: full.data ?? { ...listing, id: data.id, date: "", reviews: [] },
+      error: null,
+    };
+  } catch (e) {
+    return {
+      data: null,
+      error: e instanceof Error ? e.message : "Failed to create listing",
+    };
+  }
 }
 
 export async function updateListing(id: string, updates: Partial<Listing>) {
-  await new Promise((r) => setTimeout(r, 300));
-  const index = MOCK_LISTINGS.findIndex((l) => l.id === id);
-  if (index === -1) return { data: null, error: 'Listing not found' };
-  return { data: { ...MOCK_LISTINGS[index], ...updates }, error: null };
+  try {
+    const sb = getSupabase();
+    const patch: Record<string, unknown> = {};
+    if (updates.title !== undefined) patch.title = updates.title;
+    if (updates.description !== undefined)
+      patch.description = updates.description;
+    if (updates.location !== undefined) patch.address = updates.location;
+    if (updates.lat !== undefined) patch.lat = updates.lat;
+    if (updates.lng !== undefined) patch.lng = updates.lng;
+    if (updates.category !== undefined) {
+      patch.property_type =
+        Object.entries(CATEGORY_LABEL).find(
+          ([, v]) => v === updates.category,
+        )?.[0] ?? "boarding_house";
+    }
+    if (updates.isActive !== undefined)
+      patch.status = updates.isActive ? "published" : "archived";
+    if (Object.keys(patch).length === 0) {
+      const existing = await getListing(id);
+      return existing.data
+        ? { data: existing.data, error: null }
+        : { data: null, error: "Listing not found" };
+    }
+    const { data, error } = await sb
+      .from("properties")
+      .update(patch)
+      .eq("id", id)
+      .select("*")
+      .single();
+    if (error || !data)
+      return { data: null, error: error?.message ?? "Listing not found" };
+    if (updates.price !== undefined) {
+      await sb
+        .from("rooms")
+        .update({ monthly_price: updates.price })
+        .eq("property_id", id);
+    }
+    const full = await getListing(id);
+    return { data: full.data, error: null };
+  } catch (e) {
+    return {
+      data: null,
+      error: e instanceof Error ? e.message : "Failed to update listing",
+    };
+  }
 }
 
-export async function deleteListing(_id: string) {
-  await new Promise((r) => setTimeout(r, 300));
-  return { data: null, error: null };
+export async function deleteListing(id: string) {
+  try {
+    const { error } = await getSupabase()
+      .from("properties")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", id);
+    return error
+      ? { data: null, error: error.message }
+      : { data: null, error: null };
+  } catch (e) {
+    return {
+      data: null,
+      error: e instanceof Error ? e.message : "Failed to delete listing",
+    };
+  }
 }

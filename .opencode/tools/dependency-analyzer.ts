@@ -5,7 +5,6 @@
  * and unused dependencies. Supports multiple package managers.
  */
 
-import { tool, type ToolDefinition } from "@opencode-ai/plugin/tool"
 import * as path from "path"
 import * as fs from "fs"
 
@@ -36,26 +35,22 @@ interface AnalysisResult {
   error?: string
 }
 
-const dependencyAnalyzerTool: ToolDefinition = tool({
+// Plain definition (no V1 tool() helper): { description, inputSchema, execute }.
+const dependencyAnalyzerTool = {
   description:
     "Analyze project dependencies for outdated packages, security vulnerabilities, and unused dependencies. Supports npm, pnpm, yarn, and bun.",
-  args: {
-    type: tool.schema
-      .enum(["all", "outdated", "security", "unused"])
-      .optional()
-      .describe("Type of analysis to run (default: all)"),
-    fix: tool.schema
-      .boolean()
-      .optional()
-      .describe("Attempt to fix issues automatically (default: false)"),
-    depth: tool.schema
-      .number()
-      .optional()
-      .describe("Depth of dependency analysis (default: 1)"),
+  inputSchema: {
+    type: "object",
+    properties: {
+      type: { type: "string", enum: ["all", "outdated", "security", "unused"], description: "Type of analysis to run (default: all)" },
+      fix: { type: "boolean", description: "Attempt to fix issues automatically (default: false)" },
+      depth: { type: "number", description: "Depth of dependency analysis (default: 1)" },
+    },
+    additionalProperties: false,
   },
-  async execute(args, context): Promise<string> {
+  async execute(args: { type?: string; fix?: boolean; depth?: number }): Promise<string> {
     try {
-      const cwd = context.worktree || context.directory
+      const cwd = process.cwd()
       const analysisType = args.type ?? "all"
       const fix = args.fix ?? false
       const depth = args.depth ?? 1
@@ -92,7 +87,7 @@ const dependencyAnalyzerTool: ToolDefinition = tool({
       })
     }
   },
-})
+}
 
 export default dependencyAnalyzerTool
 

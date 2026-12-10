@@ -35,10 +35,10 @@
  */
 
 // Export the main plugin
-export { ECCHooksPlugin, default } from "./plugins/index.js"
+export { ECCHooksPlugin, default } from "./plugins/ecc-hooks.js"
 
 // Export individual components for selective use
-export * from "./plugins/index.js"
+export * from "./plugins/ecc-hooks.js"
 
 // Version export
 export const VERSION = "1.6.0"

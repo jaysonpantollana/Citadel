@@ -1,4 +1,4 @@
-import { FocusTrap } from './ui/FocusTrap';
+import { FocusTrap } from "./ui/FocusTrap";
 
 interface Props {
   isOpen: boolean;
@@ -6,9 +6,21 @@ interface Props {
   onConfirm: () => void;
   title: string;
   message: string;
+  /** Label of the confirm button. Defaults to "Confirm" (existing callers unaffected). */
+  confirmLabel?: string;
+  /** When true, the confirm button uses destructive styling. Defaults to false. */
+  danger?: boolean;
 }
 
-export default function ConfirmDialog({ isOpen, onClose, onConfirm, title, message }: Props) {
+export default function ConfirmDialog({
+  isOpen,
+  onClose,
+  onConfirm,
+  title,
+  message,
+  confirmLabel = "Confirm",
+  danger = false,
+}: Props) {
   if (!isOpen) return null;
 
   return (
@@ -22,7 +34,9 @@ export default function ConfirmDialog({ isOpen, onClose, onConfirm, title, messa
         ariaLabel={title}
         className="relative w-full max-w-[400px] bg-white p-6 rounded-[1.5rem] md:rounded-[2rem] shadow-2xl z-10 flex flex-col"
       >
-        <h2 className="text-xl md:text-2xl font-bold text-neutral-900 mb-2">{title}</h2>
+        <h2 className="text-xl md:text-2xl font-bold text-neutral-900 mb-2">
+          {title}
+        </h2>
         <p className="text-neutral-500 mb-8 text-sm md:text-base">{message}</p>
         <div className="flex gap-3 mt-auto">
           <button
@@ -33,9 +47,13 @@ export default function ConfirmDialog({ isOpen, onClose, onConfirm, title, messa
           </button>
           <button
             onClick={onConfirm}
-            className="flex-1 py-3 px-4 bg-[#0A2B4E] hover:bg-[#153a66] text-white rounded-xl font-bold transition-colors"
+            className={`flex-1 py-3 px-4 rounded-xl font-bold transition-colors ${
+              danger
+                ? "bg-red-600 hover:bg-red-700 text-white"
+                : "bg-[#0A2B4E] hover:bg-[#153a66] text-white"
+            }`}
           >
-            Confirm
+            {confirmLabel}
           </button>
         </div>
       </FocusTrap>

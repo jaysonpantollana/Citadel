@@ -4,9 +4,9 @@
 // @dependencies: Roommate type, lucide-react, motion
 // @code-template: Pattern for new card components: forward props + onClick; use motion for lift animation
 
-import React from 'react';
-import { MapPin, GraduationCap } from 'lucide-react';
-import { Roommate } from '../types';
+import React from "react";
+import { MapPin, GraduationCap } from "lucide-react";
+import { Roommate } from "../types";
 
 interface RoommateCardProps {
   roommate: Roommate;
@@ -15,18 +15,23 @@ interface RoommateCardProps {
   onAuthRequired?: () => void;
 }
 
-export default React.memo(function RoommateCard({ roommate, onProfileClick, actionLabel = "Apply as Roommate", onAuthRequired }: RoommateCardProps) {
+export default React.memo(function RoommateCard({
+  roommate,
+  onProfileClick,
+  actionLabel = "Apply as Roommate",
+  onAuthRequired,
+}: RoommateCardProps) {
   return (
-    <div 
+    <div
       onClick={() => onProfileClick(roommate)}
-      className="bg-white rounded-2xl p-6 md:p-7 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 flex flex-col h-full cursor-pointer"
+      className="bg-white rounded-[24px] p-6 md:p-7 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 border border-black/[0.06] flex flex-col h-full cursor-pointer"
     >
       {/* Header with Avatar and Basic Info */}
       <div className="flex flex-row items-start text-left gap-4 mb-5">
         <div className="w-16 h-16 rounded-full overflow-hidden bg-neutral-100 flex-shrink-0 border-4 border-[#F0F2F5] shadow-inner">
-          <img 
-            src={roommate.image} 
-            alt={roommate.name} 
+          <img
+            src={roommate.image}
+            alt={roommate.name}
             loading="lazy"
             decoding="async"
             onError={(e) => {
@@ -37,13 +42,17 @@ export default React.memo(function RoommateCard({ roommate, onProfileClick, acti
           />
         </div>
         <div className="flex-1 min-w-0 pt-1">
-          <h3 className="font-roboto font-black text-lg text-neutral-900 leading-tight mb-1 tracking-tight truncate">{roommate.name}</h3>
+          <h3 className="font-roboto font-bold text-lg text-neutral-900 leading-tight mb-1 tracking-tight truncate">
+            {roommate.name}
+          </h3>
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5 text-neutral-600 font-bold text-[10px]">
+            <div className="flex items-center gap-1.5 text-neutral-600 font-medium text-xs">
               <GraduationCap size={14} className="text-[#17294F]" />
-              <span className="truncate">{roommate.university} | {roommate.age}yrs | {roommate.gender}</span>
+              <span className="truncate">
+                {roommate.university} | {roommate.age}yrs | {roommate.gender}
+              </span>
             </div>
-            <div className="flex items-center gap-1.5 text-neutral-400 font-black text-[9px] uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-neutral-500 font-medium text-[11px]">
               <MapPin size={10} className="text-red-500" />
               <span className="truncate">{roommate.location}</span>
             </div>
@@ -61,9 +70,9 @@ export default React.memo(function RoommateCard({ roommate, onProfileClick, acti
       {/* Tags Section */}
       <div className="flex flex-wrap items-center gap-2 mb-6">
         {roommate.tags.map((tag, idx) => (
-          <span 
-            key={idx} 
-            className="px-3 py-1.5 sm:px-4 sm:py-2 bg-white text-black rounded-full text-[11px] sm:text-[13px] font-bold border border-black tracking-tight cursor-default whitespace-nowrap"
+          <span
+            key={idx}
+            className="px-3 py-1.5 sm:px-4 sm:py-2 bg-black/[0.04] text-neutral-800 rounded-full text-[11px] sm:text-[13px] font-medium border border-black/[0.08] tracking-tight cursor-default whitespace-nowrap"
           >
             {tag}
           </span>
@@ -72,15 +81,27 @@ export default React.memo(function RoommateCard({ roommate, onProfileClick, acti
 
       {/* Footer / Budget & Place */}
       <div className="pt-5 border-t border-neutral-100 flex flex-col gap-1 mb-6">
-        <span className="text-[11px] font-black text-neutral-900 uppercase tracking-wide opacity-80 truncate">{roommate.preferredPlace}</span>
+        <span className="text-xs font-semibold text-neutral-900 truncate">
+          {roommate.preferredPlace}
+        </span>
         <div className="flex items-baseline gap-1">
-          <span className="text-xl font-black text-neutral-900">{roommate.budgetRange}</span>
-          <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">/monthly</span>
+          <span className="text-xl font-bold tracking-tight text-neutral-900">
+            {roommate.budgetRange}
+          </span>
+          <span className="text-[11px] font-medium text-neutral-400">
+            /monthly
+          </span>
         </div>
       </div>
 
       {/* Action Button */}
-      <button onClick={(e) => { e.stopPropagation(); onAuthRequired?.(); }} className="w-full py-3.5 bg-[#17294F] text-white rounded-2xl font-black text-xs uppercase tracking-[0.1em] transition-all shadow-md">
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onAuthRequired?.();
+        }}
+        className="w-full min-h-11 py-3 bg-[#17294F] text-white rounded-full font-semibold text-sm transition-transform active:scale-[0.98] shadow-card"
+      >
         {actionLabel}
       </button>
     </div>

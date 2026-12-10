@@ -1,46 +1,121 @@
-// @context: Authentication context — mock auth state provider
-// @purpose: Provides session, user, signIn, signOut, and isLoading via React context
-// @behavior: signIn sets mock user from email; signOut clears state; no real API call
-// @dependencies: React (createContext, useContext, useState)
+// @context: Authentication context — Supabase-backed session provider
+// @purpose: Provides session, user, signIn, signUp, signOut, and isLoading via React context
 
-import React, { createContext, useContext, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { getSupabase } from "./supabaseClient";
 
-export interface MockUser {
-  id?: string;
+export interface LegacyUser {
+  id: string;
   email?: string;
 }
 
-export interface MockSession {
-  user: MockUser;
+export interface LegacySession {
+  user: LegacyUser;
 }
 
 interface AuthContextType {
-  session: MockSession | null;
-  user: MockUser | null;
+  session: LegacySession | null;
+  user: LegacyUser | null;
   isLoading: boolean;
   signOut: () => Promise<void>;
-  signIn: (email: string) => void;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (
+    email: string,
+    password: string,
+    fullName?: string,
+    role?: "tenant" | "landlord",
+  ) => Promise<{ needsConfirmation: boolean }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [session, setSession] = useState<MockSession | null>(null);
-  const [user, setUser] = useState<MockUser | null>(null);
-  const [isLoading] = useState(false);
+  const [session, setSession] = useState<LegacySession | null>(null);
+  const [user, setUser] = useState<LegacyUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const signOut = async () => {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await getSupabase().auth.getSession();
+        if (cancelled) return;
+        const u = data.session?.user;
+        setUser(u ? { id: u.id, email: u.email } : null);
+        setSession(u ? { user: { id: u.id, email: u.email } } : null);
+      } catch {
+        // Supabase not configured / unreachable — present as signed out.
+        if (!cancelled) {
+          setUser(null);
+          setSession(null);
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    try {
+      const { data } = getSupabase().auth.onAuthStateChange((_e, s) => {
+        const u = s?.user;
+        setUser(u ? { id: u.id, email: u.email } : null);
+        setSession(u ? { user: { id: u.id, email: u.email } } : null);
+        setIsLoading(false);
+      });
+      return () => {
+        cancelled = true;
+        data.subscription.unsubscribe();
+      };
+    } catch {
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, []);
+
+  const signOut = useCallback(async () => {
+    await getSupabase().auth.signOut();
     setSession(null);
     setUser(null);
-  };
-  
-  const signIn = (email: string) => {
-    setSession({user: {id: 'mock-user-id', email}});
-    setUser({id: 'mock-user-id', email});
-  };
+  }, []);
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    const { data, error } = await getSupabase().auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    if (error) throw error;
+    const u = data.user;
+    setSession(u ? { user: { id: u.id, email: u.email } } : null);
+    setUser(u ? { id: u.id, email: u.email } : null);
+  }, []);
+
+  const signUp = useCallback(
+    async (
+      email: string,
+      password: string,
+      fullName?: string,
+      role: "tenant" | "landlord" = "tenant",
+    ) => {
+      const { data, error } = await getSupabase().auth.signUp({
+        email: email.trim(),
+        password,
+        options: { data: { role, full_name: fullName } },
+      });
+      if (error) throw error;
+      return { needsConfirmation: !data.session };
+    },
+    [],
+  );
 
   return (
-    <AuthContext.Provider value={{ session, user, isLoading, signOut, signIn }}>
+    <AuthContext.Provider
+      value={{ session, user, isLoading, signOut, signIn, signUp }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -49,7 +124,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 }
