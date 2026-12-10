@@ -32,7 +32,7 @@ import PesoText from "../components/PesoText";
 import { FilterState } from "../types";
 import { Map, Marker, Popup, MapStyle, config } from "@maptiler/sdk";
 import "@maptiler/sdk/dist/maptiler-sdk.css";
-import { BARANGAY_LOCATIONS } from "../lib/constants";
+import { BARANGAY_LOCATIONS, coordsForListing } from "../lib/constants";
 export default function Maps() {
   const { listings: LISTINGS, loading } = useListings();
   const apiKey = import.meta.env.VITE_MAPTILER_API_KEY || "";
@@ -134,8 +134,14 @@ export default function Maps() {
   };
 
   const filteredRaw = useListingsFilter(LISTINGS, filters, searchQuery);
+  // Every listing gets a pin: real coords when stored, else a deterministic
+  // Iligan-area fallback (see coordsForListing) instead of being filtered out.
   const filteredListings = useMemo(
-    () => filteredRaw.filter((l) => l.lat && l.lng),
+    () =>
+      filteredRaw.map((l) => {
+        const [lng, lat] = coordsForListing(l);
+        return { ...l, lat, lng };
+      }),
     [filteredRaw],
   );
 
@@ -161,6 +167,17 @@ export default function Maps() {
       container.scrollTo({
         top: offsetTop - containerHeight / 2 + elHeight / 2,
         behavior: "smooth",
+      });
+    }
+  };
+
+  // Pin/card click: zoom in just a little (+1.5, capped) toward the listing.
+  const flyToListing = (listing: Listing) => {
+    if (map.current && listing.lat != null && listing.lng != null) {
+      map.current.flyTo({
+        center: [listing.lng, listing.lat],
+        zoom: Math.min((map.current.getZoom() ?? 12.8) + 1.5, 16),
+        duration: 1200,
       });
     }
   };
@@ -204,6 +221,18 @@ export default function Maps() {
           .setLngLat([listing.lng, listing.lat])
           .addTo(map.current!);
 
+        const esc = (s: string) =>
+          s.replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c]!,
+          );
         const popup = new Popup({
           closeButton: false,
           closeOnClick: false,
@@ -211,11 +240,14 @@ export default function Maps() {
           offset: 36,
           className: "listing-thumbnail-popup",
         }).setHTML(`
-          <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.25); width: 160px;">
-            <img src="${listing.image}" alt="${listing.title}" style="width: 100%; height: 100px; object-fit: cover;" />
-            <div style="padding: 6px 8px;">
-              <div style="font-size: 11px; font-weight: 600; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${listing.title}</div>
-              <div style="font-size: 11px; color: #666;">₱${listing.price.toLocaleString()} /month</div>
+          <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.25); width: 200px; cursor: pointer;">
+            <img src="${esc(listing.image)}" alt="${esc(listing.title)}" style="width: 100%; height: 100px; object-fit: cover;" />
+            <div style="padding: 8px 10px;">
+              <div style="font-size: 12px; font-weight: 700; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.title)}</div>
+              <div style="font-size: 11px; color: #666; margin-top: 2px;">📍 ${esc(listing.location)}</div>
+              <div style="font-size: 11px; color: #666; margin-top: 2px;">${esc(listing.category)}${listing.rating > 0 ? ` · ★ ${listing.rating.toFixed(1)}` : ""}</div>
+              <div style="font-size: 11px; color: #666; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.amenities.slice(0, 3).join(" · "))}</div>
+              <div style="font-size: 12px; font-weight: 700; color: #17294F; margin-top: 4px;">₱${listing.price.toLocaleString()}<span style="font-weight: 400; color: #666; font-size: 11px;"> /month</span></div>
             </div>
           </div>
         `);
@@ -235,13 +267,7 @@ export default function Maps() {
           } else {
             setSelectedListing(listing.id);
             scrollToListing(listing.id);
-            if (listing.lat && listing.lng && map.current) {
-              map.current.flyTo({
-                center: [listing.lng, listing.lat],
-                zoom: 16,
-                duration: 1500,
-              });
-            }
+            flyToListing(listing);
           }
         });
 
@@ -257,11 +283,7 @@ export default function Maps() {
           }
           setSelectedListing(listing.id);
           scrollToListing(listing.id);
-          map.current?.flyTo({
-            center: [listing.lng, listing.lat],
-            zoom: 16,
-            duration: 1500,
-          });
+          flyToListing(listing);
         });
 
         markers.current[listing.id] = marker;
@@ -369,13 +391,7 @@ export default function Maps() {
   const handleListingClick = (listing: Listing) => {
     setSelectedListing(listing.id);
     scrollToListing(listing.id);
-    if (listing.lat && listing.lng && map.current) {
-      map.current.flyTo({
-        center: [listing.lng, listing.lat],
-        zoom: 16,
-        duration: 1500,
-      });
-    }
+    flyToListing(listing);
   };
 
   return (
@@ -767,12 +783,7 @@ export default function Maps() {
                   className="snap-center shrink-0 w-full flex justify-center"
                   onClick={() => {
                     setSelectedListing(listing.id);
-                    if (listing.lat && listing.lng && map.current) {
-                      map.current.flyTo({
-                        center: [listing.lng, listing.lat],
-                        zoom: 16,
-                      });
-                    }
+                    flyToListing(listing);
                   }}
                 >
                   <div

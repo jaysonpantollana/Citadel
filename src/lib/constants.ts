@@ -26,6 +26,25 @@ export function parseBudgetRange(
   return null;
 }
 
+/**
+ * [lng, lat] for a listing's map pin. Uses real coordinates when present;
+ * otherwise a deterministic jitter (±0.03°) around Iligan so listings
+ * without stored coords still get a stable pin instead of none.
+ */
+export function coordsForListing(l: {
+  id: string;
+  lat?: number;
+  lng?: number;
+}): [number, number] {
+  if (l.lat != null && l.lng != null) return [l.lng, l.lat];
+  let h = 0;
+  for (const ch of l.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return [
+    124.25 + ((h % 61) - 30) / 1000,
+    8.235 + (((h >> 3) % 61) - 30) / 1000,
+  ];
+}
+
 export const BARANGAY_LOCATIONS = [
   "Abuno",
   "Acmac",

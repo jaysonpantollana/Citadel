@@ -1,0 +1,43 @@
+{
+  "spec": {
+    "name": "bundle-size",
+    "metric": {
+      "primary": {
+        "type": "hard",
+        "name": "total_js_gzip_bytes",
+        "direction": "minimize"
+      },
+      "degenerate_gates": [{ "name": "build_passed", "check": "== 1" }]
+    },
+    "measurement": {
+      "stability": { "mode": "stable", "noise_threshold": 1024 }
+    },
+    "stopping": { "target_reached": true }
+  },
+  "baseline": {
+    "gates": { "build_passed": 1 },
+    "metrics": {
+      "total_js_gzip_bytes": { "aggregate": 665605, "samples": [665605] }
+    },
+    "diagnostics": {
+      "total_js_bytes": 2405766,
+      "largest_js_chunk_bytes": 1380173,
+      "js_chunk_count": 35,
+      "css_bytes": 214462,
+      "build_seconds": 23.565
+    }
+  },
+  "candidate": {
+    "gates": { "build_passed": 1 },
+    "metrics": {
+      "total_js_gzip_bytes": { "aggregate": 641056, "samples": [641056] }
+    },
+    "diagnostics": {
+      "total_js_bytes": 2326844,
+      "largest_js_chunk_bytes": 1305678,
+      "js_chunk_count": 35,
+      "css_bytes": 213918,
+      "build_seconds": 19.462
+    }
+  }
+}

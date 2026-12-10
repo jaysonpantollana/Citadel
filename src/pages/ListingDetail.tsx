@@ -54,6 +54,13 @@ import HostProfile from "../components/HostProfile";
 import { AuthModal } from "../components/AuthModal";
 import ListingDetailSkeleton from "../components/ListingDetailSkeleton";
 
+const getInitials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((word) => word.slice(0, 1))
+    .join("")
+    .toUpperCase();
+
 export default function ListingDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -94,6 +101,10 @@ export default function ListingDetail() {
   const [isLandlordListingsOpen, setIsLandlordListingsOpen] = useState(false);
   const [reviewToDelete, setReviewToDelete] = useState<string | null>(null);
   const [copiedContact, setCopiedContact] = useState<string | null>(null);
+  // Tenant avatars whose photo failed to load -> initials fallback
+  const [brokenTenantAvatars, setBrokenTenantAvatars] = useState<
+    ReadonlySet<string>
+  >(new Set());
 
   const requireAuth = (action: () => void) => {
     if (!isAuthenticated) {
@@ -191,6 +202,10 @@ export default function ListingDetail() {
     { label: "X", href: listing.host?.socials?.x, Icon: Twitter },
     { label: "TikTok", href: listing.host?.socials?.tiktok, Icon: Music2 },
   ].filter((s) => !!s.href && isSafeSocialUrl(s.href));
+
+  // Current tenants for the sidebar stack: still living here (not moved out)
+  const currentTenants =
+    listing.tenants?.filter((t) => t.status !== "moved_out") ?? [];
 
   const displayHost = listing.host;
   const handleHostProfileClick = displayHost
@@ -786,6 +801,63 @@ export default function ListingDetail() {
                             ))}
                           </div>
                         )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Current tenants: overlapping avatar stack that fans out on hover */}
+                  {currentTenants.length > 0 && (
+                    <div
+                      data-testid="current-tenants"
+                      className="flex items-center gap-3 bg-neutral-50 px-4 py-3 rounded-[1.5rem] border border-neutral-100 flex-shrink-0"
+                    >
+                      <div
+                        className="flex -space-x-2 hover:space-x-1 transition-all duration-300 ease-in-out shrink-0"
+                        role="group"
+                        aria-label={`Current tenants: ${currentTenants.map((t) => t.name).join(", ")}`}
+                      >
+                        {currentTenants.slice(0, 4).map((t) => (
+                          <span
+                            key={t.id}
+                            title={t.name}
+                            className="flex w-10 h-10 rounded-full overflow-hidden bg-[#b6e3f4] ring-2 ring-white transition-all duration-300 ease-in-out items-center justify-center text-xs font-bold text-[#17294F]"
+                          >
+                            {t.image && !brokenTenantAvatars.has(t.id) ? (
+                              <img
+                                src={t.image}
+                                alt={t.name}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-cover"
+                                onError={() =>
+                                  setBrokenTenantAvatars((prev) =>
+                                    new Set(prev).add(t.id),
+                                  )
+                                }
+                              />
+                            ) : (
+                              getInitials(t.name)
+                            )}
+                          </span>
+                        ))}
+                        {currentTenants.length > 4 && (
+                          <span
+                            aria-label={`${currentTenants.length - 4} more tenants`}
+                            className="flex w-10 h-10 rounded-full bg-neutral-800 text-white text-xs font-bold items-center justify-center ring-2 ring-white transition-all duration-300 ease-in-out"
+                          >
+                            +{currentTenants.length - 4}
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-[#17294F]">
+                          Current tenants
+                        </p>
+                        <p className="text-[11px] font-medium text-neutral-500">
+                          {currentTenants.length}{" "}
+                          {currentTenants.length === 1 ? "tenant" : "tenants"}{" "}
+                          staying here
+                        </p>
                       </div>
                     </div>
                   )}

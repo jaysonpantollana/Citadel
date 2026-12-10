@@ -33,7 +33,7 @@ import { LandlordProvider } from "./lib/LandlordContext";
 import { ToastProvider } from "./components/ToastProvider";
 import ErrorBoundary from "./components/errors/ErrorBoundary";
 import PageError from "./components/ui/ErrorScreen";
-import { MOCK_DATA_ENABLED, disableMockData } from "./lib/mockData";
+import { MOCK_DATA_ENABLED, MOCK_FLAG_KEY } from "./lib/mockData";
 // --- Lazy loaded pages (code-split at build time) ---
 const Home = lazy(() => import("./pages/Home"));
 const ListingDetail = lazy(() => import("./pages/ListingDetail"));
@@ -70,11 +70,14 @@ export default function App() {
               {MOCK_DATA_ENABLED && (
                 <button
                   type="button"
-                  onClick={disableMockData}
-                  title="Turn mock data off and reload with real data"
+                  onClick={() => {
+                    localStorage.removeItem(MOCK_FLAG_KEY);
+                    location.reload();
+                  }}
+                  title="Turn mock data off"
                   className="fixed bottom-24 left-3 z-[9999] rounded-full bg-amber-400 px-3 py-1.5 text-xs font-bold text-neutral-900 shadow-lg cursor-pointer hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
                 >
-                  Mock data ON · tap to turn off
+                  Mock ON · tap to off
                 </button>
               )}
               <SkipLink />

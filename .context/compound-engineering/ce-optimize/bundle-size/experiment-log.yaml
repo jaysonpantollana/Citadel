@@ -34,28 +34,16 @@ baseline:
     css_bytes: 213259
     build_seconds: 24.843
 
-experiments: []
-
-best:
-  iteration: 0
-  commit: b123454
-  metrics:
-    total_js_gzip_bytes: 705851
-  gates:
-    build_passed: 1
-  diagnostics:
-    total_js_bytes: 2529840
-    largest_js_chunk_bytes: 1380173
-    js_chunk_count: 36
-    css_bytes: 213259
-    build_seconds: 24.843
-
-hypothesis_backlog:
-  - description: "Replace motion library in VerificationStep and OccupationStep with CSS transitions/conditional render, removing the motion chunk"
+experiments:
+  - iteration: 1
+    hypothesis: "Replace motion library in VerificationStep and OccupationStep with CSS transitions/conditional render, removing the motion chunk"
     category: "architecture"
-    priority: high
-    dep_status: approved
-    required_deps: []
+    outcome: kept
+    integrated_commit: 523899b
+    merge_commit: 74ca53f
+    base_commit: b123454
+    worktree: ".worktrees/optimize-bundle-size-exp-001"
+    branch: "optimize-exp/bundle-size/exp-001"
     opportunity:
       workload: "npm run build dist JS gzip total"
       baseline: "CP-1 baseline (705851 gzip bytes)"
@@ -63,11 +51,47 @@ hypothesis_backlog:
       expected_benefit: "35000-41800 gzip bytes if the motion chunk disappears (minus any JS added; CSS additions do not count against the primary metric)"
       confidence: "high: chunk exists solely for motion; importer count verified by grep"
       cost_and_risk: "small edit in 2 files, no new deps; risk is animation equivalence, esp. VerificationStep height expand animation and OccupationStep AnimatePresence"
-  - description: "Replace namespace imports of @maptiler/sdk with named imports (Map, Marker, MapStyle, config) in Maps, MapTilerView, MapPicker to allow tree-shaking"
+    metrics:
+      total_js_gzip_bytes: { aggregate: 663957, samples: [663957] }
+    gates:
+      build_passed: 1
+    diagnostics:
+      total_js_bytes: 2401614
+      largest_js_chunk_bytes: 1380173
+      js_chunk_count: 35
+      css_bytes: 214048
+      build_seconds: 26.972
+    decide:
+      decision: keep
+      eligible: true
+      next_measurement: none
+      delta: 41894
+      relative: 0.05935246957219017
+      threshold: 1024
+      samples_behind_decision: 1
+    comparisons:
+      - kind: standalone
+        workload: "npm run build (stable, 1 sample per side)"
+        reference: { commit: b123454, total_js_gzip_bytes: 705851 }
+        candidate:
+          {
+            worktree: ".worktrees/optimize-bundle-size-exp-001 uncommitted diff on b123454",
+            total_js_gzip_bytes: 663957,
+          }
+        bound: "decide.mjs absolute noise_threshold=1024 bytes; 1 sample per side (stable mode, deterministic vite output)"
+    learnings:
+      - "First candidate measurement (603554) was invalid: worktree lacked .env files, so VITE_SUPABASE_URL inlined as undefined and Rollup dead-code-eliminated @supabase/supabase-js (~60KB gzip phantom gain). Always copy .env* into experiment worktrees before measuring (experiment-worktree.sh does this; manual git worktree add does not)."
+    worker_checks: "tsc --noEmit passes; zero src files import motion/react after change"
+
+  - iteration: 2
+    hypothesis: "Replace namespace imports of @maptiler/sdk with named imports (Map, Marker, MapStyle, config) in Maps, MapTilerView, MapPicker to allow tree-shaking"
     category: "architecture"
-    priority: medium
-    dep_status: approved
-    required_deps: []
+    outcome: kept
+    integrated_commit: 7c98006
+    merge_commit: db25893
+    base_commit: 74ca53f
+    worktree: ".worktrees/optimize-bundle-size-exp-002"
+    branch: "optimize-exp/bundle-size/exp-002"
     opportunity:
       workload: "npm run build dist JS gzip total"
       baseline: "CP-1 baseline (705851 gzip bytes)"
@@ -75,11 +99,48 @@ hypothesis_backlog:
       expected_benefit: "unknown; cheapest resolve: the experiment build itself (one measurement). Upper bound is the non-maplibre share of the sdk wrapper, likely small"
       confidence: "low: sdk may be a single side-effectful bundle where named imports shake nothing"
       cost_and_risk: "tiny edit in 3 files, no new deps; risk low, builds either pass or the import shape breaks loudly"
-  - description: "Remove react-hook-form and @hookform/resolvers from AuthModal, validating with useState + zod safeParse like CreateListingModal"
+    outcome_note: "integrated via 7c98006, merge db25893"
+    metrics:
+      total_js_gzip_bytes: { aggregate: 641056, samples: [641056] }
+    gates:
+      build_passed: 1
+    diagnostics:
+      total_js_bytes: 2326844
+      largest_js_chunk_bytes: 1305678
+      js_chunk_count: 35
+      css_bytes: 213918
+      build_seconds: 19.462
+    decide:
+      decision: keep
+      eligible: true
+      next_measurement: none
+      delta: 24549
+      relative: 0.036882234959172484
+      threshold: 1024
+      samples_behind_decision: 1
+    comparisons:
+      - kind: standalone
+        workload: "npm run build (stable, 1 sample per side)"
+        reference: { commit: 74ca53f, total_js_gzip_bytes: 665605 }
+        candidate:
+          {
+            worktree: ".worktrees/optimize-bundle-size-exp-002 uncommitted diff on 74ca53f",
+            total_js_gzip_bytes: 641056,
+          }
+        bound: "decide.mjs absolute noise_threshold=1024 bytes; 1 sample per side (stable mode, deterministic vite output)"
+    learnings:
+      - "Named imports DID shake the SDK bundle: maptiler chunk raw 1380173 -> 1305678 despite single-file dist. The sdkRef any-escape in Maps.tsx also removed; Popup was a fifth used symbol hidden behind it."
+    worker_checks: "tsc --noEmit exit 0; supabase string hits in candidate dist = 76 (env present, measurement valid)"
+
+  - iteration: 3
+    hypothesis: "Remove react-hook-form and @hookform/resolvers from AuthModal, validating with useState + zod safeParse like CreateListingModal"
     category: "architecture"
-    priority: medium
-    dep_status: approved
-    required_deps: []
+    outcome: kept
+    integrated_commit: 3039aef
+    merge_commit: 26a4214
+    base_commit: db25893
+    worktree: ".worktrees/optimize-bundle-size-exp-003"
+    branch: "optimize-exp/bundle-size/exp-003"
     opportunity:
       workload: "npm run build dist JS gzip total"
       baseline: "CP-1 baseline (705851 gzip bytes)"
@@ -87,11 +148,46 @@ hypothesis_backlog:
       expected_benefit: "unknown, plausibly 10000-25000 gzip bytes across vendor/AuthModal chunks; cheapest bounds: grep-verified single importer, resolve by experiment build"
       confidence: "medium-low: vendor share unmeasured"
       cost_and_risk: "medium edit: phased register trigger() gate and error display must be rebuilt manually; no new deps"
-  - description: "Drop Maps.tsx duplicate map setup and render MapTilerView instead"
+    metrics:
+      total_js_gzip_bytes: { aggregate: 627309, samples: [627309] }
+    gates:
+      build_passed: 1
+    diagnostics:
+      total_js_bytes: 2287276
+      largest_js_chunk_bytes: 1305678
+      js_chunk_count: 35
+      css_bytes: 213918
+      build_seconds: 30.366
+    decide:
+      decision: keep
+      eligible: true
+      next_measurement: none
+      delta: 13747
+      relative: 0.021444304397743724
+      threshold: 1024
+      samples_behind_decision: 1
+    comparisons:
+      - kind: standalone
+        workload: "npm run build (stable, 1 sample per side)"
+        reference: { commit: db25893, total_js_gzip_bytes: 641056 }
+        candidate:
+          {
+            worktree: ".worktrees/optimize-bundle-size-exp-003 uncommitted diff on db25893",
+            total_js_gzip_bytes: 627309,
+          }
+        bound: "decide.mjs absolute noise_threshold=1024 bytes; 1 sample per side (stable mode, deterministic vite output)"
+    learnings:
+      - "RHF+resolvers were worth 13747 gzip bytes in vendor. package.json still lists react-hook-form/@hookform/resolvers + motion: package.json is outside scope.mutable, so dep removal is left for wrap-up/user decision; unused deps cost no bundle bytes."
+      - "accountType now reads live account prop instead of RHF mount-time defaultValues; identical unless prop changes while modal mounted (LandlordModeToggle tests pass)."
+    worker_checks: "tsc PASS; vitest src/components/auth src/lib/auth PASS (13 files, 111 tests); zero RHF references in src/; supabase hits=76 in candidate dist"
+
+  - iteration: 4
+    hypothesis: "Drop Maps.tsx duplicate map setup and render MapTilerView instead"
     category: "architecture"
-    priority: low
-    dep_status: approved
-    required_deps: []
+    outcome: inconclusive
+    base_commit: 26a4214
+    worktree: ".worktrees/optimize-bundle-size-exp-004"
+    branch: "optimize-exp/bundle-size/exp-004"
     opportunity:
       workload: "npm run build dist JS gzip total"
       baseline: "CP-1 baseline (705851 gzip bytes)"
@@ -99,6 +195,54 @@ hypothesis_backlog:
       expected_benefit: "1000-4000 gzip bytes (app-code dedup only)"
       confidence: "medium: duplicate code visible, but Maps additionally owns search/filter state wiring"
       cost_and_risk: "medium edit with behavior risk around filter/marker wiring; no new deps"
+    metrics:
+      total_js_gzip_bytes: { aggregate: 627363, samples: [627363] }
+    gates:
+      build_passed: 1
+    diagnostics:
+      total_js_bytes: 2287529
+      largest_js_chunk_bytes: 1305678
+      js_chunk_count: 35
+      css_bytes: 213918
+      build_seconds: 22.138
+    decide:
+      decision: inconclusive
+      eligible: false
+      next_measurement: none
+      delta: -54
+      relative: -0.00008608197873775125
+      threshold: 1024
+      samples_behind_decision: 1
+    comparisons:
+      - kind: standalone
+        workload: "npm run build (stable, 1 sample per side)"
+        reference: { commit: 26a4214, total_js_gzip_bytes: 627309 }
+        candidate:
+          {
+            worktree: ".worktrees/optimize-bundle-size-exp-004 uncommitted diff on 26a4214",
+            total_js_gzip_bytes: 627363,
+          }
+        bound: "decide.mjs absolute noise_threshold=1024 bytes; 1 sample per side (stable mode, deterministic vite output)"
+    learnings:
+      - "Dedup moved marker/popup/init code from the Maps chunk into shared MapTilerView chunk instead of eliminating it (exp-2 had already shared the SDK/init core), so net bundle change was +54 gzip bytes (noise). The 570-line MapTilerView multi-marker extension was not kept; behavior risk without measured gain."
+    worker_checks: "tsc --noEmit exit 0; supabase hits=76 in candidate dist"
+
+best:
+  iteration: 3
+  commit: 26a4214
+  note: "627309 measured on exp-3 candidate tree (= 26a4214 content, merge adds no changes)"
+  metrics:
+    total_js_gzip_bytes: 627309
+  gates:
+    build_passed: 1
+  diagnostics:
+    total_js_bytes: 2287276
+    largest_js_chunk_bytes: 1305678
+    js_chunk_count: 35
+    css_bytes: 213918
+    build_seconds: 30.366
+
+hypothesis_backlog: []
 approval:
   approved_at: "2026-12-10T12:13:41Z"
   spec_sha256: da47f0fa6330373eea45737427249fd15ec5cd8dd25820c5588a98dff3fae4ae
@@ -110,20 +254,20 @@ approval:
     stopping.max_total_cost_usd: null
     execution.max_concurrent: 1
 run_state:
-  status: running
-  phase: phase3_loop
+  status: waiting
+  phase: phase4_wrapup
   phase3_started_at: "2026-12-10T12:16:00Z"
-  tick: 0
-  active_seconds: 0
-  pending_waits:
-    - kind: experiment_worker
-      experiment: 1
-      description: "Remove motion from VerificationStep/OccupationStep (CSS replacement)"
-      sessionID: ses_da01e7b24ffe5AiBHN0j4vMG1B
-      worktree: ".worktrees/optimize-bundle-size-exp-001"
-      branch: "optimize-exp/bundle-size/exp-001"
-      observable: "host-delivered subagent completion message for session ses_da01e7b24ffe5AiBHN0j4vMG1B"
-      on_arrival: "Run measurement in worktree (python measure_bundle.py), write result.yaml, persist CP-3 entry, run decide.mjs, evaluate tick 1 at CP-4"
-    - kind: deadline_timer
-      observable: "wall deadline phase3_started_at + max_wall_hours (2h) = 2026-12-10T14:16:00Z"
-      on_arrival: "Persist arrived results, go to Phase 4 wrap-up"
+  tick: 4
+  active_seconds: 2400
+  status_detail: "max_iterations reached (4/4); wrap-up confirmation done; awaiting user post-completion choice"
+  pending_waits: []
+confirmation:
+  measured_at: "2026-12-10T12:55:00Z"
+  pairing: "original baseline revision b123454 vs final tree 26a4214, clean detached worktrees, stable protocol, 1 sample per side"
+  baseline_total_js_gzip_bytes: 705851
+  final_total_js_gzip_bytes: 627309
+  delta: -78542
+  relative: -0.1113
+  holdout: "none configured"
+  report_path: "docs/optimize/bundle-size-report.md"
+  stopping_reason: "max_iterations (4 experiments: 3 kept, 1 inconclusive reverted)"

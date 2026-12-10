@@ -4,7 +4,7 @@
 //           number while still opening the dialer (auth-gated when signed out).
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { Listing } from "../types";
 
@@ -165,6 +165,60 @@ describe("ListingDetail landlord contact in price section", () => {
     expect(screen.getByAltText("Juan Dela Cruz")).toBeInTheDocument();
     expect(screen.getByText(/no contact number provided/i)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /call landlord/i })).toBeNull();
+  });
+
+  it("shows current tenants as an overlapping avatar stack in the price section, with initials fallback and +N overflow", () => {
+    const tenant = (
+      id: string,
+      name: string,
+      image: string,
+      status: "active" | "leaving" | "moved_out",
+    ) => ({
+      id,
+      name,
+      image,
+      email: "",
+      moveInDate: "2026-01-01",
+      status,
+      paymentStatus: "paid" as const,
+    });
+    hoisted.listing = {
+      ...listing,
+      tenants: [
+        tenant("t1", "Ana Reyes", "https://example.com/ana.jpg", "active"),
+        tenant("t2", "Juan Dela Torre", "", "active"),
+        tenant("t3", "Maria Clara", "https://example.com/maria.jpg", "leaving"),
+        tenant("t4", "Jose Rizal", "https://example.com/jose.jpg", "active"),
+        tenant(
+          "t5",
+          "Andres Bonifacio",
+          "https://example.com/andres.jpg",
+          "active",
+        ),
+        tenant(
+          "t6",
+          "Gabriela Silang",
+          "https://example.com/gabriela.jpg",
+          "active",
+        ),
+        tenant(
+          "t7",
+          "Moved Out Manny",
+          "https://example.com/manny.jpg",
+          "moved_out",
+        ),
+      ],
+    };
+    renderPage();
+
+    const section = screen.getByTestId("current-tenants");
+    expect(within(section).getByText(/current tenants/i)).toBeInTheDocument();
+    expect(within(section).getByAltText("Ana Reyes")).toBeInTheDocument();
+    // No photo -> initials fallback like the reference avatar stack
+    expect(within(section).getByText("JDT")).toBeInTheDocument();
+    // 6 current (moved-out excluded) -> first 4 shown, +2 overflow
+    expect(within(section).getByText("+2")).toBeInTheDocument();
+    expect(within(section).queryByText(/moved out manny/i)).toBeNull();
   });
 
   it("always shows the pre-contractual document section, with an empty state when no document is provided", () => {

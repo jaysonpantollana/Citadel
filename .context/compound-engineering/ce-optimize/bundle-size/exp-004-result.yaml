@@ -1,0 +1,17 @@
+experiment: 4
+hypothesis: "Drop Maps.tsx duplicate map setup and render MapTilerView instead"
+measured_at: "2026-12-10T12:50:00Z"
+base_commit: 26a4214
+candidate:
+  build_passed: 1
+  total_js_gzip_bytes: 627363
+  total_js_bytes: 2287529
+  largest_js_chunk_bytes: 1305678
+  js_chunk_count: 35
+  css_bytes: 213918
+  build_seconds: 22.138
+reference:
+  build_passed: 1
+  total_js_gzip_bytes: 627309
+  note: "current best tree 26a4214 (exp-3 candidate measurement at CP-4 tick 3)"
+worker_checks: "tsc --noEmit exit 0 in worktree; supabase string hits in candidate dist = 76 (measurement valid); diff confined to Maps.tsx + MapTilerView.tsx"

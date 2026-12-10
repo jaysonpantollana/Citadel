@@ -183,7 +183,6 @@ export default function Profile() {
     setProfileOccupation(MOCK_PROFILE.occupation);
     setProfileBio(MOCK_PROFILE.bio);
     setProfileTags(MOCK_PROFILE.tags);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
