@@ -470,7 +470,7 @@ export default function Profile() {
         </div>
 
         <div className="relative md:absolute md:inset-0 w-full px-4 sm:px-6 lg:px-12 flex flex-col md:flex-row items-center z-10 pt-16 pb-2 md:pt-24 md:pb-12 gap-4 md:gap-0">
-          <div className="relative w-full overflow-hidden rounded-[2rem] border border-white/25 bg-black/35 p-6 md:p-8 text-white shadow-[0_25px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur-2xl ring-1 ring-white/10">
+          <div className="relative w-full overflow-hidden rounded-[2rem] border border-white/25 bg-black/35 p-6 md:p-8 text-white shadow-[0_25px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/10">
             {/* Frosted glass sheen + top edge highlight */}
             <div
               aria-hidden="true"

@@ -103,12 +103,13 @@ export default function Categories({
           return (
             <button
               key={category.label}
+              aria-pressed={isSelected}
               onClick={() => handleChipClick(category.label)}
               className={cn(
                 "px-3 py-2 sm:px-4 sm:py-2 rounded-full border text-xs font-bold sm:tracking-wider uppercase transition-all duration-200 whitespace-nowrap flex-shrink-0 cursor-pointer min-h-11",
                 isSelected
-                  ? "bg-neutral-900 text-white border-neutral-900 shadow-sm"
-                  : "bg-white text-neutral-700 border-neutral-200 hover:border-neutral-800 hover:text-neutral-900",
+                  ? "bg-neutral-900 text-white border-neutral-900 shadow-card"
+                  : "bg-white text-neutral-700 border-black/[0.08] hover:border-black/25 hover:text-neutral-900 active:scale-[0.97]",
               )}
             >
               {category.label}
