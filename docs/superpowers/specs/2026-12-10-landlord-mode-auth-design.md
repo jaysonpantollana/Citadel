@@ -62,9 +62,14 @@ Popup: `<AuthModal account="landlord" mode="register" />`, no `returnTo`
 instead of registering.
 
 Success rule (the load-bearing invariant): the toggle turns ON **only** when
-the new auth resolves `status === 'landlord'` while the gate is open
-(effect: `status==='landlord' && gate==='auth'` → `setIsLandlord(true)`,
-close gate). Consequences, all intended:
+the new auth resolves `status === 'landlord'` after the user went through
+the gate. Implemented as a separate `awaitingLandlord` flag (set when the
+switch/auth gate opens, cleared when it resolves or the user manually
+toggles) rather than "while the modal is open", because `signUp` in
+`AuthContext` does not apply the session itself — status flips later via
+`onAuthChange`, possibly after AuthModal has already closed itself on
+success. Effect: `status==='landlord' && awaitingLandlord` →
+`setIsLandlord(true)`, clear flag, close gate. Consequences, all intended:
 
 - Closing/cancelling the popup leaves the toggle OFF.
 - Signing in with _tenant_ credentials through the landlord popup resolves
@@ -74,9 +79,10 @@ close gate). Consequences, all intended:
   "Check your email" state; toggle stays OFF until the confirmed landlord
   signs in.
 
-Gate-after-manual-off: the sync effect is gated on `gate==='auth'`, so
-turning the toggle off while holding a landlord session is not fought by
-the effect, and clicking on again hits the `status==='landlord'` row above.
+Gate-after-manual-off: the sync effect is gated on `awaitingLandlord`
+(which a manual toggle clears), so turning the toggle off while holding a
+landlord session is not fought by the effect, and clicking on again hits
+the `status==='landlord'` row above.
 
 ## Constraints the UX must state
 

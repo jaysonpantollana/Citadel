@@ -8,7 +8,6 @@
 // @dependencies: greetings.ts, HandwrittenText.tsx, index.css splash/handwrite keyframes
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight } from "lucide-react";
 import { WELCOME_GREETINGS, writeDurationMs } from "./greetings";
 import { HandwrittenText } from "./HandwrittenText";
 
@@ -16,7 +15,7 @@ type Phase = "logo" | "writing" | "holding" | "waiting" | "fading" | "exiting";
 
 const LOGO_MS = 420;
 const HOLD_MS = 380;
-const FADE_MS = 340;
+const FADE_MS = 220;
 const EXIT_MS = 520;
 const REDUCED_SHOW_MS = 1150;
 
@@ -118,25 +117,21 @@ export function WelcomeSplash({ ready, onDone }: WelcomeSplashProps) {
     >
       <span className="sr-only">Loading…</span>
 
-      {/* Logo mark — fades/scales in before the first greeting writes */}
-      <div className="relative grid place-items-center animate-[splash-in_0.5s_ease-out_both]">
-        <span
-          aria-hidden="true"
-          className="absolute h-40 w-40 rounded-full bg-[#2252D6]/10 blur-2xl animate-[splash-breathe_2.2s_ease-in-out_infinite]"
-        />
+      {/* Logo mark — large, quiet; fades/scales in before the first greeting writes */}
+      <div className="animate-[splash-in_0.5s_ease-out_both]">
         <img
           src="/citadel Logo.png"
           alt="CITADEL Logo"
           fetchPriority="high"
           referrerPolicy="no-referrer"
-          className="relative h-24 w-24 object-contain md:h-28 md:w-28"
+          className="h-44 w-44 object-contain md:h-52 md:w-52"
         />
       </div>
 
       {/* Greeting — handwriting (or simple fade under reduced motion) */}
-      <div className="mt-6 flex h-40 w-full max-w-3xl items-center justify-center md:h-44">
+      <div className="mt-10 flex min-h-[180px] w-full max-w-4xl items-center justify-center md:min-h-[220px]">
         <div
-          className="w-full transition-opacity duration-300"
+          className="w-full transition-opacity duration-200"
           style={{ opacity: greetingVisible ? 1 : 0 }}
           aria-hidden={phase === "logo"}
         >
@@ -144,7 +139,7 @@ export function WelcomeSplash({ ready, onDone }: WelcomeSplashProps) {
             (reducedMotion ? (
               <p
                 lang={greeting.lang}
-                className="animate-[splash-in_0.4s_ease-out_both] text-center text-5xl font-bold md:text-7xl"
+                className="animate-[splash-in_0.4s_ease-out_both] text-center text-5xl font-bold md:text-8xl"
                 style={{
                   fontFamily: "'Caveat', 'Segoe Script', cursive",
                   color: "var(--splash-ink)",
@@ -162,36 +157,15 @@ export function WelcomeSplash({ ready, onDone }: WelcomeSplashProps) {
         </div>
       </div>
 
-      {/* Progress dots */}
-      <div aria-hidden="true" className="mt-2 flex items-center gap-2">
-        {WELCOME_GREETINGS.map((g, i) => (
-          <span
-            key={g.lang}
-            className={`h-2 rounded-full transition-all duration-300 ${
-              i === index ? "w-6" : "w-2"
-            }`}
-            style={{
-              background:
-                i === index
-                  ? "var(--splash-ink)"
-                  : "color-mix(in srgb, var(--splash-ink) 25%, transparent)",
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Skip */}
-      <div className="absolute inset-x-0 bottom-7 flex justify-center">
-        <button
-          type="button"
-          onClick={handleSkip}
-          aria-label="Skip welcome intro"
-          className="splash-skip flex min-h-11 items-center gap-1 rounded-full px-5 text-[15px] font-semibold transition-transform active:scale-95"
-        >
-          Skip
-          <ChevronRight size={16} strokeWidth={2.4} aria-hidden="true" />
-        </button>
-      </div>
+      {/* Skip — plain quiet text in the corner, no pill */}
+      <button
+        type="button"
+        onClick={handleSkip}
+        aria-label="Skip welcome intro"
+        className="splash-skip absolute right-6 bottom-6 flex min-h-11 items-center px-3 text-[15px] font-medium md:right-10"
+      >
+        Skip
+      </button>
     </div>
   );
 }

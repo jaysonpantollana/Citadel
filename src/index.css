@@ -136,7 +136,7 @@ body::-webkit-scrollbar {
   --splash-ink: #17294f;
 }
 .dark {
-  --splash-bg: #0b1120;
+  --splash-bg: #000000;
   --splash-ink: #f5f5f7;
 }
 
@@ -183,17 +183,18 @@ body::-webkit-scrollbar {
 .handwrite-glyph {
   stroke: var(--splash-ink);
   fill: var(--splash-ink);
-  stroke-width: 1.7px;
+  stroke-width: 2.6px;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
+/* Skip: plain secondary text, no pill — brightens on hover */
 .splash-skip {
-  color: var(--splash-ink);
-  background: color-mix(in srgb, var(--splash-ink) 7%, transparent);
+  color: color-mix(in srgb, var(--splash-ink) 55%, transparent);
+  transition: color 0.2s ease;
 }
 .splash-skip:hover {
-  background: color-mix(in srgb, var(--splash-ink) 12%, transparent);
+  color: var(--splash-ink);
 }
 .splash-skip:focus-visible {
   outline: 2px solid #0071e3;

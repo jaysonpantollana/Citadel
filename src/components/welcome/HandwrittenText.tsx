@@ -10,8 +10,8 @@ import { useEffect, useState } from "react";
 
 const FONT_FAMILY = "'Caveat', 'Segoe Script', cursive";
 const VIEW_W = 920;
-const VIEW_H = 170;
-const MAX_TEXT_W = 820;
+const VIEW_H = 210;
+const MAX_TEXT_W = 860;
 const BASE_FONT_PX = 100;
 
 interface GlyphLayout {
@@ -44,7 +44,7 @@ function layoutText(text: string): Layout {
     return (measured > 0 ? measured : estimateWidth(ch)) * 0.92;
   });
   const rawTotal = widths.reduce((sum, w) => sum + w, 0) || 1;
-  const fontSize = Math.min(96, (MAX_TEXT_W / rawTotal) * BASE_FONT_PX);
+  const fontSize = Math.min(124, (MAX_TEXT_W / rawTotal) * BASE_FONT_PX);
   const scale = fontSize / BASE_FONT_PX;
 
   const glyphs: GlyphLayout[] = [];
@@ -94,7 +94,7 @@ export function HandwrittenText({ text, writeMs }: HandwrittenTextProps) {
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
       role="img"
       aria-label={text}
-      className="w-full max-w-[820px] overflow-visible"
+      className="w-full max-w-[860px] overflow-visible"
       style={{ fontFamily: FONT_FAMILY }}
     >
       <title>{text}</title>
@@ -105,15 +105,15 @@ export function HandwrittenText({ text, writeMs }: HandwrittenTextProps) {
             key={`${glyph.ch}-${i}`}
             aria-hidden="true"
             x={glyph.x}
-            y={112}
+            y={140}
             fontSize={layout.fontSize}
             fontWeight={700}
             className="handwrite-glyph"
             style={{
-              strokeDasharray: 340,
-              strokeDashoffset: 340,
+              strokeDasharray: 900,
+              strokeDashoffset: 900,
               fillOpacity: 0,
-              animation: `handwrite-stroke ${charDuration}ms ease-out ${delay}ms forwards, handwrite-fill 300ms ease-out ${delay + charDuration * 0.55}ms forwards`,
+              animation: `handwrite-stroke ${charDuration}ms ease-out ${delay}ms forwards, handwrite-fill 220ms ease-out ${delay + charDuration * 0.32}ms forwards`,
             }}
           >
             {glyph.ch}
