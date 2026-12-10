@@ -123,7 +123,7 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-dvh bg-[#F9F9F9] pb-40">
+    <div className="min-h-dvh bg-grouped pb-40">
       <Hero
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -169,7 +169,7 @@ export default function Home() {
           onSearch={handleSearch}
         />
       ) : (
-        <div className="bg-white sticky top-0 z-40 border-b border-gray-100 shadow-sm">
+        <div className="apple-glass sticky top-0 z-40 border-b border-black/8">
           <div className="max-w-7xl mx-auto px-0 flex items-center justify-between min-h-16">
             <div className="flex items-center justify-between w-full">
               <div className="flex-1 min-w-0 relative group/cat pl-2 sm:pl-0">
@@ -188,8 +188,8 @@ export default function Home() {
         className="w-full h-px invisible pointer-events-none"
       />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
-        <div className="flex flex-col gap-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <div className="flex flex-col gap-10">
           {listingsLoading ? (
             <HomeSkeleton itemClassName={CAROUSEL_ITEM_CLASS} />
           ) : filteredListings.length > 0 ? (
@@ -203,7 +203,6 @@ export default function Home() {
                 skeletonPrefix="rec"
                 carouselItemClass={CAROUSEL_ITEM_CLASS}
                 onListingClick={handleListingClick}
-                hideHeader
               />
               <ListingCarousel
                 title="Top Listing"
@@ -214,7 +213,6 @@ export default function Home() {
                 skeletonPrefix="top"
                 carouselItemClass={CAROUSEL_ITEM_CLASS}
                 onListingClick={handleListingClick}
-                hideHeader
               />
               <ListingCarousel
                 title="Near MSU-IIT"
@@ -225,21 +223,20 @@ export default function Home() {
                 skeletonPrefix="msu"
                 carouselItemClass={CAROUSEL_ITEM_CLASS}
                 onListingClick={handleListingClick}
-                hideHeader
               />
             </>
           ) : null}
         </div>
 
         {!listingsLoading && filteredListings.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-16 px-6 text-center bg-white rounded-3xl shadow-sm border border-neutral-100 max-w-4xl mx-auto w-full mt-8 mb-8">
-            <div className="bg-neutral-50 p-6 rounded-full mb-4">
-              <Search size={32} className="text-neutral-400" />
+          <div className="flex flex-col items-center justify-center py-16 px-6 text-center bg-white rounded-card shadow-card ring-1 ring-black/6 max-w-4xl mx-auto w-full mt-8 mb-8">
+            <div className="bg-[#0071E3]/10 p-6 rounded-full mb-4">
+              <Search size={32} className="text-[#0071E3]" />
             </div>
-            <h2 className="text-xl font-bold font-display text-black mb-2">
+            <h2 className="text-[22px] font-bold font-display text-[#1d1d1f] mb-2">
               No listings found
             </h2>
-            <p className="text-neutral-500 mb-6 text-sm sm:text-base">
+            <p className="text-label-2 mb-6 text-[15px] sm:text-base">
               {searchQuery
                 ? `We couldn't find any listings matching "${searchQuery}". Try typing another keyword or clearing search filters.`
                 : "Try choosing another category."}
@@ -252,7 +249,7 @@ export default function Home() {
                 setIsStickySearchActive(false);
                 setHideStickyDropdown(true);
               }}
-              className="px-6 py-3 bg-black text-white rounded-full font-bold bg-neutral-800"
+              className="px-6 min-h-11 py-3 bg-[#0071E3] hover:bg-[#0077ED] active:scale-[0.97] transition-[background-color,transform] text-white rounded-full text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2"
             >
               Clear all filters & search
             </button>

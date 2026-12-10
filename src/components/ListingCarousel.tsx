@@ -63,11 +63,14 @@ export function ListingCarousel({
     <div className="flex flex-col gap-2 md:gap-3">
       <div className="flex items-center justify-between">
         {!hideHeader ? (
-          <h2
-            className="font-display font-extrabold text-xl sm:text-2xl md:text-3xl text-black whitespace-nowrap truncate cursor-pointer"
-            onClick={() => setShowPopup(true)}
-          >
-            {title}
+          <h2 className="font-display font-bold text-[22px] leading-tight tracking-[-0.02em] text-[#1d1d1f] whitespace-nowrap truncate">
+            <button
+              type="button"
+              onClick={() => setShowPopup(true)}
+              className="cursor-pointer rounded-md transition-colors hover:text-[#0071E3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+            >
+              {title}
+            </button>
           </h2>
         ) : (
           <div className="hidden md:block" />
@@ -76,14 +79,14 @@ export function ListingCarousel({
         <div className="hidden md:flex items-center gap-3">
           <button
             onClick={() => scroll("left")}
-            className="w-10 h-10 flex items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-600 border-neutral-400 text-black transition-all"
+            className="w-11 h-11 flex items-center justify-center rounded-full border border-black/8 bg-white text-[#1d1d1f] shadow-card transition-[transform,box-shadow] hover:shadow-card-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
             aria-label={`Previous ${title}`}
           >
             <ChevronLeft size={20} />
           </button>
           <button
             onClick={() => scroll("right")}
-            className="w-10 h-10 flex items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-600 border-neutral-400 text-black transition-all"
+            className="w-11 h-11 flex items-center justify-center rounded-full border border-black/8 bg-white text-[#1d1d1f] shadow-card transition-[transform,box-shadow] hover:shadow-card-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
             aria-label={`Next ${title}`}
           >
             <ChevronRight size={20} />

@@ -131,19 +131,19 @@ export default React.memo(function ListingCard({
           )}
           <div
             aria-hidden="true"
-            className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 px-2 py-0.5 sm:px-2.5 sm:py-1 bg-black/60 backdrop-blur-sm rounded-full text-white text-[8px] sm:text-[10px] font-bold"
+            className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 px-2 py-0.5 sm:px-2.5 sm:py-1 bg-black/60 backdrop-blur-sm rounded-full text-white text-[11px] font-semibold"
           >
             {listing.date}
           </div>
         </div>
 
         <div className="px-1 sm:px-1 flex flex-col gap-0.5">
-          <h3 className="font-display font-bold text-[13px] sm:text-[16px] leading-snug line-clamp-2 text-[#1a1a1a]">
+          <h3 className="font-display font-bold text-[14px] sm:text-[16px] leading-snug line-clamp-2 text-[#1d1d1f]">
             {listing.title}
           </h3>
 
           <div className="flex items-center gap-1 mt-0.5">
-            <div className="text-[10px] sm:text-[12px] text-gray-500 font-medium truncate flex-1 min-w-0">
+            <div className="text-[12px] text-label-2 font-medium truncate flex-1 min-w-0">
               {listing.location}
             </div>
           </div>
@@ -173,7 +173,7 @@ export default React.memo(function ListingCard({
               {listing.amenities.slice(0, 2).map((amenity, i) => (
                 <span
                   key={amenity}
-                  className="px-1.5 py-0.5 sm:px-2 bg-black/4 rounded-full text-[7px] sm:text-[9px] text-gray-500 border border-gray-100 font-medium"
+                  className="px-2 py-0.5 bg-black/4 rounded-full text-[11px] text-label-2 border border-black/6 font-medium"
                 >
                   {amenity}
                 </span>

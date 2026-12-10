@@ -57,7 +57,8 @@ export default function Hero({
       style={{ backgroundImage: "url('/bg_1.webp')" }}
     >
       {/* ponytail: no overflow-hidden on this root — it clipped the open dropdown at the hero's bottom edge */}
-      <div className="absolute inset-0 bg-black/40 z-0" />
+      {/* Citadel navy scrim: keeps white headline/search text legible over the photo */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#17294F]/55 via-black/35 to-black/45 z-0" />
 
       <div className="relative flex flex-col min-h-70 sm:min-h-90 md:min-h-105 lg:min-h-120">
         {/* Top bar — logo and announcements */}
@@ -81,7 +82,7 @@ export default function Hero({
           <button
             aria-label="Announcements"
             onClick={() => setIsAnnouncementsOpen(true)}
-            className="flex items-center justify-center w-11 h-11 shrink-0 bg-black/25 backdrop-blur-md ring-1 ring-white/20 shadow-[0_4px_16px_rgba(0,0,0,0.25)] hover:bg-black/40 active:scale-95 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full transition"
+            className="apple-glass-dark flex items-center justify-center w-11 h-11 shrink-0 ring-1 ring-white/25 active:scale-95 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full transition-transform"
           >
             <Megaphone className="w-5 h-5" strokeWidth={1.9} />
           </button>
@@ -113,6 +114,9 @@ export default function Hero({
                 CITADEL
               </span>
             </h1>
+            <p className="mt-3 sm:mt-4 max-w-205 text-[15px] sm:text-base leading-snug text-white/85 font-medium">
+              Rooms and roommates near MSU-IIT, in Iligan City.
+            </p>
 
             {/* Search bar wrapper — fluid margin, capped float offset */}
             <div
@@ -192,7 +196,7 @@ export default function Hero({
                           (e.key === "Enter" || e.key === " ") &&
                           (e.preventDefault(), toggleDropdown("location"))
                         }
-                        className={`w-full flex items-center justify-between px-2.5 sm:px-3 md:pl-5 md:pr-3 py-2 md:py-2.5 min-h-11 transition-all cursor-pointer group focus-visible:outline-none ${
+                        className={`w-full flex items-center justify-between px-2.5 sm:px-3 md:pl-5 md:pr-3 py-2 md:py-2.5 min-h-11 transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] ${
                           activeDropdown === "location"
                             ? "bg-white rounded-full text-[#17294F] relative z-60 shadow-card"
                             : "rounded-full"
@@ -205,12 +209,12 @@ export default function Hero({
                           />
                           <div className="flex flex-col items-start min-w-0 text-left">
                             <span
-                              className={`text-[9px] md:text-[10px] leading-tight font-semibold uppercase tracking-[0.09em] ${activeDropdown === "location" ? "text-neutral-400" : "text-white/55"}`}
+                              className={`text-[11px] leading-tight font-semibold uppercase tracking-[0.09em] ${activeDropdown === "location" ? "text-label-2" : "text-white/75"}`}
                             >
                               Location
                             </span>
                             <span
-                              className={`text-[13px] md:text-[15px] leading-tight font-semibold truncate max-w-full ${activeDropdown === "location" ? "text-neutral-900" : "text-white"}`}
+                              className={`text-[15px] leading-tight font-semibold truncate max-w-full ${activeDropdown === "location" ? "text-label" : "text-white"}`}
                             >
                               {selectedLocation || "Anywhere"}
                             </span>
@@ -280,7 +284,7 @@ export default function Hero({
                           (e.key === "Enter" || e.key === " ") &&
                           (e.preventDefault(), toggleDropdown("budget"))
                         }
-                        className={`w-full flex items-center justify-between px-2.5 sm:px-3 md:pl-5 md:pr-3 py-2 md:py-2.5 min-h-11 transition-all cursor-pointer group focus-visible:outline-none ${
+                        className={`w-full flex items-center justify-between px-2.5 sm:px-3 md:pl-5 md:pr-3 py-2 md:py-2.5 min-h-11 transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] ${
                           activeDropdown === "budget"
                             ? "bg-white rounded-full text-[#17294F] relative z-60 shadow-card"
                             : "rounded-full"
@@ -293,12 +297,12 @@ export default function Hero({
                           />
                           <div className="flex flex-col items-start min-w-0 text-left">
                             <span
-                              className={`text-[9px] md:text-[10px] leading-tight font-semibold uppercase tracking-[0.09em] ${activeDropdown === "budget" ? "text-neutral-400" : "text-white/55"}`}
+                              className={`text-[11px] leading-tight font-semibold uppercase tracking-[0.09em] ${activeDropdown === "budget" ? "text-label-2" : "text-white/75"}`}
                             >
                               Budget
                             </span>
                             <span
-                              className={`text-[13px] md:text-[15px] leading-tight font-semibold tabular-nums truncate max-w-full ${activeDropdown === "budget" ? "text-neutral-900" : "text-white"}`}
+                              className={`text-[15px] leading-tight font-semibold tabular-nums truncate max-w-full ${activeDropdown === "budget" ? "text-label" : "text-white"}`}
                             >
                               {selectedBudget ? (
                                 <PesoText text={selectedBudget} />

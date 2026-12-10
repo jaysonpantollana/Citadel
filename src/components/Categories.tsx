@@ -73,7 +73,7 @@ export default function Categories({
   };
 
   return (
-    <div className="py-3 sm:py-4 bg-white w-full relative">
+    <div className="py-3 sm:py-4 bg-transparent w-full relative">
       <div className="hidden md:block absolute left-0 top-0 bottom-0 w-12 bg-linear-to-r from-white to-transparent z-10 pointer-events-none" />
       <div className="hidden md:block absolute right-0 top-0 bottom-0 w-12 bg-linear-to-l from-white to-transparent z-10 pointer-events-none" />
 
@@ -106,10 +106,10 @@ export default function Categories({
               aria-pressed={isSelected}
               onClick={() => handleChipClick(category.label)}
               className={cn(
-                "px-3 py-2 sm:px-4 sm:py-2 rounded-full border text-xs font-bold sm:tracking-wider uppercase transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer min-h-11",
+                "px-4 py-2 rounded-full border text-[13px] font-semibold transition-[background-color,color,border-color,transform] duration-200 whitespace-nowrap shrink-0 cursor-pointer min-h-11",
                 isSelected
-                  ? "bg-neutral-900 text-white border-neutral-900 shadow-card"
-                  : "bg-white text-neutral-700 border-black/8 hover:border-black/25 hover:text-neutral-900 active:scale-[0.97]",
+                  ? "bg-[#17294F] text-white border-transparent shadow-card"
+                  : "bg-white text-[#1d1d1f] border-black/8 hover:border-black/20 active:scale-[0.97]",
               )}
             >
               {category.label}
