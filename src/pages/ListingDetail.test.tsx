@@ -155,6 +155,43 @@ describe("ListingDetail landlord contact in price section", () => {
     expect(screen.queryByRole("link", { name: /landlord on x/i })).toBeNull();
   });
 
+  it("always shows landlord profile and name in the price section, with a placeholder when no contact number is provided", () => {
+    hoisted.listing = {
+      ...listing,
+      host: { ...listing.host!, phone: undefined },
+    };
+    renderPage();
+    expect(screen.getAllByText("Juan Dela Cruz").length).toBeGreaterThan(0);
+    expect(screen.getByAltText("Juan Dela Cruz")).toBeInTheDocument();
+    expect(screen.getByText(/no contact number provided/i)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /call landlord/i })).toBeNull();
+  });
+
+  it("always shows the pre-contractual document section, with an empty state when no document is provided", () => {
+    renderPage();
+    expect(
+      screen.getByRole("heading", { name: /pre-contractual document/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/no pre-contractual document provided/i),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the lease document card when a pre-contractual document is provided", () => {
+    hoisted.listing = {
+      ...listing,
+      preContractualDoc: "https://example.com/lease.pdf",
+    };
+    renderPage();
+    expect(
+      screen.getByRole("heading", { name: /pre-contractual document/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Standard Lease Agreement")).toBeInTheDocument();
+    expect(
+      screen.queryByText(/no pre-contractual document provided/i),
+    ).toBeNull();
+  });
+
   it("requires auth before dialling or copying when signed out", () => {
     hoisted.user = null;
     renderPage();

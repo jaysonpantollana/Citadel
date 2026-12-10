@@ -3,9 +3,10 @@
 // @behavior: Uses JSON.stringify(params) as stable dependency key; cancellation flag to prevent stale updates
 // @dependencies: getListings (api/listings), Listing type
 
-import { useState, useEffect } from 'react';
-import { getListings } from '../lib/api/listings';
-import { Listing } from '../types';
+import { useState, useEffect } from "react";
+import { getListings } from "../lib/api/listings";
+import { Listing } from "../types";
+import { MOCK_DATA_ENABLED, filterMockListings } from "../lib/mockData";
 
 export function useListings(params?: {
   category?: string;
@@ -26,7 +27,10 @@ export function useListings(params?: {
 
     getListings(params).then(({ data, error: err }) => {
       if (cancelled) return;
-      if (err) {
+      // Dev-only UI preview (?mock=1): fill empty/error results with mock data.
+      if (MOCK_DATA_ENABLED && (err || data.length === 0)) {
+        setListings(filterMockListings(params));
+      } else if (err) {
         setError(err);
       } else {
         setListings(data);
@@ -34,7 +38,9 @@ export function useListings(params?: {
       setLoading(false);
     });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramsKey]);
 

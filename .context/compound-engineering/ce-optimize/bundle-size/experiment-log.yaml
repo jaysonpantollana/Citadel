@@ -1,0 +1,129 @@
+spec: bundle-size
+run_id: "2026-12-10-bundle-size"
+started_at: "2026-12-10T12:05:00Z"
+branch: optimize/bundle-size
+base_commit: b123454
+
+harness_validation:
+  probes:
+    - name: broken_build_rejected
+      result: pass
+      evidence: "Ran measure_bundle.py in an empty temp dir (no package.json): build_passed=0, all sizes 0 — degenerate gate rejects a broken build."
+    - name: real_build_measured
+      result: pass
+      evidence: "Baseline build on b123454 produced build_passed=1 with non-zero sizes across 36 JS chunks."
+  parallelism_probe:
+    result: pass
+    evidence: "parallel-probe.sh: mode=parallel, blocker_count=0. Spec runs serial (max_concurrent=1) regardless; dist/ is a shared output dir."
+  worktree_count: 0
+  worktree_projection: "0 existing + 1 concurrent = 1, within budget of 12"
+  clean_tree_gate: pass
+  clean_tree_evidence: "git status --porcelain empty at HEAD b123454 on branch optimize/bundle-size (state root .context/ is gitignored/untracked, outside scope)."
+
+baseline:
+  timestamp: "2026-12-10T12:09:00Z"
+  commit: b123454
+  gates:
+    build_passed: 1
+  metrics:
+    total_js_gzip_bytes: { aggregate: 705851, samples: [705851] }
+  diagnostics:
+    total_js_bytes: 2529840
+    largest_js_chunk_bytes: 1380173
+    js_chunk_count: 36
+    css_bytes: 213259
+    build_seconds: 24.843
+
+experiments: []
+
+best:
+  iteration: 0
+  commit: b123454
+  metrics:
+    total_js_gzip_bytes: 705851
+  gates:
+    build_passed: 1
+  diagnostics:
+    total_js_bytes: 2529840
+    largest_js_chunk_bytes: 1380173
+    js_chunk_count: 36
+    css_bytes: 213259
+    build_seconds: 24.843
+
+hypothesis_backlog:
+  - description: "Replace motion library in VerificationStep and OccupationStep with CSS transitions/conditional render, removing the motion chunk"
+    category: "architecture"
+    priority: high
+    dep_status: approved
+    required_deps: []
+    opportunity:
+      workload: "npm run build dist JS gzip total"
+      baseline: "CP-1 baseline (705851 gzip bytes)"
+      evidence: "Attribution on b123454: motion chunk 127880 raw / 41800 gzip bytes (5.9% of total); only 2 importing files, 6 motion elements"
+      expected_benefit: "35000-41800 gzip bytes if the motion chunk disappears (minus any JS added; CSS additions do not count against the primary metric)"
+      confidence: "high: chunk exists solely for motion; importer count verified by grep"
+      cost_and_risk: "small edit in 2 files, no new deps; risk is animation equivalence, esp. VerificationStep height expand animation and OccupationStep AnimatePresence"
+  - description: "Replace namespace imports of @maptiler/sdk with named imports (Map, Marker, MapStyle, config) in Maps, MapTilerView, MapPicker to allow tree-shaking"
+    category: "architecture"
+    priority: medium
+    dep_status: approved
+    required_deps: []
+    opportunity:
+      workload: "npm run build dist JS gzip total"
+      baseline: "CP-1 baseline (705851 gzip bytes)"
+      evidence: "Attribution: maptiler chunk 372702 gzip bytes (53% of total); all 3 importers use namespace import but only 4 symbols (Map, Marker, MapStyle, config)"
+      expected_benefit: "unknown; cheapest resolve: the experiment build itself (one measurement). Upper bound is the non-maplibre share of the sdk wrapper, likely small"
+      confidence: "low: sdk may be a single side-effectful bundle where named imports shake nothing"
+      cost_and_risk: "tiny edit in 3 files, no new deps; risk low, builds either pass or the import shape breaks loudly"
+  - description: "Remove react-hook-form and @hookform/resolvers from AuthModal, validating with useState + zod safeParse like CreateListingModal"
+    category: "architecture"
+    priority: medium
+    dep_status: approved
+    required_deps: []
+    opportunity:
+      workload: "npm run build dist JS gzip total"
+      baseline: "CP-1 baseline (705851 gzip bytes)"
+      evidence: "react-hook-form used by exactly 1 file (auth/AuthModal.tsx); vendor chunk is 178395 gzip bytes but its internal split is unmeasured"
+      expected_benefit: "unknown, plausibly 10000-25000 gzip bytes across vendor/AuthModal chunks; cheapest bounds: grep-verified single importer, resolve by experiment build"
+      confidence: "medium-low: vendor share unmeasured"
+      cost_and_risk: "medium edit: phased register trigger() gate and error display must be rebuilt manually; no new deps"
+  - description: "Drop Maps.tsx duplicate map setup and render MapTilerView instead"
+    category: "architecture"
+    priority: low
+    dep_status: approved
+    required_deps: []
+    opportunity:
+      workload: "npm run build dist JS gzip total"
+      baseline: "CP-1 baseline (705851 gzip bytes)"
+      evidence: "Maps.tsx (797 lines) re-implements map init/markers that MapTilerView.tsx (186 lines) already provides; Maps chunk is 5721 gzip bytes"
+      expected_benefit: "1000-4000 gzip bytes (app-code dedup only)"
+      confidence: "medium: duplicate code visible, but Maps additionally owns search/filter state wiring"
+      cost_and_risk: "medium edit with behavior risk around filter/marker wiring; no new deps"
+approval:
+  approved_at: "2026-12-10T12:13:41Z"
+  spec_sha256: da47f0fa6330373eea45737427249fd15ec5cd8dd25820c5588a98dff3fae4ae
+  caps:
+    stopping.max_iterations: 4
+    stopping.max_hours: 1
+    stopping.max_wall_hours: 2
+    stopping.plateau_iterations: 2
+    stopping.max_total_cost_usd: null
+    execution.max_concurrent: 1
+run_state:
+  status: running
+  phase: phase3_loop
+  phase3_started_at: "2026-12-10T12:16:00Z"
+  tick: 0
+  active_seconds: 0
+  pending_waits:
+    - kind: experiment_worker
+      experiment: 1
+      description: "Remove motion from VerificationStep/OccupationStep (CSS replacement)"
+      sessionID: ses_da01e7b24ffe5AiBHN0j4vMG1B
+      worktree: ".worktrees/optimize-bundle-size-exp-001"
+      branch: "optimize-exp/bundle-size/exp-001"
+      observable: "host-delivered subagent completion message for session ses_da01e7b24ffe5AiBHN0j4vMG1B"
+      on_arrival: "Run measurement in worktree (python measure_bundle.py), write result.yaml, persist CP-3 entry, run decide.mjs, evaluate tick 1 at CP-4"
+    - kind: deadline_timer
+      observable: "wall deadline phase3_started_at + max_wall_hours (2h) = 2026-12-10T14:16:00Z"
+      on_arrival: "Persist arrived results, go to Phase 4 wrap-up"

@@ -42,6 +42,13 @@ import { LandlordModeToggle } from "../components/auth/LandlordModeToggle";
 import { useLandlord } from "../lib/LandlordContext";
 import { useToast } from "../components/ToastProvider";
 import { updateListing, getListings } from "../lib/api/listings";
+import {
+  MOCK_DATA_ENABLED,
+  MOCK_PROFILE,
+  MOCK_LISTINGS,
+  MOCK_TENANTS,
+  MOCK_SAVED_LANDLORDS,
+} from "../lib/mockData";
 import { getSupabase } from "../lib/supabaseClient";
 import { EditListingModal } from "../components/EditListingModal";
 
@@ -65,22 +72,8 @@ import { ProfileSkeleton } from "../components/skeleton/ProfileSkeleton";
 import { SkeletonBox } from "../components/skeleton/SkeletonPrimitives";
 import { Roommate } from "../types";
 
-/**
- * Dev-only mock preview: visit /profile?mock=profile to see every header
- * field (details, occupation, location, tags, bio) populated.
- * Seeds empty fields only; never runs in production builds.
- */
-const MOCK_PROFILE_PREVIEW =
-  import.meta.env.DEV &&
-  new URLSearchParams(window.location.search).get("mock") === "profile";
-
-const MOCK_PROFILE = {
-  details: "BS Computer Science · Junior",
-  location: "Tibanga, Iligan City",
-  occupation: "student",
-  bio: "Graduate student at MSU-IIT looking for a quiet, friendly place near campus. I keep a tidy room, enjoy cooking on weekends, and value a calm, study-friendly home.",
-  tags: ["Introvert", "Pet-friendly", "Night owl", "Studious", "Non-smoker"],
-};
+// Dev-only mock preview (?mock=1, see lib/mockData): forces every header
+// field, stat, and section populated so the full UI can be reviewed.
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -175,18 +168,21 @@ export default function Profile() {
   }, [profileOccupation]);
 
   useEffect(() => {
+    // ponytail: never persist mock tags over the user's real ones.
+    if (MOCK_DATA_ENABLED) return;
     localStorage.setItem("user_profile_tags", JSON.stringify(profileTags));
   }, [profileTags]);
 
-  // Dev-only (?mock=profile): fill any empty header fields with mock data
-  // so the full card — details, occupation, location, tags, bio — is visible.
+  // Dev-only (?mock=1): force-fill the header so the full card — name,
+  // details, occupation, location, tags, bio — is visible for UI review.
   useEffect(() => {
-    if (!MOCK_PROFILE_PREVIEW) return;
-    if (!profileDetails) setProfileDetails(MOCK_PROFILE.details);
-    if (!profileLocation) setProfileLocation(MOCK_PROFILE.location);
-    if (!profileOccupation) setProfileOccupation(MOCK_PROFILE.occupation);
-    if (!profileBio) setProfileBio(MOCK_PROFILE.bio);
-    if (profileTags.length === 0) setProfileTags(MOCK_PROFILE.tags);
+    if (!MOCK_DATA_ENABLED) return;
+    setProfileName((n) => n || MOCK_PROFILE.name);
+    setProfileDetails(MOCK_PROFILE.details);
+    setProfileLocation(MOCK_PROFILE.location);
+    setProfileOccupation(MOCK_PROFILE.occupation);
+    setProfileBio(MOCK_PROFILE.bio);
+    setProfileTags(MOCK_PROFILE.tags);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -291,6 +287,23 @@ export default function Profile() {
     }[]
   >([]);
 
+  // Dev-only mock preview (?mock=1): derived fallbacks so stat counts, the
+  // living-space section, and the Saved modals render populated.
+  const effectiveSavedHouses =
+    MOCK_DATA_ENABLED && savedHouses.length === 0
+      ? MOCK_LISTINGS.slice(0, 2)
+      : savedHouses;
+  const effectiveBookingListings =
+    MOCK_DATA_ENABLED && bookingListings.length === 0
+      ? MOCK_LISTINGS.slice(0, 1)
+      : bookingListings;
+  const effectiveSavedLandlords =
+    MOCK_DATA_ENABLED && savedLandlords.length === 0
+      ? MOCK_SAVED_LANDLORDS
+      : savedLandlords;
+  const effectiveTenantInfos =
+    MOCK_DATA_ENABLED && tenantInfos.length === 0 ? MOCK_TENANTS : tenantInfos;
+
   useEffect(() => {
     (async () => {
       try {
@@ -389,8 +402,8 @@ export default function Profile() {
 
   const getTenantsForListing = useCallback(
     (listingId: string): TenantInfo[] =>
-      tenantInfos.filter((t) => t.propertyId === listingId),
-    [tenantInfos],
+      effectiveTenantInfos.filter((t) => t.propertyId === listingId),
+    [effectiveTenantInfos],
   );
 
   const handleOpenGallery = (
@@ -522,6 +535,18 @@ export default function Profile() {
     }
   }, [user, isLandlord, fetchMyListings]);
 
+  // Dev-only mock preview: landlord with no listings sees populated cards.
+  useEffect(() => {
+    if (
+      MOCK_DATA_ENABLED &&
+      isLandlord &&
+      !loadingListings &&
+      myListings.length === 0
+    ) {
+      setMyListings(MOCK_LISTINGS.slice(0, 2));
+    }
+  }, [isLandlord, loadingListings, myListings.length]);
+
   const statCards = isLandlord
     ? [
         {
@@ -532,16 +557,20 @@ export default function Profile() {
         {
           title: "Tenants",
           count: String(
-            tenantInfos.filter((t) => t.status === "active").length,
+            effectiveTenantInfos.filter((t) => t.status === "active").length,
           ),
           sub: "Active",
         },
       ]
     : [
-        { title: "Houses", count: String(savedHouses.length), sub: "Saved" },
+        {
+          title: "Houses",
+          count: String(effectiveSavedHouses.length),
+          sub: "Saved",
+        },
         {
           title: "Landlord",
-          count: String(savedLandlords.length),
+          count: String(effectiveSavedLandlords.length),
           sub: "Saved",
         },
       ];
@@ -1068,7 +1097,7 @@ export default function Profile() {
           )
         ) : loadingProfileData ? (
           <ProfilePropertyCardSkeleton />
-        ) : bookingListings.length === 0 ? (
+        ) : effectiveBookingListings.length === 0 ? (
           <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-10 md:p-14 text-center border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-16">
             <h3 className="text-xl font-bold text-neutral-900 mb-2">
               No living space yet
@@ -1080,8 +1109,8 @@ export default function Profile() {
         ) : (
           <div className="flex flex-col gap-6 mb-6">
             {(showAllProperties
-              ? bookingListings
-              : bookingListings.slice(0, 1)
+              ? effectiveBookingListings
+              : effectiveBookingListings.slice(0, 1)
             ).map((res) => {
               const resTenants = getTenantsForListing(res.id);
               return (
@@ -1206,7 +1235,7 @@ export default function Profile() {
                 </div>
               );
             })}
-            {bookingListings.length > 1 && (
+            {effectiveBookingListings.length > 1 && (
               <div className="flex justify-center mb-8">
                 <button
                   onClick={() => setShowAllProperties(!showAllProperties)}
@@ -1351,7 +1380,7 @@ export default function Profile() {
         isOpen={activeStatModal === "houses"}
         onClose={() => setActiveStatModal(null)}
         title="Saved Houses"
-        items={savedHouses}
+        items={effectiveSavedHouses}
         onItemClick={(listing) => setSelectedListingDetail(listing)}
         emptyText="No saved houses yet."
         renderItem={(listing) => (
@@ -1375,7 +1404,7 @@ export default function Profile() {
         isOpen={activeStatModal === "landlord"}
         onClose={() => setActiveStatModal(null)}
         title="Saved Landlords"
-        items={savedLandlords}
+        items={effectiveSavedLandlords}
         onItemClick={(landlord) => {}}
         emptyText="No saved landlords yet."
         renderItem={(landlord) => (

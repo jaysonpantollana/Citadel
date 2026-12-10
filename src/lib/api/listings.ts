@@ -145,8 +145,11 @@ export async function getListing(id: string) {
     ).length;
     const roomIds = (roomsRes.data ?? []).map((r) => r.id);
     const [ownerRes, bookingsRes] = await Promise.all([
+      // public_profiles, not profiles: profiles RLS is own-or-admin only, so
+      // it returns no owner row for visitors. The view exposes landlord
+      // phone/socials (null for tenants).
       sb
-        .from("profiles")
+        .from("public_profiles")
         .select(
           "full_name, avatar_url, phone, created_at, facebook_url, instagram_url, x_url, tiktok_url",
         )

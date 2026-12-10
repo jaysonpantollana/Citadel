@@ -336,6 +336,12 @@ export interface PublicProfile {
   is_verified: boolean;
   role: UserRole;
   created_at: string;
+  // Landlord-only contact columns (20261210190000); null for tenants.
+  phone: string | null;
+  facebook_url: string | null;
+  instagram_url: string | null;
+  x_url: string | null;
+  tiktok_url: string | null;
 }
 
 // ------------------------------------------------------------
