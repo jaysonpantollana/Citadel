@@ -76,6 +76,12 @@ async function fillSignInForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("Password"), "Password123!");
 }
 
+async function fillRegisterStep1(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(screen.getByLabelText("Full name"), "Juan dela Cruz");
+  await user.type(screen.getByLabelText("Email"), "tenant@example.com");
+  await user.type(screen.getByLabelText("Password"), "Password123!");
+}
+
 describe("AuthModal", () => {
   it("renders sign_in tab by default", () => {
     renderModal();
@@ -97,6 +103,8 @@ describe("AuthModal", () => {
     const user = userEvent.setup();
     renderModal({ account: "landlord" });
     await user.click(screen.getByRole("tab", { name: "Create account" }));
+    await fillRegisterStep1(user);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
     expect(
       (screen.getByLabelText("Phone number") as HTMLInputElement).required,
     ).toBe(true);
@@ -110,9 +118,74 @@ describe("AuthModal", () => {
     const user = userEvent.setup();
     renderModal();
     await user.click(screen.getByRole("tab", { name: "Create account" }));
+    await fillRegisterStep1(user);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
     expect(
       (screen.getByLabelText("Phone number") as HTMLInputElement).required,
     ).toBe(false);
+  });
+
+  it("register is phased: step 1 hides phone/business, Continue is blocked until step 1 is valid, Back preserves values", async () => {
+    const user = userEvent.setup();
+    renderModal({ account: "landlord" });
+    await user.click(screen.getByRole("tab", { name: "Create account" }));
+
+    expect(screen.getByText("Step 1 of 2")).toBeDefined();
+    expect(screen.queryByLabelText("Phone number")).toBeNull();
+    expect(screen.queryByLabelText("Business name (optional)")).toBeNull();
+
+    // Invalid step 1: Continue stays on step 1 and surfaces field errors.
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(screen.getByText("Step 1 of 2")).toBeDefined());
+    expect(screen.queryByLabelText("Phone number")).toBeNull();
+    expect(screen.getByText(/Enter your full name/)).toBeDefined();
+
+    await fillRegisterStep1(user);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    await waitFor(() => expect(screen.getByText("Step 2 of 2")).toBeDefined());
+    expect(screen.queryByLabelText("Full name")).toBeNull();
+    expect(screen.getByLabelText("Phone number")).toBeDefined();
+
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    expect((screen.getByLabelText("Full name") as HTMLInputElement).value).toBe(
+      "Juan dela Cruz",
+    );
+    expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe(
+      "tenant@example.com",
+    );
+  });
+
+  it("submitting from step 2 signs up with step 1 and step 2 values", async () => {
+    const user = userEvent.setup();
+    const { service } = renderModal(
+      { account: "landlord" },
+      {
+        signUp: vi
+          .fn()
+          .mockResolvedValue({ user: null, needsConfirmation: true }),
+      },
+    );
+    await user.click(screen.getByRole("tab", { name: "Create account" }));
+    await fillRegisterStep1(user);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.type(screen.getByLabelText("Phone number"), "+63 912 345 6789");
+    await user.type(
+      screen.getByLabelText("Business name (optional)"),
+      "Santos Boarding House",
+    );
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await waitFor(() =>
+      expect(service.signUp).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fullName: "Juan dela Cruz",
+          email: "tenant@example.com",
+          password: "Password123!",
+          phone: "+63 912 345 6789",
+          businessName: "Santos Boarding House",
+        }),
+      ),
+    );
   });
 
   it("submitting valid sign-in calls useAuth().signIn with remember=true by default", async () => {
@@ -262,9 +335,8 @@ describe("AuthModal", () => {
     const user = userEvent.setup();
     renderModal();
     await user.click(screen.getByRole("tab", { name: "Create account" }));
-    await user.type(screen.getByLabelText("Full name"), "Juan dela Cruz");
-    await user.type(screen.getByLabelText("Email"), "tenant@example.com");
-    await user.type(screen.getByLabelText("Password"), "Password123!");
+    await fillRegisterStep1(user);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(screen.getByRole("button", { name: "Create account" }));
     await waitFor(() =>
       expect(
@@ -312,20 +384,19 @@ describe("AuthModal", () => {
     ).toBe(true);
   });
 
-  it("inner card scroll cap accounts for prompt and frame paddings", () => {
+  it("inner card does not scroll (phased register fits the sign-in card)", () => {
     renderModal();
-    expect(document.querySelector(".overflow-y-auto")?.className).toContain(
-      "max-h-[calc(100dvh-5.75rem)]",
-    );
+    expect(document.querySelector(".overflow-y-auto")).toBeNull();
   });
 
-  it("register tab widens the dialog and left-aligns the heading", async () => {
+  it("register tab keeps the sign-in dialog width and left-aligns the heading", async () => {
     const user = userEvent.setup();
     renderModal();
     expect(screen.getByRole("dialog").className).toContain("max-w-sm");
     expect(screen.getByRole("heading").className).toContain("text-center");
     await user.click(screen.getByRole("tab", { name: "Create account" }));
-    expect(screen.getByRole("dialog").className).toContain("max-w-md");
+    expect(screen.getByRole("dialog").className).toContain("max-w-sm");
+    expect(screen.getByRole("dialog").className).not.toContain("max-w-md");
     expect(screen.getByRole("heading").className).toContain("text-left");
   });
 });

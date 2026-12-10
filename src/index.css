@@ -131,14 +131,36 @@ body::-webkit-scrollbar {
 }
 
 /* Page skeleton tokens — paired surface/bar so placeholders stay visible on real card surfaces in both themes.
-   Bars stay deliberately very pale/subtle in both themes (never dark grey blocks). */
+   Deliberately subtle: real cards (e.g. ListingCard) are bg-white in BOTH themes
+   and page backgrounds stay light, so the skeleton surface stays white and bars
+   stay pale grey in dark mode too — never dark blocks. */
 :root {
   --skeleton-surface: #ffffff;
-  --skeleton-bg: #f1f1f3;
+  --skeleton-bg: #f3f3f5;
 }
 .dark {
-  --skeleton-surface: #1c1c1e;
-  --skeleton-bg: rgb(255 255 255 / 0.045);
+  --skeleton-surface: #ffffff;
+  --skeleton-bg: #f3f3f5;
+}
+
+/* Gentle pulse for skeleton regions — opacity only dips to .8 (vs Tailwind's
+   animate-pulse .5) so placeholders whisper instead of flashing. */
+.skeleton-pulse {
+  animation: skeleton-pulse 2.4s ease-in-out infinite;
+}
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-pulse {
+    animation: none;
+  }
 }
 
 /* GPU shimmer for adaptive skeletons (AutoSkeleton overlays + SkeletonPrimitive).
@@ -157,19 +179,11 @@ body::-webkit-scrollbar {
   background: linear-gradient(
     90deg,
     transparent,
-    rgb(255 255 255 / 0.3),
+    rgb(255 255 255 / 0.25),
     transparent
   );
   animation: skeleton-sweep 1.6s ease-in-out infinite;
   will-change: transform;
-}
-.dark .skeleton-shimmer::after {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(255 255 255 / 0.06),
-    transparent
-  );
 }
 @keyframes skeleton-sweep {
   100% {

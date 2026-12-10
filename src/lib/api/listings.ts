@@ -9,6 +9,22 @@ import { isSafeSocialUrl } from "../../components/tenantSchemas";
 const socialUrl = (url?: string | null) =>
   url && isSafeSocialUrl(url) ? url : undefined;
 
+/** "…/property-images/<path>" public URL → "<path>"; anything else unchanged. */
+export function toStoragePath(p: string): string {
+  const marker = "/property-images/";
+  const i = p.indexOf(marker);
+  return i >= 0 ? p.slice(i + marker.length) : p;
+}
+
+/** Ordered, deduped storage paths to persist for a listing's gallery. */
+export function galleryStoragePaths(
+  gallery?: string[],
+  image?: string,
+): string[] {
+  const all = gallery?.length ? gallery : image ? [image] : [];
+  return [...new Set(all.filter(Boolean).map(toStoragePath))];
+}
+
 const CATEGORY_LABEL: Record<PropertyType, string> = {
   boarding_house: "Boarding House",
   apartment: "Apartment",
@@ -282,13 +298,16 @@ export async function createListing(
       advance_months: listing.advancePaymentMonths ?? 0,
       status: "available",
     });
-    if (listing.image) {
-      await sb.from("property_images").insert({
-        property_id: data.id,
-        storage_path: listing.image,
-        sort_order: 0,
-        is_cover: true,
-      });
+    const paths = galleryStoragePaths(listing.gallery, listing.image);
+    if (paths.length) {
+      await sb.from("property_images").insert(
+        paths.map((storage_path, i) => ({
+          property_id: data.id,
+          storage_path,
+          sort_order: i,
+          is_cover: i === 0,
+        })),
+      );
     }
     const full = await getListing(data.id);
     return {
@@ -321,25 +340,39 @@ export async function updateListing(id: string, updates: Partial<Listing>) {
     }
     if (updates.isActive !== undefined)
       patch.status = updates.isActive ? "published" : "archived";
-    if (Object.keys(patch).length === 0) {
+    const paths = galleryStoragePaths(updates.gallery, updates.image);
+    if (Object.keys(patch).length === 0 && paths.length === 0) {
       const existing = await getListing(id);
       return existing.data
         ? { data: existing.data, error: null }
         : { data: null, error: "Listing not found" };
     }
-    const { data, error } = await sb
-      .from("properties")
-      .update(patch)
-      .eq("id", id)
-      .select("*")
-      .single();
-    if (error || !data)
-      return { data: null, error: error?.message ?? "Listing not found" };
+    if (Object.keys(patch).length > 0) {
+      const { data, error } = await sb
+        .from("properties")
+        .update(patch)
+        .eq("id", id)
+        .select("*")
+        .single();
+      if (error || !data)
+        return { data: null, error: error?.message ?? "Listing not found" };
+    }
     if (updates.price !== undefined) {
       await sb
         .from("rooms")
         .update({ monthly_price: updates.price })
         .eq("property_id", id);
+    }
+    if (paths.length) {
+      await sb.from("property_images").delete().eq("property_id", id);
+      await sb.from("property_images").insert(
+        paths.map((storage_path, i) => ({
+          property_id: id,
+          storage_path,
+          sort_order: i,
+          is_cover: i === 0,
+        })),
+      );
     }
     const full = await getListing(id);
     return { data: full.data, error: null };

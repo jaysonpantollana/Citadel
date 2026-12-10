@@ -16,7 +16,7 @@ import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Mail, User, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Mail, User, X } from "lucide-react";
 import { FocusTrap } from "../ui/FocusTrap";
 import {
   ErrorBanner,
@@ -84,6 +84,9 @@ export function AuthModal({
   const [pendingConfirmation, setPendingConfirmation] = useState<string | null>(
     null,
   );
+  // Register is phased (1: identity+password, 2: phone/business) so it fits
+  // the sign-in card at the same size instead of scrolling.
+  const [registerStep, setRegisterStep] = useState<1 | 2>(1);
 
   const signInEmailId = useId();
   const registerEmailId = useId();
@@ -112,6 +115,8 @@ export function AuthModal({
 
   const signInPassword = signInForm.watch("password");
   const registerPassword = registerForm.watch("password");
+  const registerFullName = registerForm.watch("fullName");
+  const registerEmail = registerForm.watch("email");
 
   // The focus trap re-arms whenever its escape handler changes identity, which
   // would steal focus on every keystroke if we handed it an inline closure.
@@ -126,6 +131,7 @@ export function AuthModal({
   const handleSwitchMode = useCallback(
     (next: AuthTab) => {
       setTab(next);
+      setRegisterStep(1);
       setFormError(null);
       onSwitchMode?.(next);
     },
@@ -180,6 +186,16 @@ export function AuthModal({
       setSubmitting(false);
     }
   });
+
+  /** Phase 1 -> 2 gate: only advance when the step-1 fields validate. */
+  const advanceRegisterStep = useCallback(async () => {
+    const step1Valid = await registerForm.trigger([
+      "fullName",
+      "email",
+      "password",
+    ]);
+    if (step1Valid) setRegisterStep(2);
+  }, [registerForm]);
 
   if (!isOpen) return null;
 
@@ -266,120 +282,188 @@ export function AuthModal({
     </form>
   );
 
+  const stepIndicator = (
+    <div>
+      <p className="text-xs font-medium text-neutral-500">
+        Step {registerStep} of 2
+      </p>
+      <div className="mt-1.5 flex gap-1.5" aria-hidden="true">
+        <span
+          className={`h-1 flex-1 rounded-full ${
+            registerStep >= 1 ? "bg-[#2252D6]" : "bg-neutral-200"
+          }`}
+        />
+        <span
+          className={`h-1 flex-1 rounded-full ${
+            registerStep >= 2 ? "bg-[#2252D6]" : "bg-neutral-200"
+          }`}
+        />
+      </div>
+    </div>
+  );
+
   const registerFormElement = (
-    <form noValidate onSubmit={handleRegister} className="flex flex-col gap-4">
-      <div>
-        <label htmlFor={registerNameId} className={labelClass}>
-          Full name
-        </label>
-        <div className="relative">
-          <User
-            size={16}
-            aria-hidden="true"
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
-          />
-          <input
-            id={registerNameId}
-            type="text"
-            autoComplete="name"
-            placeholder="Juan dela Cruz"
-            required
-            className={`${fieldClass} pl-10`}
-            {...registerForm.register("fullName")}
-          />
-        </div>
-        {registerForm.formState.errors.fullName && (
-          <span className={fieldErrorClass}>
-            {registerForm.formState.errors.fullName.message}
-          </span>
-        )}
-      </div>
+    <form
+      noValidate
+      onSubmit={(event) => {
+        // Enter on step 1 advances the phase instead of submitting early.
+        if (registerStep === 1) {
+          event.preventDefault();
+          void advanceRegisterStep();
+        } else {
+          void handleRegister(event);
+        }
+      }}
+      className="flex min-h-[24rem] flex-col gap-4"
+    >
+      {stepIndicator}
 
-      <div>
-        <label htmlFor={registerEmailId} className={labelClass}>
-          Email
-        </label>
-        <div className="relative">
-          <Mail
-            size={16}
-            aria-hidden="true"
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
-          />
-          <input
-            id={registerEmailId}
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            required
-            className={`${fieldClass} pl-10`}
-            {...registerForm.register("email")}
-          />
-        </div>
-        {registerForm.formState.errors.email && (
-          <span className={fieldErrorClass}>
-            {registerForm.formState.errors.email.message}
-          </span>
-        )}
-      </div>
+      {registerStep === 1 ? (
+        <>
+          <div>
+            <label htmlFor={registerNameId} className={labelClass}>
+              Full name
+            </label>
+            <div className="relative">
+              <User
+                size={16}
+                aria-hidden="true"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
+              />
+              <input
+                id={registerNameId}
+                type="text"
+                autoComplete="name"
+                placeholder="Juan dela Cruz"
+                required
+                className={`${fieldClass} pl-10`}
+                {...registerForm.register("fullName")}
+              />
+            </div>
+            {registerForm.formState.errors.fullName && (
+              <span className={fieldErrorClass}>
+                {registerForm.formState.errors.fullName.message}
+              </span>
+            )}
+          </div>
 
-      <div>
-        <PasswordField
-          autoComplete="new-password"
-          {...registerForm.register("password")}
-        />
-        {registerForm.formState.errors.password && (
-          <span className={fieldErrorClass}>
-            {registerForm.formState.errors.password.message}
-          </span>
-        )}
-        <StrengthMeter password={registerPassword} />
-      </div>
+          <div>
+            <label htmlFor={registerEmailId} className={labelClass}>
+              Email
+            </label>
+            <div className="relative">
+              <Mail
+                size={16}
+                aria-hidden="true"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
+              />
+              <input
+                id={registerEmailId}
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                required
+                className={`${fieldClass} pl-10`}
+                {...registerForm.register("email")}
+              />
+            </div>
+            {registerForm.formState.errors.email && (
+              <span className={fieldErrorClass}>
+                {registerForm.formState.errors.email.message}
+              </span>
+            )}
+          </div>
 
-      <div>
-        <label htmlFor={registerPhoneId} className={labelClass}>
-          Phone number
-        </label>
-        <input
-          id={registerPhoneId}
-          type="tel"
-          autoComplete="tel"
-          placeholder="+63 9XX XXX XXXX"
-          required={account === "landlord"}
-          className={fieldClass}
-          {...registerForm.register("phone")}
-        />
-        {registerForm.formState.errors.phone && (
-          <span className={fieldErrorClass}>
-            {registerForm.formState.errors.phone.message}
-          </span>
-        )}
-      </div>
+          <div>
+            <PasswordField
+              autoComplete="new-password"
+              {...registerForm.register("password")}
+            />
+            {registerForm.formState.errors.password && (
+              <span className={fieldErrorClass}>
+                {registerForm.formState.errors.password.message}
+              </span>
+            )}
+            <StrengthMeter password={registerPassword} />
+          </div>
 
-      {account === "landlord" && (
-        <div>
-          <label htmlFor={registerBusinessId} className={labelClass}>
-            Business name (optional)
-          </label>
-          <input
-            id={registerBusinessId}
-            type="text"
-            autoComplete="organization"
-            placeholder="Santos Boarding House"
-            className={fieldClass}
-            {...registerForm.register("businessName")}
-          />
-          {registerForm.formState.errors.businessName && (
-            <span className={fieldErrorClass}>
-              {registerForm.formState.errors.businessName.message}
-            </span>
+          <SubmitButton
+            type="button"
+            loading={false}
+            onClick={() => void advanceRegisterStep()}
+          >
+            Continue
+            <ArrowRight size={16} aria-hidden="true" />
+          </SubmitButton>
+        </>
+      ) : (
+        <>
+          <p className="rounded-xl bg-neutral-50 px-3 py-2 text-xs text-neutral-500">
+            Creating account for{" "}
+            <span className="font-bold text-[#17294F]">{registerFullName}</span>{" "}
+            · <span className="break-all">{registerEmail}</span>
+          </p>
+
+          <div>
+            <label htmlFor={registerPhoneId} className={labelClass}>
+              Phone number
+            </label>
+            <input
+              id={registerPhoneId}
+              type="tel"
+              autoFocus
+              autoComplete="tel"
+              placeholder="+63 9XX XXX XXXX"
+              required={account === "landlord"}
+              className={fieldClass}
+              {...registerForm.register("phone")}
+            />
+            {registerForm.formState.errors.phone && (
+              <span className={fieldErrorClass}>
+                {registerForm.formState.errors.phone.message}
+              </span>
+            )}
+          </div>
+
+          {account === "landlord" && (
+            <div>
+              <label htmlFor={registerBusinessId} className={labelClass}>
+                Business name (optional)
+              </label>
+              <input
+                id={registerBusinessId}
+                type="text"
+                autoComplete="organization"
+                placeholder="Santos Boarding House"
+                className={fieldClass}
+                {...registerForm.register("businessName")}
+              />
+              {registerForm.formState.errors.businessName && (
+                <span className={fieldErrorClass}>
+                  {registerForm.formState.errors.businessName.message}
+                </span>
+              )}
+            </div>
           )}
-        </div>
-      )}
 
-      <SubmitButton loading={submitting}>
-        Create account
-        {!submitting && <ArrowRight size={16} aria-hidden="true" />}
-      </SubmitButton>
+          <div className="mt-auto flex gap-3">
+            <button
+              type="button"
+              onClick={() => setRegisterStep(1)}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-neutral-100 py-3 text-sm font-bold text-neutral-600 transition-colors hover:bg-neutral-200"
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              Back
+            </button>
+            <div className="flex-1">
+              <SubmitButton loading={submitting}>
+                Create account
+                {!submitting && <ArrowRight size={16} aria-hidden="true" />}
+              </SubmitButton>
+            </div>
+          </div>
+        </>
+      )}
     </form>
   );
 
@@ -394,13 +478,11 @@ export function AuthModal({
       <FocusTrap
         onClose={handleClose}
         ariaLabel={heading}
-        className={`relative w-full ${tab === "register" ? "max-w-md" : "max-w-sm"} bg-neutral-100 rounded-4xl p-2 shadow-2xl z-10 z-modal`}
+        className="relative w-full max-w-sm bg-neutral-100 rounded-4xl p-2 shadow-2xl z-10 z-modal"
       >
-        {/* Cap reserves backdrop p-4 (2rem) + outer p-2 (1rem) + bottom prompt
-            (~2.75rem) so the taller register form scrolls within the viewport. */}
-        <div
-          className={`bg-white rounded-3xl px-6 py-6 shadow-[0_2px_4px_0px_rgba(0,0,0,0.12)] ${pendingConfirmation === null ? "max-h-[calc(100dvh-5.75rem)]" : "max-h-[calc(100dvh-3rem)]"} overflow-y-auto`}
-        >
+        {/* Same card size for sign-in and register; the phased register
+            form fits without scrolling, so no overflow cap is needed. */}
+        <div className="bg-white rounded-3xl px-6 py-6 shadow-[0_2px_4px_0px_rgba(0,0,0,0.12)]">
           <h2
             className={`mb-2 ${pendingConfirmation !== null || tab === "sign_in" ? "text-center" : "text-left"} text-2xl font-bold font-display text-[#17294F]`}
           >

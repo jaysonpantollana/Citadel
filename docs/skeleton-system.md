@@ -3,8 +3,10 @@
 Stack: React 19 + Vite + TypeScript (strict) + Tailwind CSS v4. No animation
 dependencies: the shimmer is a CSS `transform` sweep (`.skeleton-shimmer` in
 `src/index.css`), frozen by the existing global `prefers-reduced-motion` rule.
-Bars stay on the very pale `--skeleton-bg` token in both themes (`#f1f1f3`
-light, `rgb(255 255 255 / 0.045)` dark) with a faint shimmer highlight —
+Bars stay on the very pale `--skeleton-bg` token (`#f3f3f5` on white
+`--skeleton-surface` in **both** themes — real cards are `bg-white` even in
+dark mode, so dark-mode skeletons must not render as dark blocks) with a
+faint shimmer highlight and a gentle opacity pulse (→ .8) —
 placeholders stay subtle and never render as dark blocks.
 
 Core files:

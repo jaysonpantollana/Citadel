@@ -1,9 +1,10 @@
 // @context: Shared skeleton primitives for page-specific loading states
 // @purpose: Themed placeholders (box/text/circle/region) sized by caller classes so each
 //   page skeleton misses no layout: caller reuses the real page's wrapper/grid classes.
-// @behavior: Colors come from --skeleton-bg/--skeleton-surface (light + .dark pair in index.css).
-//   Animation lives on SkeletonRegion (animate-pulse); the global prefers-reduced-motion
-//   rule in index.css freezes it for users who opt out of motion.
+// @behavior: Colors come from --skeleton-bg/--skeleton-surface (very pale in both
+//   themes — see index.css). Animation lives on SkeletonRegion (gentle
+//   .skeleton-pulse, opacity → .8); the global prefers-reduced-motion rule in
+//   index.css freezes it for users who opt out of motion.
 // @dependencies: cn (lib/utils)
 
 import type { ReactNode } from "react";
@@ -96,7 +97,7 @@ export function SkeletonRegion({
       role="status"
       aria-busy="true"
       aria-label={`Loading ${label}`}
-      className={cn("animate-pulse", className)}
+      className={cn("skeleton-pulse", className)}
     >
       {children}
     </div>

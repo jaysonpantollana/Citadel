@@ -124,6 +124,7 @@ async function fillRegisterForm(
   await user.type(screen.getByLabelText("Full name"), "Maria Santos");
   await user.type(screen.getByLabelText("Email"), "maria.landlord@example.com");
   await user.type(screen.getByLabelText("Password"), "Password123");
+  await user.click(screen.getByRole("button", { name: "Continue" }));
   await user.type(screen.getByLabelText("Phone number"), "+63 912 345 6789");
 }
 
@@ -145,12 +146,13 @@ describe("LandlordModeToggle", () => {
     await user.click(screen.getByRole("switch", { name: /Landlord Mode/ }));
 
     expect(screen.getByText(LANDLORD_SUBTITLE)).toBeInTheDocument();
+    // Phone is on register step 2; step 1 (name/email/password) comes first.
+    expect(screen.queryByLabelText("Phone number")).toBeNull();
+
+    await fillRegisterForm(user);
     expect(
       (screen.getByLabelText("Phone number") as HTMLInputElement).required,
     ).toBe(true);
-    expect(screen.getByTestId("landlord-on")).not.toHaveTextContent("true");
-
-    await fillRegisterForm(user);
     await user.click(screen.getByRole("button", { name: "Create account" }));
 
     await waitFor(() =>

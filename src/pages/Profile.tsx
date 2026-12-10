@@ -65,6 +65,23 @@ import { ProfileSkeleton } from "../components/skeleton/ProfileSkeleton";
 import { SkeletonBox } from "../components/skeleton/SkeletonPrimitives";
 import { Roommate } from "../types";
 
+/**
+ * Dev-only mock preview: visit /profile?mock=profile to see every header
+ * field (details, occupation, location, tags, bio) populated.
+ * Seeds empty fields only; never runs in production builds.
+ */
+const MOCK_PROFILE_PREVIEW =
+  import.meta.env.DEV &&
+  new URLSearchParams(window.location.search).get("mock") === "profile";
+
+const MOCK_PROFILE = {
+  details: "BS Computer Science · Junior",
+  location: "Tibanga, Iligan City",
+  occupation: "student",
+  bio: "Graduate student at MSU-IIT looking for a quiet, friendly place near campus. I keep a tidy room, enjoy cooking on weekends, and value a calm, study-friendly home.",
+  tags: ["Introvert", "Pet-friendly", "Night owl", "Studious", "Non-smoker"],
+};
+
 export default function Profile() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
@@ -160,6 +177,18 @@ export default function Profile() {
   useEffect(() => {
     localStorage.setItem("user_profile_tags", JSON.stringify(profileTags));
   }, [profileTags]);
+
+  // Dev-only (?mock=profile): fill any empty header fields with mock data
+  // so the full card — details, occupation, location, tags, bio — is visible.
+  useEffect(() => {
+    if (!MOCK_PROFILE_PREVIEW) return;
+    if (!profileDetails) setProfileDetails(MOCK_PROFILE.details);
+    if (!profileLocation) setProfileLocation(MOCK_PROFILE.location);
+    if (!profileOccupation) setProfileOccupation(MOCK_PROFILE.occupation);
+    if (!profileBio) setProfileBio(MOCK_PROFILE.bio);
+    if (profileTags.length === 0) setProfileTags(MOCK_PROFILE.tags);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     localStorage.setItem("user_profile_name", profileName);
@@ -743,6 +772,33 @@ export default function Profile() {
                 >
                   <span className="block text-[15px] leading-relaxed text-white/90 italic">
                     {profileBio}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-1 right-0 hidden text-white/70 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 md:block"
+                  >
+                    <Edit2 size={14} />
+                  </span>
+                </button>
+              </div>
+            )}
+            {/* No bio yet — prompt the user to add one (same edit flow) */}
+            {!isLandlord && !profileBio && (
+              <div className="relative z-10 mt-5 pt-5 border-t border-white/20">
+                <button
+                  type="button"
+                  className="group relative mx-auto block w-full max-w-2xl cursor-pointer rounded-lg text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  onClick={handleOpenEditProfile}
+                  title="Add a bio"
+                  aria-label="Add your bio"
+                >
+                  <span className="block text-[15px] font-semibold text-white/90 transition-colors group-hover:text-white">
+                    + Add a bio
+                  </span>
+                  <span className="mx-auto mt-1 block max-w-xl text-sm leading-relaxed text-white/70 transition-colors group-hover:text-white/85">
+                    Tell landlords and roommates a little about yourself — your
+                    routine, interests, or what you&rsquo;re looking for. A
+                    short bio helps you stand out.
                   </span>
                   <span
                     aria-hidden="true"

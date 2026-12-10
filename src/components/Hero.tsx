@@ -90,20 +90,23 @@ export default function Hero({
         {/* ponytail: z-[60] beats sticky bar z-40 and BottomNav z-50 so the open search dropdown renders in front */}{" "}
         <div className="relative z-[60] max-w-7xl mx-auto flex-1 flex flex-col w-full min-w-0 px-4 sm:px-6 lg:px-8 pb-8 sm:pb-10">
           <div className="flex-1 flex flex-col items-center justify-center text-center">
-            <h1 className="flex flex-col sm:flex-row items-center justify-center gap-y-1 sm:gap-y-0 gap-x-2 sm:gap-x-4 md:gap-x-6 text-white w-full px-2">
+            {/* Headline spans the same 820px max width as the search bar below
+                it; font scales with vw so it shrinks on mobile (stacked +
+                centered) instead of overflowing / getting cut off. */}
+            <h1 className="flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-y-1 sm:gap-y-0 gap-x-2 sm:gap-x-4 md:gap-x-6 text-white w-full max-w-[820px] min-w-0 leading-[1.15]">
               <span
-                className="font-noto-serif opacity-80 break-words sm:italic"
+                className="font-noto-serif opacity-80 break-words sm:italic min-w-0"
                 style={{
-                  fontSize: "clamp(0.95rem, 4vw, 2.2rem)",
-                  letterSpacing: "clamp(0.05em, 1.5vw, 0.3em)",
+                  fontSize: "clamp(0.95rem, 6vw, 3.4rem)",
+                  letterSpacing: "clamp(0.04em, 1vw, 0.28em)",
                 }}
               >
                 WELCOME TO
               </span>
               <span
-                className="font-roboto font-bold"
+                className="font-roboto font-bold break-words min-w-0"
                 style={{
-                  fontSize: "clamp(1.1rem, 4.5vw, 2.2rem)",
+                  fontSize: "clamp(0.95rem, 6vw, 3.4rem)",
                   letterSpacing: "clamp(0.02em, 0.5vw, 0.08em)",
                 }}
               >
@@ -297,7 +300,11 @@ export default function Hero({
                             <span
                               className={`text-[13px] md:text-[15px] leading-tight font-semibold tabular-nums truncate max-w-full ${activeDropdown === "budget" ? "text-neutral-900" : "text-white"}`}
                             >
-                              {selectedBudget ? <PesoText text={selectedBudget} /> : "Any budget"}
+                              {selectedBudget ? (
+                                <PesoText text={selectedBudget} />
+                              ) : (
+                                "Any budget"
+                              )}
                             </span>
                           </div>
                         </div>

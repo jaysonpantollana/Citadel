@@ -9,6 +9,7 @@ recorded in the live project's migration history:
 - `20261204134928_init.sql` — core schema (applied to the live project 2026-12-04 via Supabase MCP)
 - `20261204134937_rls_storage.sql` — RLS + storage policies (applied 2026-12-04 via Supabase MCP)
 - `20261204135438_seed.sql` — seed data (applied 2026-12-04 via Supabase MCP)
+- `20261210180000_property_images_user_folder.sql` — property-images write policies also allow the landlord's own `<user_id>/` folder (applied 2026-12-10 via Supabase MCP)
 
 Notes:
 
