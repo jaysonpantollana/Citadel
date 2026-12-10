@@ -25,7 +25,6 @@ import {
   LogOut,
   Bell,
   Building,
-  Check,
   X,
   MoreVertical,
   Users,
@@ -37,6 +36,8 @@ import {
 import BottomNav from "../components/BottomNav";
 import Footer from "../components/Footer";
 import { useAuth } from "../lib/AuthContext";
+import { AuthProvider as LandlordAuthProvider } from "../lib/auth/AuthContext";
+import { LandlordModeToggle } from "../components/auth/LandlordModeToggle";
 import { useLandlord } from "../lib/LandlordContext";
 import { useToast } from "../components/ToastProvider";
 import { updateListing, getListings } from "../lib/api/listings";
@@ -63,7 +64,7 @@ import { Roommate } from "../types";
 export default function Profile() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
-  const { isLandlord, setIsLandlord } = useLandlord();
+  const { isLandlord } = useLandlord();
   const { showToast } = useToast();
   const [isInquiriesModalOpen, setIsInquiriesModalOpen] = useState(false);
   const [selectedListingDetail, setSelectedListingDetail] =
@@ -1123,32 +1124,9 @@ export default function Profile() {
         {/* Settings & Preferences */}
         <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-6 sm:p-8 md:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-neutral-100 mb-16">
           <div className="flex flex-col gap-6 md:gap-7 my-2 pl-2">
-            <div
-              className="flex items-center justify-between w-full group cursor-pointer"
-              onClick={() => setIsLandlord(!isLandlord)}
-            >
-              <div className="flex items-center gap-5">
-                <div
-                  className={`transition-colors duration-200 ${isLandlord ? "text-[#2252D6]" : "text-neutral-800 group-hover:text-[#2252D6]"}`}
-                >
-                  <Building className="w-6 h-6 stroke-[1.8]" />
-                </div>
-                <span
-                  className={`text-lg font-medium transition-colors duration-200 ${isLandlord ? "text-neutral-950" : "text-neutral-800 group-hover:text-neutral-950"}`}
-                >
-                  Landlord Mode
-                </span>
-              </div>
-              <div
-                className={`relative w-12 h-6 rounded-full transition-colors duration-300 ${isLandlord ? "bg-[#2252D6]" : "bg-neutral-300"}`}
-              >
-                <div className="absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow-sm flex items-center justify-center">
-                  {isLandlord && (
-                    <Check className="w-3 h-3 text-[#2252D6]" strokeWidth={3} />
-                  )}
-                </div>
-              </div>
-            </div>
+            <LandlordAuthProvider>
+              <LandlordModeToggle />
+            </LandlordAuthProvider>
 
             {menuItems.map((item) => (
               <button
