@@ -100,7 +100,7 @@ export default function EditProfileModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
       <div
         onClick={onClose}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -108,7 +108,7 @@ export default function EditProfileModal({
       <FocusTrap
         onClose={onClose}
         ariaLabel="Edit Profile"
-        className="relative w-full max-w-lg bg-white rounded-[2rem] overflow-hidden shadow-2xl z-10 flex flex-col"
+        className="relative w-full max-w-lg bg-white rounded-4xl overflow-hidden shadow-2xl z-10 flex flex-col"
       >
         <div className="flex items-center justify-between p-6 border-b border-neutral-100 bg-neutral-50/50">
           <div className="flex items-center gap-3">

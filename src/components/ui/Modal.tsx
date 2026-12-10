@@ -120,7 +120,7 @@ export function Modal({
           // Mobile: full-screen sheet; sm+: centered card
           "relative w-full bg-white shadow-modal",
           "sm:rounded-modal sm:shadow-modal sm:max-h-[calc(100dvh-3rem)]",
-          "h-[100dvh] sm:h-auto rounded-none sm:rounded-modal",
+          "h-dvh sm:h-auto rounded-none sm:rounded-modal",
           "sm:w-auto sm:max-w-full",
           "transform transition-all duration-200",
           "flex flex-col overflow-hidden",
@@ -131,7 +131,7 @@ export function Modal({
         )}
       >
         {(title || showCloseButton) && (
-          <div className="flex items-start justify-between p-4 sm:p-6 border-b border-black/[0.06] shrink-0">
+          <div className="flex items-start justify-between p-4 sm:p-6 border-b border-black/6 shrink-0">
             <div className="flex-1 pr-4">
               {title && !hideTitle && (
                 <h2
@@ -154,7 +154,7 @@ export function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-shrink-0 p-2 min-h-11 min-w-11 flex items-center justify-center bg-black/[0.04] active:scale-95 rounded-full transition text-neutral-500 hover:bg-black/[0.08] hover:text-neutral-800"
+                className="shrink-0 p-2 min-h-11 min-w-11 flex items-center justify-center bg-black/4 active:scale-95 rounded-full transition text-neutral-500 hover:bg-black/8 hover:text-neutral-800"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5" />

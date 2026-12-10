@@ -38,7 +38,7 @@ export const ListingModal: React.FC<ListingModalProps> = ({
 
   if (!landlord) {
     return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
         <div
           onClick={onClose}
           className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -46,7 +46,7 @@ export const ListingModal: React.FC<ListingModalProps> = ({
         <FocusTrap
           onClose={onClose}
           ariaLabel="Landlord Profile"
-          className="relative bg-white w-full max-w-[380px] md:max-w-[460px] rounded-2xl md:rounded-[2rem] shadow-2xl overflow-hidden p-5 md:p-7"
+          className="relative bg-white w-full max-w-95 md:max-w-115 rounded-2xl md:rounded-4xl shadow-2xl overflow-hidden p-5 md:p-7"
           onClick={(e: React.MouseEvent) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between mb-5">
@@ -68,7 +68,7 @@ export const ListingModal: React.FC<ListingModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
       <div
         onClick={onClose}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -77,7 +77,7 @@ export const ListingModal: React.FC<ListingModalProps> = ({
       <FocusTrap
         onClose={onClose}
         ariaLabel="Landlord Profile"
-        className="relative bg-white w-full max-w-[380px] md:max-w-[460px] rounded-2xl md:rounded-[2rem] shadow-2xl overflow-hidden p-5 md:p-7 max-h-[85vh] overflow-y-auto"
+        className="relative bg-white w-full max-w-95 md:max-w-115 rounded-2xl md:rounded-4xl shadow-2xl overflow-hidden p-5 md:p-7 max-h-[85vh] overflow-y-auto"
         onClick={(e: React.MouseEvent) => e.stopPropagation()}
       >
         {/* Header */}

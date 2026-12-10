@@ -74,7 +74,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
       <div
         onClick={onClose}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -82,7 +82,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
       <FocusTrap
         onClose={onClose}
         ariaLabel="Onboarding"
-        className="relative w-full max-w-3xl bg-white rounded-[2rem] overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90dvh]"
+        className="relative w-full max-w-3xl bg-white rounded-4xl overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90dvh]"
       >
         <button
           onClick={onClose}
@@ -117,11 +117,11 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
 
           <div className="flex flex-col items-center mb-8">
             <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-              <div className="w-24 h-24 rounded-full overflow-hidden bg-neutral-100 border-[3px] border-white shadow-lg ring-2 ring-[#2252D6]/20 group-hover:ring-[#2252D6]/40 transition-all">
+              <div className="w-24 h-24 rounded-full overflow-hidden bg-neutral-100 border-3 border-white shadow-lg ring-2 ring-[#2252D6]/20 group-hover:ring-[#2252D6]/40 transition-all">
                 {profilePhoto ? (
                   <img src={profilePhoto} alt="Profile" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#2252D6]/5 to-[#17294F]/10">
+                  <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-[#2252D6]/5 to-[#17294F]/10">
                     <User size={32} className="text-neutral-400" />
                   </div>
                 )}

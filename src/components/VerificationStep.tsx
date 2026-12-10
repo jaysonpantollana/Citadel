@@ -61,12 +61,12 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
   const isReady = selected && file;
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
       <div
         onClick={onClose}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
       />
-      <FocusTrap onClose={onClose} ariaLabel="Verification" className="relative w-full max-w-3xl bg-white rounded-[2rem] overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90dvh]">
+      <FocusTrap onClose={onClose} ariaLabel="Verification" className="relative w-full max-w-3xl bg-white rounded-4xl overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90dvh]">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 p-2 bg-neutral-100 rounded-full transition-colors z-20 cursor-pointer"
@@ -100,7 +100,7 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
           </div>
 
           <div className="bg-amber-50/80 border border-amber-200/70 rounded-2xl p-4 flex items-start gap-3 mb-6">
-            <div className="flex-shrink-0 mt-0.5">
+            <div className="shrink-0 mt-0.5">
               <AlertCircle size={20} className="text-amber-600" />
             </div>
             <div>
@@ -183,7 +183,7 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
                   )}
                 >
                   <div className="flex flex-col items-center gap-3">
-                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#2252D6]/10 to-[#2252D6]/5 flex items-center justify-center">
+                    <div className="w-14 h-14 rounded-full bg-linear-to-br from-[#2252D6]/10 to-[#2252D6]/5 flex items-center justify-center">
                       <CloudUpload size={26} className="text-[#2252D6]" />
                     </div>
                     <div className="text-center">
@@ -228,11 +228,11 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
                   </div>
                   <div className="flex items-center justify-between px-4 py-3 border-t border-neutral-100 bg-white">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-[#2252D6]/10 flex items-center justify-center flex-shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#2252D6]/10 flex items-center justify-center shrink-0">
                         <FileText size={16} className="text-[#2252D6]" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-neutral-800 truncate max-w-[200px]">
+                        <p className="text-sm font-semibold text-neutral-800 truncate max-w-50">
                           {file.name}
                         </p>
                         <p className="text-[11px] text-neutral-400">{formatFileSize(file.size)}</p>

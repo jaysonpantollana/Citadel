@@ -16,7 +16,7 @@ import { DEFAULT_FILTERS } from "../lib/constants";
 import { HomeSkeleton } from "../components/skeleton/HomeSkeleton";
 
 const CAROUSEL_ITEM_CLASS =
-  "min-w-[calc((100%-12px)/2)] w-[calc((100%-12px)/2)] md:portrait:min-w-[calc((100%-24px)/3)] md:portrait:w-[calc((100%-24px)/3)] md:landscape:min-w-[calc((100%-48px)/5)] md:landscape:w-[calc((100%-48px)/5)] lg:min-w-[calc((100%-48px)/5)] lg:w-[calc((100%-48px)/5)] xl:min-w-[calc((100%-48px)/5)] xl:w-[calc((100%-48px)/5)] snap-center flex-shrink-0";
+  "min-w-[calc((100%-12px)/2)] w-[calc((100%-12px)/2)] md:portrait:min-w-[calc((100%-24px)/3)] md:portrait:w-[calc((100%-24px)/3)] md:landscape:min-w-[calc((100%-48px)/5)] md:landscape:w-[calc((100%-48px)/5)] lg:min-w-[calc((100%-48px)/5)] lg:w-[calc((100%-48px)/5)] xl:min-w-[calc((100%-48px)/5)] xl:w-[calc((100%-48px)/5)] snap-center shrink-0";
 
 export default function Home() {
   const { listings: LISTINGS, loading: listingsLoading } = useListings();
@@ -147,7 +147,7 @@ export default function Home() {
       <div id="search-results-anchor" />
       <div
         ref={observerRef}
-        className="w-full h-[1px] invisible pointer-events-none"
+        className="w-full h-px invisible pointer-events-none"
       />
 
       {displaySearch ? (
@@ -185,7 +185,7 @@ export default function Home() {
 
       <div
         ref={searchObserverRef}
-        className="w-full h-[1px] invisible pointer-events-none"
+        className="w-full h-px invisible pointer-events-none"
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">

@@ -271,7 +271,7 @@ export default function ListingDetail() {
                 referrerPolicy="no-referrer"
                 onClick={() => openGallery(idx)}
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/10 pointer-events-none" />
+              <div className="absolute inset-0 bg-linear-to-b from-black/20 via-transparent to-black/10 pointer-events-none" />
             </div>
           ))}
         </div>
@@ -316,7 +316,7 @@ export default function ListingDetail() {
         <div className="">
           {/* Desktop Gallery Grid */}
           <div className="hidden md:block relative group mb-8">
-            <div className="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-2 h-64 md:h-[400px] lg:h-[500px] rounded-2xl overflow-hidden shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-2 h-64 md:h-100 lg:h-125 rounded-2xl overflow-hidden shadow-sm">
               {/* Main Big Image */}
               <div
                 onClick={() => openGallery(0)}
@@ -645,7 +645,7 @@ export default function ListingDetail() {
 
                   {/* Map View */}
                   <div
-                    className="w-full h-[60vh] md:h-[540px] relative z-0 group cursor-pointer"
+                    className="w-full h-[60vh] md:h-135 relative z-0 group cursor-pointer"
                     onClick={() => setIsMapModalOpen(true)}
                   >
                     <div className="absolute inset-0 z-20 group-hover:bg-black/5 transition-colors rounded-3xl" />
@@ -690,7 +690,7 @@ export default function ListingDetail() {
             <div className="lg:col-span-1">
               <div className="sticky top-14 lg:top-20 flex flex-col gap-4 max-h-[calc(100dvh-120px)]">
                 <div className="border border-gray-200 rounded-[2.5rem] py-8 px-8 shadow-2xl flex flex-col gap-5 bg-white overflow-y-auto min-h-0">
-                  <div className="flex justify-between items-center bg-neutral-50 px-5 py-4 rounded-[2rem] border border-neutral-100 flex-shrink-0">
+                  <div className="flex justify-between items-center bg-neutral-50 px-5 py-4 rounded-4xl border border-neutral-100 shrink-0">
                     <div className="flex items-baseline gap-1">
                       <span className="text-2xl font-black text-[#17294F]">
                         ₱{listing.price.toLocaleString()}
@@ -712,7 +712,7 @@ export default function ListingDetail() {
 
                   {/* Landlord profile, name and contact number (tap-to-call also copies it) + socials */}
                   {listing.host && (
-                    <div className="flex items-center gap-3 bg-neutral-50 px-4 py-3 rounded-[1.5rem] border border-neutral-100 flex-shrink-0">
+                    <div className="flex items-center gap-3 bg-neutral-50 px-4 py-3 rounded-3xl border border-neutral-100 shrink-0">
                       <button
                         type="button"
                         onClick={handleHostProfileClick}
@@ -809,7 +809,7 @@ export default function ListingDetail() {
                   {currentTenants.length > 0 && (
                     <div
                       data-testid="current-tenants"
-                      className="flex items-center gap-3 bg-neutral-50 px-4 py-3 rounded-[1.5rem] border border-neutral-100 flex-shrink-0"
+                      className="flex items-center gap-3 bg-neutral-50 px-4 py-3 rounded-3xl border border-neutral-100 shrink-0"
                     >
                       <div
                         className="flex -space-x-2 hover:space-x-1 transition-all duration-300 ease-in-out shrink-0"
@@ -901,13 +901,13 @@ export default function ListingDetail() {
 
       {/* Full-screen Map Modal */}
       {isMapModalOpen && (
-        <div className="fixed inset-0 z-[500] flex items-center justify-center p-0 md:p-10">
+        <div className="fixed inset-0 z-500 flex items-center justify-center p-0 md:p-10">
           <div
             onClick={() => setIsMapModalOpen(false)}
             className="absolute inset-0 bg-black/90 backdrop-blur-xl"
           />
           <div className="relative w-full h-full md:max-w-6xl md:max-h-[85vh] bg-white md:rounded-[3rem] overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.5)] flex flex-col">
-            <div className="absolute top-6 left-6 z-[600]">
+            <div className="absolute top-6 left-6 z-600">
               <button
                 onClick={() => setIsMapModalOpen(false)}
                 className="p-2 bg-white/90 backdrop-blur-md rounded-full shadow-lg pointer-events-auto"
@@ -932,7 +932,7 @@ export default function ListingDetail() {
               </Suspense>
             </div>
 
-            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-[600] w-full px-6 flex justify-center">
+            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-600 w-full px-6 flex justify-center">
               <div className="bg-neutral-900/60 backdrop-blur-xl rounded-2xl p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.3)] border border-white/5 w-fit flex items-center gap-3.5 cursor-default">
                 <div className="w-8 h-8 bg-[#2252D6] rounded-xl flex items-center justify-center shadow-lg shrink-0">
                   <Navigation size={16} className="text-white fill-white/20" />
@@ -954,7 +954,7 @@ export default function ListingDetail() {
       {isPhotoGalleryOpen && (
         <Suspense
           fallback={
-            <div className="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center">
+            <div className="fixed inset-0 z-100 bg-black/80 flex items-center justify-center">
               <div className="text-white animate-pulse">Loading gallery...</div>
             </div>
           }
@@ -970,7 +970,7 @@ export default function ListingDetail() {
 
       {selectedReview && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 p-4"
           onClick={() => setSelectedReview(null)}
         >
           <div
@@ -1036,7 +1036,7 @@ export default function ListingDetail() {
 
       {reviewToDelete && (
         <div
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-200 flex items-center justify-center bg-black/60 p-4"
           onClick={() => setReviewToDelete(null)}
         >
           <div

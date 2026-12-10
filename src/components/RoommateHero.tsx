@@ -94,7 +94,7 @@ export default function RoommateHero({
   };
 
   return (
-    <div className="relative min-h-[360px] sm:min-h-[420px] md:min-h-[480px] lg:min-h-[520px] w-full z-50 flex flex-col">
+    <div className="relative min-h-90 sm:min-h-105 md:min-h-120 lg:min-h-130 w-full z-50 flex flex-col">
       {/* Background Image with Overlay */}
       <div
         className="absolute inset-0 bg-cover bg-center"
@@ -111,7 +111,7 @@ export default function RoommateHero({
         <button
           aria-label="Home"
           onClick={() => navigate("/")}
-          className="flex items-center justify-center overflow-hidden flex-shrink-0 w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          className="flex items-center justify-center overflow-hidden shrink-0 w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           <img
             src="/citadel Logo.png"
@@ -148,7 +148,7 @@ export default function RoommateHero({
           >
             {/* Dropdown panels — rendered OUTSIDE the pill so they expand below it */}
             {!isSearchActive && activeDropdown === "location" && (
-              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[98%] max-w-[450px] md:max-w-[700px] lg:max-w-[820px] bg-white rounded-2xl md:rounded-3xl shadow-[0_20px_40px_rgba(0,0,0,0.2)] md:shadow-xl border border-neutral-100 p-4 z-[100] text-left pointer-events-auto">
+              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[98%] max-w-112.5 md:max-w-175 lg:max-w-205 bg-white rounded-2xl md:rounded-3xl shadow-[0_20px_40px_rgba(0,0,0,0.2)] md:shadow-xl border border-neutral-100 p-4 z-100 text-left pointer-events-auto">
                 <button
                   onClick={() =>
                     locationScrollRef.current?.scrollBy({
@@ -183,7 +183,7 @@ export default function RoommateHero({
                 </button>
                 <div
                   ref={locationScrollRef}
-                  className="max-h-[200px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pr-10"
+                  className="max-h-50 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pr-10"
                 >
                   <div className="grid gap-1">
                     {BARANGAY_LOCATIONS.map((loc) => (
@@ -197,7 +197,7 @@ export default function RoommateHero({
                       >
                         <MapPin
                           size={14}
-                          className="text-[#2252D6] flex-shrink-0"
+                          className="text-[#2252D6] shrink-0"
                         />
                         <span className="font-medium text-neutral-900 text-sm">
                           {loc}
@@ -209,7 +209,7 @@ export default function RoommateHero({
               </div>
             )}
             {!isSearchActive && activeDropdown === "budget" && (
-              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[98%] max-w-[450px] md:max-w-[700px] lg:max-w-[820px] bg-white rounded-2xl md:rounded-3xl shadow-[0_20px_40px_rgba(0,0,0,0.2)] md:shadow-xl border border-neutral-100 p-4 z-[100] text-left pointer-events-auto">
+              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[98%] max-w-112.5 md:max-w-175 lg:max-w-205 bg-white rounded-2xl md:rounded-3xl shadow-[0_20px_40px_rgba(0,0,0,0.2)] md:shadow-xl border border-neutral-100 p-4 z-100 text-left pointer-events-auto">
                 <button
                   onClick={() =>
                     budgetScrollRef.current?.scrollBy({
@@ -244,7 +244,7 @@ export default function RoommateHero({
                 </button>
                 <div
                   ref={budgetScrollRef}
-                  className="max-h-[200px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pr-10"
+                  className="max-h-50 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pr-10"
                 >
                   <div className="grid grid-cols-1 gap-1">
                     {BUDGET_RANGES.map((range) => (
@@ -268,7 +268,7 @@ export default function RoommateHero({
             )}
 
             {/* Pill search bar */}
-            <div className="bg-white/20 backdrop-blur-xl border border-white/30 p-[7px] sm:p-3 md:p-2 rounded-full flex items-center text-white shadow-2xl w-full max-w-[820px] relative z-[95] pointer-events-auto cursor-default">
+            <div className="bg-white/20 backdrop-blur-xl border border-white/30 p-[7px] sm:p-3 md:p-2 rounded-full flex items-center text-white shadow-2xl w-full max-w-205 relative z-95 pointer-events-auto cursor-default">
               {isSearchActive ? (
                 <>
                   <div className="flex-1 flex items-center pl-4 md:pl-6 pr-0 py-0 w-full">
@@ -294,7 +294,7 @@ export default function RoommateHero({
                           setSearchQuery("");
                           setHideDropdown(true);
                         }}
-                        className="p-1 bg-white/10 rounded-full transition-colors flex-shrink-0"
+                        className="p-1 bg-white/10 rounded-full transition-colors shrink-0"
                         aria-label="Clear search"
                       >
                         <X className="w-4 h-4 text-white/80" />
@@ -304,7 +304,7 @@ export default function RoommateHero({
                       onClick={() => {
                         setIsSearchActive(false);
                       }}
-                      className="bg-[#17294F] p-1.5 sm:p-2 md:p-4 rounded-full transition-all duration-200 shadow-lg ml-0.5 md:ml-1.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white flex-shrink-0 flex items-center justify-center cursor-pointer"
+                      className="bg-[#17294F] p-1.5 sm:p-2 md:p-4 rounded-full transition-all duration-200 shadow-lg ml-0.5 md:ml-1.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0 flex items-center justify-center cursor-pointer"
                       aria-label="Search"
                     >
                       <Search
@@ -365,12 +365,12 @@ export default function RoommateHero({
                       }
                       className={`w-full flex items-center justify-between px-1 sm:px-1.5 md:pl-6 md:pr-4 py-1.5 md:py-3.5 transition-all cursor-pointer group focus-visible:outline-none ${
                         activeDropdown === "location"
-                          ? "bg-white rounded-full text-[#17294F] relative z-[60] shadow-[0_-5px_10px_rgba(0,0,0,0.05)] md:shadow-md"
+                          ? "bg-white rounded-full text-[#17294F] relative z-60 shadow-[0_-5px_10px_rgba(0,0,0,0.05)] md:shadow-md"
                           : "bg-white/5 rounded-full"
                       }`}
                     >
                       <div className="flex items-center gap-1 md:gap-3 min-w-0">
-                        <MapPin className="text-[#2252D6] flex-shrink-0 w-2.5 h-2.5 md:w-[16px] md:h-[16px]" />
+                        <MapPin className="text-[#2252D6] shrink-0 w-2.5 h-2.5 md:w-4 md:h-4" />
                         <span
                           className={`text-[9px] sm:text-xs md:text-base font-bold truncate md:whitespace-nowrap ${activeDropdown === "location" ? "text-neutral-900" : "text-white"}`}
                         >
@@ -378,12 +378,12 @@ export default function RoommateHero({
                         </span>
                       </div>
                       <ChevronDown
-                        className={`flex-shrink-0 opacity-50 transition-opacity w-3 h-3 md:w-4 md:h-4 ml-1 ${activeDropdown === "location" ? "rotate-180 text-neutral-900" : ""}`}
+                        className={`shrink-0 opacity-50 transition-opacity w-3 h-3 md:w-4 md:h-4 ml-1 ${activeDropdown === "location" ? "rotate-180 text-neutral-900" : ""}`}
                       />
                     </div>
                   </div>
 
-                  <div className="w-[1px] h-3 sm:h-5 md:h-8 bg-white/20" />
+                  <div className="w-px h-3 sm:h-5 md:h-8 bg-white/20" />
 
                   <div className="flex-1 min-w-0">
                     <div
@@ -397,12 +397,12 @@ export default function RoommateHero({
                       }
                       className={`w-full flex items-center justify-between px-1 sm:px-1.5 md:pl-6 md:pr-4 py-1.5 md:py-3.5 transition-all cursor-pointer group focus-visible:outline-none ${
                         activeDropdown === "budget"
-                          ? "bg-white rounded-full text-[#17294F] relative z-[60] shadow-[0_-5px_10px_rgba(0,0,0,0.05)] md:shadow-md"
+                          ? "bg-white rounded-full text-[#17294F] relative z-60 shadow-[0_-5px_10px_rgba(0,0,0,0.05)] md:shadow-md"
                           : "bg-white/5 rounded-full"
                       }`}
                     >
                       <div className="flex items-center gap-1 md:gap-3 min-w-0">
-                        <Wallet className="text-[#2252D6] flex-shrink-0 w-2.5 h-2.5 md:w-[16px] md:h-[16px]" />
+                        <Wallet className="text-[#2252D6] shrink-0 w-2.5 h-2.5 md:w-4 md:h-4" />
                         <span
                           className={`text-[9px] sm:text-xs md:text-base font-bold truncate md:whitespace-nowrap ${activeDropdown === "budget" ? "text-neutral-900" : "text-white"}`}
                         >
@@ -414,7 +414,7 @@ export default function RoommateHero({
                         </span>
                       </div>
                       <ChevronDown
-                        className={`flex-shrink-0 opacity-50 transition-opacity w-3 h-3 md:w-4 md:h-4 ml-1 ${activeDropdown === "budget" ? "rotate-180 text-neutral-900" : ""}`}
+                        className={`shrink-0 opacity-50 transition-opacity w-3 h-3 md:w-4 md:h-4 ml-1 ${activeDropdown === "budget" ? "rotate-180 text-neutral-900" : ""}`}
                       />
                     </div>
                   </div>
@@ -441,7 +441,7 @@ export default function RoommateHero({
                         setActiveDropdown(null);
                       }
                     }}
-                    className="bg-[#17294F] p-1.5 sm:p-2 md:p-4 rounded-full transition-all duration-200 shadow-lg ml-0.5 md:ml-1.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white flex-shrink-0 flex items-center justify-center cursor-pointer"
+                    className="bg-[#17294F] p-1.5 sm:p-2 md:p-4 rounded-full transition-all duration-200 shadow-lg ml-0.5 md:ml-1.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0 flex items-center justify-center cursor-pointer"
                   >
                     <Search
                       size={14}

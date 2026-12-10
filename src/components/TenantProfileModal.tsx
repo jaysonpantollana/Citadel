@@ -29,7 +29,7 @@ export default function TenantProfileModal({ tenants, isOpen, onClose }: TenantP
       <FocusTrap
         onClose={onClose}
         ariaLabel="Tenant Profile"
-        className="relative w-full max-w-md bg-white rounded-[2rem] overflow-hidden shadow-2xl max-h-[80vh] flex flex-col"
+        className="relative w-full max-w-md bg-white rounded-4xl overflow-hidden shadow-2xl max-h-[80vh] flex flex-col"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-6 pb-4 shrink-0">

@@ -43,12 +43,12 @@ export function OccupationStep({ data, onBack, onClose, onContinue }: Occupation
   const [selected, setSelected] = useState<string | null>(data.occupation);
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
       <div
         onClick={onClose}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
       />
-      <FocusTrap onClose={onClose} ariaLabel="Occupation" className="relative w-full max-w-3xl bg-white rounded-[2rem] overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90dvh]">
+      <FocusTrap onClose={onClose} ariaLabel="Occupation" className="relative w-full max-w-3xl bg-white rounded-4xl overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90dvh]">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 p-2 bg-neutral-100 rounded-full transition-colors z-20 cursor-pointer"
@@ -104,7 +104,7 @@ export function OccupationStep({ data, onBack, onClose, onContinue }: Occupation
                 >
                   <div
                     className={cn(
-                      'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 transition-colors duration-200',
+                      'w-12 h-12 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200',
                       isSelected ? 'bg-[#2252D6]/10' : 'bg-neutral-100'
                     )}
                   >
@@ -131,7 +131,7 @@ export function OccupationStep({ data, onBack, onClose, onContinue }: Occupation
 
                   <div
                     className={cn(
-                      'w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all duration-200',
+                      'w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200',
                       isSelected ? 'border-[#2252D6]' : 'border-neutral-300'
                     )}
                   >

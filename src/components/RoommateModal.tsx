@@ -49,14 +49,14 @@ export default function RoommateModal({ roommate, isOpen, onClose }: RoommateMod
           {/* Backdrop */}
           <div
             onClick={onClose}
-            className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] cursor-pointer"
+            className="fixed inset-0 bg-black/80 backdrop-blur-md z-100 cursor-pointer"
           />
 
           {/* Modal Container */}
           <FocusTrap
             onClose={onClose}
             ariaLabel="Roommate Profile"
-            className="fixed inset-0 z-[101] flex items-center justify-center p-4 pointer-events-auto"
+            className="fixed inset-0 z-101 flex items-center justify-center p-4 pointer-events-auto"
           >
             <div className="bg-[#F9F9F9] w-full max-w-lg md:max-w-3xl pointer-events-auto rounded-[40px] overflow-hidden shadow-[0_32px_64px_rgba(0,0,0,0.2)] flex flex-col md:flex-row max-h-[90dvh] relative">
               {/* Close Button */}
@@ -68,7 +68,7 @@ export default function RoommateModal({ roommate, isOpen, onClose }: RoommateMod
               </button>
 
               {/* Left Column: Image Area */}
-              <div className="w-full md:w-[42%] h-[320px] md:h-auto relative">
+              <div className="w-full md:w-[42%] h-80 md:h-auto relative">
                 <img 
                   src={roommate.image} 
                   alt={roommate.name} 
@@ -76,7 +76,7 @@ export default function RoommateModal({ roommate, isOpen, onClose }: RoommateMod
                   decoding="async"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
 
                 <div className="absolute bottom-6 left-6 right-6 text-white">
                   <h2 className="text-3xl md:text-4xl font-black tracking-tighter mb-1.5">{roommate.name}</h2>

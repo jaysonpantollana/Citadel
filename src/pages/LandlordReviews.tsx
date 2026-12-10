@@ -164,14 +164,14 @@ export default function LandlordReviews() {
                 return (
                   <div
                     key={listing.id}
-                    className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden"
+                    className="bg-white rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden"
                   >
                     {/* Listing Header */}
                     <div className="w-full flex flex-col lg:flex-row gap-4 md:gap-6 text-left">
                       <img
                         src={listing.image}
                         alt={listing.title}
-                        className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] object-cover rounded-2xl md:rounded-[1.5rem] shrink-0"
+                        className="w-full lg:w-95 aspect-4/3 lg:aspect-auto h-auto lg:h-65 object-cover rounded-2xl md:rounded-3xl shrink-0"
                       />
                       <div className="flex-1 flex flex-col justify-between py-1 px-1 md:py-2 md:px-2 md:pr-4 min-w-0">
                         <div>

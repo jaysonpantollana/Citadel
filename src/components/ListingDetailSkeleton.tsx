@@ -38,7 +38,7 @@ export default function ListingDetailSkeleton() {
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 md:pb-12 relative md:static mt-0">
           {/* Desktop gallery grid (real: main 2x2 + up to 4 thumbs) */}
           <div className="hidden md:block relative group mb-8">
-            <div className="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-2 h-64 md:h-[400px] lg:h-[500px] rounded-2xl overflow-hidden shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-2 h-64 md:h-100 lg:h-125 rounded-2xl overflow-hidden shadow-sm">
               <SkeletonBox className="md:col-span-2 md:row-span-2" />
               {[1, 2, 3, 4].map((i) => (
                 <SkeletonBox key={i} className="hidden md:block" />
@@ -84,16 +84,16 @@ export default function ListingDetailSkeleton() {
               <div className="py-12 border-b border-gray-100">
                 <SkeletonBox className="h-7 rounded-md w-48 mb-8" />
                 <div className="flex flex-wrap gap-4 mb-8">
-                  <SkeletonBox className="h-[52px] w-36 rounded-xl" />
-                  <SkeletonBox className="h-[52px] w-28 rounded-xl" />
-                  <SkeletonBox className="h-[52px] w-40 rounded-xl" />
+                  <SkeletonBox className="h-13 w-36 rounded-xl" />
+                  <SkeletonBox className="h-13 w-28 rounded-xl" />
+                  <SkeletonBox className="h-13 w-40 rounded-xl" />
                 </div>
                 <SkeletonBox className="h-12 w-44 rounded-xl" />
               </div>
 
               {/* Pre-contractual doc card */}
               <div className="py-12 border-b border-gray-100">
-                <SkeletonBox className="flex items-center justify-between p-5 rounded-2xl w-full h-[92px]" />
+                <SkeletonBox className="flex items-center justify-between p-5 rounded-2xl w-full h-23" />
               </div>
 
               {/* Reviews */}
@@ -106,7 +106,7 @@ export default function ListingDetailSkeleton() {
                   {[1, 2, 3, 4].map((i) => (
                     <div
                       key={i}
-                      className="bg-[var(--skeleton-surface)] border border-black/[0.06] rounded-3xl p-6 flex flex-col gap-4 shadow-sm"
+                      className="bg-(--skeleton-surface) border border-black/6 rounded-3xl p-6 flex flex-col gap-4 shadow-sm"
                     >
                       <div className="flex items-center gap-3">
                         <SkeletonCircle className="w-11 h-11 ring-2 ring-white shrink-0" />
@@ -138,7 +138,7 @@ export default function ListingDetailSkeleton() {
                     <SkeletonBox className="h-4 rounded-md w-64" />
                   </div>
                 </div>
-                <SkeletonBox className="w-full h-[60vh] md:h-[540px] rounded-3xl" />
+                <SkeletonBox className="w-full h-[60vh] md:h-135 rounded-3xl" />
               </div>
 
               {/* Host profile */}
@@ -170,9 +170,9 @@ export default function ListingDetailSkeleton() {
             {/* Booking sidebar — stacks below content on mobile, sticky on lg (as real) */}
             <div className="lg:col-span-1">
               <div className="sticky top-14 lg:top-20 flex flex-col gap-4 max-h-[calc(100dvh-120px)]">
-                <div className="border border-black/[0.06] rounded-[2.5rem] py-8 px-8 shadow-2xl flex flex-col gap-5 bg-[var(--skeleton-surface)] overflow-y-auto min-h-0">
-                  <SkeletonBox className="bg-neutral-50 px-5 py-4 rounded-[2rem] h-[68px] w-full" />
-                  <div className="rounded-[1.5rem] p-6 border border-black/[0.06] flex flex-col gap-4">
+                <div className="border border-black/6 rounded-[2.5rem] py-8 px-8 shadow-2xl flex flex-col gap-5 bg-(--skeleton-surface) overflow-y-auto min-h-0">
+                  <SkeletonBox className="bg-neutral-50 px-5 py-4 rounded-4xl h-17 w-full" />
+                  <div className="rounded-3xl p-6 border border-black/6 flex flex-col gap-4">
                     <div className="flex items-center gap-3">
                       <SkeletonCircle className="w-12 h-12 ring-2 ring-white shrink-0" />
                       <div className="flex flex-col gap-2 flex-1">

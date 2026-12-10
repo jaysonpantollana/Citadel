@@ -53,7 +53,7 @@ function SkipLink() {
   return (
     <a
       href="#main-content"
-      className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-white focus:text-[#17294F] focus:rounded-full focus:shadow-lg focus:font-bold"
+      className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-9999 focus:px-4 focus:py-2 focus:bg-white focus:text-[#17294F] focus:rounded-full focus:shadow-lg focus:font-bold"
     >
       Skip to main content
     </a>
@@ -75,7 +75,7 @@ export default function App() {
                     location.reload();
                   }}
                   title="Turn mock data off"
-                  className="fixed bottom-24 left-3 z-[9999] rounded-full bg-amber-400 px-3 py-1.5 text-xs font-bold text-neutral-900 shadow-lg cursor-pointer hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+                  className="fixed bottom-24 left-3 z-9999 rounded-full bg-amber-400 px-3 py-1.5 text-xs font-bold text-neutral-900 shadow-lg cursor-pointer hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
                 >
                   Mock ON · tap to off
                 </button>

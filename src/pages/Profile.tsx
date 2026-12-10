@@ -597,12 +597,12 @@ export default function Profile() {
   return (
     <div className="min-h-dvh bg-[#F9F9F9] pb-40 transition-colors duration-300">
       {/* Hero Section */}
-      <div className="relative min-h-[360px] md:min-h-[500px] w-full bg-black flex flex-col justify-end">
+      <div className="relative min-h-90 md:min-h-125 w-full bg-black flex flex-col justify-end">
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: 'url("/bg_2.webp")', opacity: 0.6 }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent" />
 
         <div className="absolute top-0 left-0 right-0 flex items-center justify-end py-4 md:py-6 px-4 md:px-12 gap-4 z-50 text-white pointer-events-none">
           <button
@@ -615,15 +615,15 @@ export default function Profile() {
         </div>
 
         <div className="relative md:absolute md:inset-0 w-full px-4 sm:px-6 lg:px-12 flex flex-col md:flex-row items-center z-10 pt-16 pb-2 md:pt-24 md:pb-12 gap-4 md:gap-0">
-          <div className="relative w-full overflow-hidden rounded-[2rem] border border-white/25 bg-black/35 p-6 md:p-8 text-white shadow-[0_25px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/10">
+          <div className="relative w-full overflow-hidden rounded-4xl border border-white/25 bg-black/35 p-6 md:p-8 text-white shadow-[0_25px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/10">
             {/* Frosted glass sheen + top edge highlight */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-white/20 via-white/5 to-transparent"
+              className="pointer-events-none absolute inset-0 z-0 bg-linear-to-br from-white/20 via-white/5 to-transparent"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-6 top-0 z-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"
+              className="pointer-events-none absolute inset-x-6 top-0 z-0 h-px bg-linear-to-r from-transparent via-white/50 to-transparent"
             />
             <button
               onClick={handleOpenEditProfile}
@@ -651,7 +651,7 @@ export default function Profile() {
                 )}
                 <div
                   aria-hidden="true"
-                  className={`absolute bottom-0.5 right-0.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full border-[3px] border-[#161616] ${
+                  className={`absolute bottom-0.5 right-0.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full border-3 border-[#161616] ${
                     isOnline ? "bg-emerald-500" : "bg-neutral-400"
                   } shadow-lg transition-colors duration-300`}
                 />
@@ -849,7 +849,7 @@ export default function Profile() {
             <div
               key={stat.title}
               onClick={() => handleStatClick(stat.title)}
-              className="bg-white rounded-[1.5rem] p-5 md:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 flex flex-col relative group cursor-pointer"
+              className="bg-white rounded-3xl p-5 md:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 flex flex-col relative group cursor-pointer"
             >
               <div className="absolute top-5 right-5 md:top-6 md:right-6">
                 <ArrowUpRight className="w-4 h-4 md:w-5 md:h-5 text-neutral-900" />
@@ -886,7 +886,7 @@ export default function Profile() {
           loadingListings ? (
             <ProfilePropertyCardSkeleton withActions />
           ) : myListings.length === 0 ? (
-            <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-10 md:p-14 text-center border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-16">
+            <div className="bg-white rounded-3xl md:rounded-4xl p-10 md:p-14 text-center border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-16">
               <h3 className="text-xl font-bold text-neutral-900 mb-2">
                 No properties yet
               </h3>
@@ -910,9 +910,9 @@ export default function Profile() {
                     <div
                       key={listing.id}
                       onClick={() => setSelectedListingDetail(listing)}
-                      className={`bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 mx-auto max-w-[340px] md:max-w-none w-full cursor-pointer ${!isListed ? "opacity-60" : ""}`}
+                      className={`bg-white rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 mx-auto max-w-85 md:max-w-none w-full cursor-pointer ${!isListed ? "opacity-60" : ""}`}
                     >
-                      <div className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] shrink-0 relative overflow-hidden rounded-2xl md:rounded-[1.5rem] group">
+                      <div className="w-full lg:w-95 aspect-4/3 lg:aspect-auto h-auto lg:h-65 shrink-0 relative overflow-hidden rounded-2xl md:rounded-3xl group">
                         {listing.image ? (
                           <img
                             src={listing.image}
@@ -1097,7 +1097,7 @@ export default function Profile() {
         ) : loadingProfileData ? (
           <ProfilePropertyCardSkeleton />
         ) : effectiveBookingListings.length === 0 ? (
-          <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-10 md:p-14 text-center border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-16">
+          <div className="bg-white rounded-3xl md:rounded-4xl p-10 md:p-14 text-center border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-16">
             <h3 className="text-xl font-bold text-neutral-900 mb-2">
               No living space yet
             </h3>
@@ -1115,10 +1115,10 @@ export default function Profile() {
               return (
                 <div
                   key={res.id}
-                  className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 mx-auto max-w-[340px] md:max-w-none w-full"
+                  className="bg-white rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 mx-auto max-w-85 md:max-w-none w-full"
                 >
                   <div
-                    className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] relative overflow-hidden rounded-2xl md:rounded-[1.5rem] group cursor-zoom-in shrink-0"
+                    className="w-full lg:w-95 aspect-4/3 lg:aspect-auto h-auto lg:h-65 relative overflow-hidden rounded-2xl md:rounded-3xl group cursor-zoom-in shrink-0"
                     onClick={() => handleOpenGallery(null, res.image)}
                   >
                     {res.image ? (
@@ -1249,7 +1249,7 @@ export default function Profile() {
         )}
 
         {/* Settings & Preferences */}
-        <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-6 sm:p-8 md:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-neutral-100 mb-16">
+        <div className="bg-white rounded-3xl md:rounded-4xl p-6 sm:p-8 md:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-neutral-100 mb-16">
           <div className="flex flex-col gap-6 md:gap-7 my-2 pl-2">
             <LandlordAuthProvider>
               <LandlordModeToggle />
@@ -1340,7 +1340,7 @@ export default function Profile() {
       {isPhotoGalleryOpen && (
         <Suspense
           fallback={
-            <div className="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center">
+            <div className="fixed inset-0 z-100 bg-black/80 flex items-center justify-center">
               <div className="text-white animate-pulse">Loading gallery...</div>
             </div>
           }

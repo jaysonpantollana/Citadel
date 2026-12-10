@@ -18,7 +18,7 @@ export function ProfileSkeleton() {
   return (
     <SkeletonRegion label="profile">
       {/* Hero — same crop + gradient as the real page */}
-      <div className="relative min-h-[360px] md:min-h-[500px] w-full bg-black flex flex-col justify-end overflow-hidden">
+      <div className="relative min-h-90 md:min-h-125 w-full bg-black flex flex-col justify-end overflow-hidden">
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-cover bg-center"
@@ -26,7 +26,7 @@ export function ProfileSkeleton() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent"
+          className="absolute inset-0 bg-linear-to-r from-black/80 via-black/40 to-transparent"
         />
 
         {/* Top-right action placeholders (announcements / megaphone) */}
@@ -39,7 +39,7 @@ export function ProfileSkeleton() {
         </div>
 
         <div className="relative w-full px-4 sm:px-6 lg:px-12 flex flex-col md:flex-row items-center z-10 pt-16 pb-2 md:pt-24 md:pb-12 gap-4 md:gap-0">
-          <div className="relative w-full overflow-hidden rounded-[2rem] border border-white/25 bg-black/35 p-6 md:p-8 shadow-[0_25px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/10">
+          <div className="relative w-full overflow-hidden rounded-4xl border border-white/25 bg-black/35 p-6 md:p-8 shadow-[0_25px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/10">
             <div className="relative z-10 flex items-center gap-5">
               <SkeletonCircle className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 shrink-0 bg-white/15 ring-2 ring-white/50" />
               <div className="flex-1 min-w-0">
@@ -57,9 +57,9 @@ export function ProfileSkeleton() {
               aria-hidden="true"
               className="relative z-10 mt-4 flex flex-wrap items-center gap-2"
             >
-              <SkeletonBox className="h-7 rounded-full w-20 bg-white/[0.08]" />
-              <SkeletonBox className="h-7 rounded-full w-24 bg-white/[0.08]" />
-              <SkeletonBox className="h-7 rounded-full w-16 bg-white/[0.08]" />
+              <SkeletonBox className="h-7 rounded-full w-20 bg-white/8" />
+              <SkeletonBox className="h-7 rounded-full w-24 bg-white/8" />
+              <SkeletonBox className="h-7 rounded-full w-16 bg-white/8" />
             </div>
 
             {/* Bio lines under divider */}
@@ -68,7 +68,7 @@ export function ProfileSkeleton() {
               className="relative z-10 mt-5 pt-5 border-t border-white/20 flex flex-col gap-2"
             >
               <SkeletonBox className="h-4 rounded-md w-3/4 bg-white/10" />
-              <SkeletonBox className="h-4 rounded-md w-1/2 bg-white/[0.08]" />
+              <SkeletonBox className="h-4 rounded-md w-1/2 bg-white/8" />
             </div>
           </div>
         </div>
@@ -80,7 +80,7 @@ export function ProfileSkeleton() {
           {[0, 1].map((i) => (
             <div
               key={i}
-              className="bg-[var(--skeleton-surface)] rounded-[1.5rem] p-5 md:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-black/[0.06] flex flex-col"
+              className="bg-(--skeleton-surface) rounded-3xl p-5 md:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-black/6 flex flex-col"
             >
               <SkeletonBox className="h-5 md:h-6 rounded-md w-24 mb-2 md:mb-4" />
               <div className="flex items-baseline gap-2 mt-auto">

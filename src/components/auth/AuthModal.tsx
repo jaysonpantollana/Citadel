@@ -409,7 +409,7 @@ export function AuthModal({
           void handleRegister(event);
         }
       }}
-      className="flex min-h-[24rem] flex-col gap-4"
+      className="flex min-h-96 flex-col gap-4"
     >
       {stepIndicator}
 
@@ -567,7 +567,7 @@ export function AuthModal({
   );
 
   return createPortal(
-    <div className="fixed inset-0 z-[1000] z-modal-backdrop flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-1000 z-modal-backdrop flex items-center justify-center p-4">
       <div
         data-testid="auth-backdrop"
         aria-hidden="true"

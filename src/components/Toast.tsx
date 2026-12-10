@@ -22,7 +22,7 @@ export const Toast = ({ message, type, onClose }: ToastProps) => {
       <button
         onClick={onClose}
         aria-label="Dismiss notification"
-        className="min-h-11 min-w-11 -my-2 -mr-2 flex items-center justify-center bg-black/[0.04] active:scale-95 rounded-full ml-auto transition"
+        className="min-h-11 min-w-11 -my-2 -mr-2 flex items-center justify-center bg-black/4 active:scale-95 rounded-full ml-auto transition"
       >
         <X size={16} aria-hidden="true" />
       </button>

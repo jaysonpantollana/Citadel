@@ -39,7 +39,7 @@ export default function SearchDropdown({
   };
 
   return (
-    <div className="absolute top-[100%] mt-2 md:mt-3 left-0 right-0 bg-white rounded-2xl md:rounded-3xl shadow-2xl border border-neutral-200 overflow-hidden z-[99] text-left pointer-events-auto max-h-[60dvh] md:max-h-[360px] p-4 sm:p-5">
+    <div className="absolute top-[100%] mt-2 md:mt-3 left-0 right-0 bg-white rounded-2xl md:rounded-3xl shadow-2xl border border-neutral-200 overflow-hidden z-99 text-left pointer-events-auto max-h-[60dvh] md:max-h-90 p-4 sm:p-5">
       <div className="flex flex-col gap-2">
         {popular.map((item, idx) => (
           <button

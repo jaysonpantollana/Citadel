@@ -60,7 +60,7 @@ export function InquiriesModal({ isOpen, onClose }: InquiriesModalProps) {
         <FocusTrap
           onClose={onClose}
           ariaLabel="Inquiries"
-          className="relative w-full max-w-5xl h-[80vh] bg-white rounded-[2rem] overflow-hidden shadow-2xl z-10 flex flex-col"
+          className="relative w-full max-w-5xl h-[80vh] bg-white rounded-4xl overflow-hidden shadow-2xl z-10 flex flex-col"
         >
           <div className="flex items-center justify-between p-6 border-b border-neutral-100 shrink-0">
               <h2 className="text-xl font-bold text-neutral-900">Inquiries</h2>
@@ -92,7 +92,7 @@ export function InquiriesModal({ isOpen, onClose }: InquiriesModalProps) {
                   >
                     {f}
                     {count > 0 && f === 'Unread' && (
-                      <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white border-2 border-white min-w-[20px] h-[20px] flex items-center justify-center rounded-full text-[10px] font-bold px-1">
+                      <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white border-2 border-white min-w-5 h-5 flex items-center justify-center rounded-full text-[10px] font-bold px-1">
                         {count}
                       </span>
                     )}

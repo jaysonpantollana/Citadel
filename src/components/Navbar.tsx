@@ -46,7 +46,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="apple-glass sticky top-0 z-50 w-full border-b border-black/[0.08] h-14 sm:h-16 md:h-20 flex items-center">
+    <header className="apple-glass sticky top-0 z-50 w-full border-b border-black/8 h-14 sm:h-16 md:h-20 flex items-center">
       <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div className="flex flex-row items-center justify-between">
           {/* Logo */}
@@ -74,7 +74,7 @@ export default function Navbar() {
           <Link
             to="/"
             aria-label="Open search menu"
-            className="border border-black/[0.08] bg-white/70 h-12 rounded-full shadow-card hover:shadow-card-hover transition-shadow cursor-pointer flex items-center px-2 pl-6 min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+            className="border border-black/8 bg-white/70 h-12 rounded-full shadow-card hover:shadow-card-hover transition-shadow cursor-pointer flex items-center px-2 pl-6 min-w-0 max-w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
           >
             <div className="flex flex-row items-center justify-between gap-4 min-w-0">
               <div className="text-sm font-semibold pr-4 border-r border-[#dddddd]">
@@ -99,14 +99,14 @@ export default function Navbar() {
           >
             <button
               onClick={handleCITADELYourHome}
-              className="hidden md:block text-sm font-semibold py-3 px-4 rounded-full bg-black/[0.04] hover:bg-black/[0.08] active:scale-[0.97] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+              className="hidden md:block text-sm font-semibold py-3 px-4 rounded-full bg-black/4 hover:bg-black/8 active:scale-[0.97] transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
             >
               CITADEL your home
             </button>
             <button
               onClick={openNotifications}
               aria-label="Notifications"
-              className="hidden sm:flex relative p-3 bg-black/[0.04] hover:bg-black/[0.08] active:scale-[0.94] rounded-full transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+              className="hidden sm:flex relative p-3 bg-black/4 hover:bg-black/8 active:scale-[0.94] rounded-full transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
             >
               <Bell size={18} />
               {notifications.length > 0 && (
@@ -117,7 +117,7 @@ export default function Navbar() {
             </button>
             <button
               aria-label="Choose language"
-              className="hidden sm:block p-3 bg-black/[0.04] hover:bg-black/[0.08] active:scale-[0.94] rounded-full transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+              className="hidden sm:block p-3 bg-black/4 hover:bg-black/8 active:scale-[0.94] rounded-full transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
             >
               <Globe size={18} />
             </button>
@@ -125,7 +125,7 @@ export default function Navbar() {
             <button
               aria-label="User menu"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-1 pl-3 border border-black/[0.08] bg-white/70 shadow-sm hover:shadow-card flex flex-row items-center gap-3 rounded-full cursor-pointer transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+              className="p-1 pl-3 border border-black/8 bg-white/70 shadow-sm hover:shadow-card flex flex-row items-center gap-3 rounded-full cursor-pointer transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
             >
               <Menu size={18} />
               <div
@@ -137,7 +137,7 @@ export default function Navbar() {
 
             {/* Dropdown Menu */}
             {isMenuOpen && (
-              <div className="absolute right-0 top-14 sm:top-16 md:top-20 w-64 bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] py-2 z-50 overflow-hidden">
+              <div className="absolute right-0 top-14 sm:top-16 md:top-20 w-64 bg-white rounded-card shadow-modal ring-1 ring-black/6 py-2 z-50 overflow-hidden">
                 {user ? (
                   <>
                     <div className="px-4 py-3 border-b border-neutral-100">
@@ -149,23 +149,23 @@ export default function Navbar() {
                       </p>
                     </div>
                     <div className="py-2">
-                      <button className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/[0.04] text-neutral-700 transition">
+                      <button className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition">
                         Trips
                       </button>
-                      <button className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/[0.04] text-neutral-700 transition">
+                      <button className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition">
                         Wishlists
                       </button>
                     </div>
                     <div className="py-2 border-t border-neutral-100">
                       <button
                         onClick={handleCITADELYourHome}
-                        className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/[0.04] text-neutral-700 transition"
+                        className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition"
                       >
                         CITADEL your home
                       </button>
                       <Link
                         to="/manage-listings"
-                        className="block w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/[0.04] text-neutral-700 transition"
+                        className="block w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition"
                         onClick={() => setIsMenuOpen(false)}
                       >
                         Manage listings
@@ -177,7 +177,7 @@ export default function Navbar() {
                           signOut();
                           setIsMenuOpen(false);
                         }}
-                        className="w-full flex items-center gap-2 text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/[0.04] text-[#17294F] font-medium transition"
+                        className="w-full flex items-center gap-2 text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-[#17294F] font-medium transition"
                       >
                         <LogOut size={16} />
                         Log out
@@ -191,7 +191,7 @@ export default function Navbar() {
                         setIsAuthModalOpen(true);
                         setIsMenuOpen(false);
                       }}
-                      className="w-full text-left px-4 min-h-11 py-2.5 text-sm font-semibold hover:bg-black/[0.04] text-neutral-800 transition"
+                      className="w-full text-left px-4 min-h-11 py-2.5 text-sm font-semibold hover:bg-black/4 text-neutral-800 transition"
                     >
                       Sign up
                     </button>
@@ -200,18 +200,18 @@ export default function Navbar() {
                         setIsAuthModalOpen(true);
                         setIsMenuOpen(false);
                       }}
-                      className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/[0.04] text-neutral-700 transition"
+                      className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition"
                     >
                       Log in
                     </button>
                     <div className="my-2 border-t border-neutral-100"></div>
                     <button
                       onClick={handleCITADELYourHome}
-                      className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/[0.04] text-neutral-700 transition"
+                      className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition"
                     >
                       CITADEL your home
                     </button>
-                    <button className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/[0.04] text-neutral-700 transition">
+                    <button className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition">
                       Help
                     </button>
                   </>

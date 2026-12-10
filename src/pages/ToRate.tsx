@@ -273,9 +273,9 @@ export default function ToRate() {
             return (
               <div key={res.id} className="space-y-5">
                 {/* Listing card */}
-                <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 mx-auto max-w-[340px] md:max-w-none w-full">
+                <div className="bg-white rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 mx-auto max-w-85 md:max-w-none w-full">
                   <div
-                    className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] relative overflow-hidden rounded-2xl md:rounded-[1.5rem] group cursor-zoom-in shrink-0"
+                    className="w-full lg:w-95 aspect-4/3 lg:aspect-auto h-auto lg:h-65 relative overflow-hidden rounded-2xl md:rounded-3xl group cursor-zoom-in shrink-0"
                     onClick={() =>
                       handleOpenGallery([res.image, ...res.gallery], 0)
                     }
@@ -376,7 +376,7 @@ export default function ToRate() {
                 <div
                   className={
                     submitted || isRatingExpanded[res.id]
-                      ? "bg-white rounded-[1.5rem] md:rounded-[2rem] p-4 md:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100"
+                      ? "bg-white rounded-3xl md:rounded-4xl p-4 md:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100"
                       : ""
                   }
                 >
@@ -559,7 +559,7 @@ export default function ToRate() {
       {isGalleryOpen && (
         <Suspense
           fallback={
-            <div className="fixed inset-0 z-[100] bg-black/80 flex items-center justify-center">
+            <div className="fixed inset-0 z-100 bg-black/80 flex items-center justify-center">
               <div className="text-white animate-pulse">Loading gallery...</div>
             </div>
           }

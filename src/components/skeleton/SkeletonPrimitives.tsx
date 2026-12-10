@@ -10,7 +10,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/utils";
 
-const BAR = "bg-[var(--skeleton-bg)]";
+const BAR = "bg-(--skeleton-bg)";
 
 /**
  * Canonical adaptive skeleton block (coupled-mode primitive).

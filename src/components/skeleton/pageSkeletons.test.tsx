@@ -113,7 +113,7 @@ describe("page skeletons", () => {
     );
     expect(screen.getAllByTestId("home-skeleton-rail")).toHaveLength(3);
     expect(screen.getAllByTestId("home-skeleton-arrows")).toHaveLength(3);
-    // 3 rails x 5 ListingCardSkeleton cards (rounded-[20px] shell)
+    // 3 rails x 5 ListingCardSkeleton cards (rounded-card shell)
     expect(
       container.querySelectorAll(".rounded-\\[20px\\]").length,
     ).toBeGreaterThanOrEqual(15);

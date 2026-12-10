@@ -1,6 +1,6 @@
 // @context: Wide property-card skeleton shared by Profile (landlord + tenant) and ToRate
-// @purpose: Mirrors the real card geometry — max-w-[340px] md:max-w-none shell, image
-//   lg:w-[380px] lg:h-[260px] aspect-[4/3], title/badge row, meta, amenity pills, price row.
+// @purpose: Mirrors the real card geometry — max-w-85 md:max-w-none shell, image
+//   lg:w-95 lg:h-65 aspect-4/3, title/badge row, meta, amenity pills, price row.
 // @behavior: withActions adds the landlord Edit/visibility row (Profile landlord branch);
 //   tenant/ToRate cards have no buttons, so it stays off there.
 
@@ -22,8 +22,8 @@ export function ProfilePropertyCardSkeleton({
 }) {
   const card = (
     <div className="flex flex-col gap-6 mb-6">
-      <div className="bg-[var(--skeleton-surface)] rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 border border-black/[0.06] shadow-[0_8px_30px_rgb(0,0,0,0.04)] mx-auto max-w-[340px] md:max-w-none w-full">
-        <SkeletonBox className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] rounded-2xl md:rounded-[1.5rem] shrink-0" />
+      <div className="bg-(--skeleton-surface) rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 border border-black/6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mx-auto max-w-85 md:max-w-none w-full">
+        <SkeletonBox className="w-full lg:w-95 aspect-4/3 lg:aspect-auto h-auto lg:h-65 rounded-2xl md:rounded-3xl shrink-0" />
         <div className="flex-1 flex flex-col justify-between py-1 px-1 md:py-2 md:px-2 md:pr-4">
           <div>
             <div className="flex flex-col sm:flex-row justify-between items-start gap-2 md:gap-4 mb-2">
@@ -36,13 +36,13 @@ export function ProfilePropertyCardSkeleton({
               <SkeletonBox className="h-6 rounded-full w-20" />
               <SkeletonBox className="h-6 rounded-full w-14" />
             </div>
-            <div className="flex items-center mt-4 pt-3 border-t border-black/[0.06]">
+            <div className="flex items-center mt-4 pt-3 border-t border-black/6">
               <SkeletonCircle className="h-7 w-7 border-2 border-white" />
               <SkeletonCircle className="h-7 w-7 border-2 border-white -ml-1.5" />
               <SkeletonCircle className="h-7 w-7 border-2 border-white -ml-1.5" />
             </div>
           </div>
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mt-8 md:mt-0 pt-4 border-t border-black/[0.06] lg:border-none lg:pt-0">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mt-8 md:mt-0 pt-4 border-t border-black/6 lg:border-none lg:pt-0">
             <SkeletonBox className="h-8 rounded-md w-32" />
             {withActions && (
               <div className="flex gap-3 w-full md:w-auto">

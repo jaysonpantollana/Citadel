@@ -206,7 +206,7 @@ export default function LandlordProfile() {
             className="absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: 'url("/bg_2.webp")', opacity: 0.6 }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/30 to-transparent" />
 
           {/* Header overlay */}
           <div className="absolute top-0 left-0 right-0 z-50">
@@ -240,7 +240,7 @@ export default function LandlordProfile() {
                       {hostInfo.name.charAt(0).toUpperCase()}
                     </span>
                   )}
-                  <div className="absolute bottom-1 right-1 w-5 h-5 bg-emerald-500 rounded-full border-[3px] border-white/40" />
+                  <div className="absolute bottom-1 right-1 w-5 h-5 bg-emerald-500 rounded-full border-3 border-white/40" />
                 </div>
 
                 {/* Info */}

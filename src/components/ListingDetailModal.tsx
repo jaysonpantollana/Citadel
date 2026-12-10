@@ -29,7 +29,7 @@ export function ListingDetailModal({ isOpen, onClose, listing }: ListingDetailMo
       <FocusTrap
         onClose={onClose}
         ariaLabel="Listing Details"
-        className="relative w-full max-w-3xl h-[85vh] bg-white rounded-[2rem] overflow-hidden shadow-2xl z-10 flex flex-col"
+        className="relative w-full max-w-3xl h-[85vh] bg-white rounded-4xl overflow-hidden shadow-2xl z-10 flex flex-col"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-neutral-100 shrink-0">
@@ -45,7 +45,7 @@ export function ListingDetailModal({ isOpen, onClose, listing }: ListingDetailMo
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto">
           {/* Image Gallery */}
-          <div className="relative w-full h-[280px] md:h-[360px] bg-neutral-100 shrink-0">
+          <div className="relative w-full h-70 md:h-90 bg-neutral-100 shrink-0">
             {images[currentImageIndex] ? (
             <img
               src={images[currentImageIndex]}
@@ -60,7 +60,7 @@ export function ListingDetailModal({ isOpen, onClose, listing }: ListingDetailMo
                 No photo
               </div>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
 
             {/* Image Navigation */}
             {images.length > 1 && (

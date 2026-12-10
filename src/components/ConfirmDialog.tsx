@@ -24,7 +24,7 @@ export default function ConfirmDialog({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
       <div
         onClick={onClose}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -32,7 +32,7 @@ export default function ConfirmDialog({
       <FocusTrap
         onClose={onClose}
         ariaLabel={title}
-        className="relative w-full max-w-[400px] bg-white p-6 rounded-[1.5rem] md:rounded-[2rem] shadow-2xl z-10 flex flex-col"
+        className="relative w-full max-w-100 bg-white p-6 rounded-3xl md:rounded-4xl shadow-2xl z-10 flex flex-col"
       >
         <h2 className="text-xl md:text-2xl font-bold text-neutral-900 mb-2">
           {title}

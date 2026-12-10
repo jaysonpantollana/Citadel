@@ -212,12 +212,12 @@ export function ReviewProfile({ data, onBack, onClose, onContinue, onUpdateData 
   };
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
       <div
         onClick={onClose}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
       />
-      <FocusTrap onClose={onClose} ariaLabel="Review Profile" className="relative w-full max-w-3xl bg-white rounded-[2rem] overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90dvh]">
+      <FocusTrap onClose={onClose} ariaLabel="Review Profile" className="relative w-full max-w-3xl bg-white rounded-4xl overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90dvh]">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 p-2 bg-neutral-100 rounded-full transition-colors z-20 cursor-pointer"
@@ -251,8 +251,8 @@ export function ReviewProfile({ data, onBack, onClose, onContinue, onUpdateData 
           </div>
 
           <div className="flex flex-col items-center mb-6">
-            <div className="w-20 h-20 rounded-full overflow-hidden bg-neutral-100 border-[3px] border-white shadow-lg ring-2 ring-[#2252D6]/20 mb-3">
-              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#2252D6]/5 to-[#17294F]/10">
+            <div className="w-20 h-20 rounded-full overflow-hidden bg-neutral-100 border-3 border-white shadow-lg ring-2 ring-[#2252D6]/20 mb-3">
+              <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-[#2252D6]/5 to-[#17294F]/10">
                 <User size={28} className="text-neutral-400" />
               </div>
             </div>
@@ -260,7 +260,7 @@ export function ReviewProfile({ data, onBack, onClose, onContinue, onUpdateData 
             <p className="text-xs text-neutral-400 font-medium">{data.email || '—'}</p>
 
             <div className="w-full bg-amber-50/80 border border-amber-200/70 rounded-2xl p-3 flex items-center gap-2.5 mt-4">
-              <AlertCircle size={16} className="text-amber-600 flex-shrink-0" />
+              <AlertCircle size={16} className="text-amber-600 shrink-0" />
               <p className="text-xs font-medium text-amber-800">
                 Verification pending – add ID later
               </p>

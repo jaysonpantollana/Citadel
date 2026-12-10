@@ -141,7 +141,7 @@ export function UserProfileActivityCard({
       <div
         data-testid="upa-bio"
         data-lines={isLoading ? 2 : undefined}
-        className="min-h-[3.5rem]"
+        className="min-h-14"
       >
         {isLoading ? (
           <SkeletonText lines={2} lineClassName="h-5" />

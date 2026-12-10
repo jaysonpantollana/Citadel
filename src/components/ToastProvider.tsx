@@ -48,7 +48,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
     <ToastContext.Provider value={{ showToast, notifications, clearNotifications, openNotifications: () => setIsDialogOpen(true) }}>
       {children}
       {createPortal(
-        <div className="fixed top-4 right-4 z-[9999] flex flex-col gap-2">
+        <div className="fixed top-4 right-4 z-9999 flex flex-col gap-2">
             {toasts.map((toast) => (
               <Toast key={toast.id} message={toast.message} type={toast.type} onClose={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))} />
             ))}

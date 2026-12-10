@@ -159,12 +159,12 @@ export default function CreatePostModal({ isOpen, onClose, postMode, onPostCreat
             </div>
 
             {/* Input form */}
-            <div className="min-h-[100px] shrink-0">
+            <div className="min-h-25 shrink-0">
               <textarea
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder={postMode === 'finding' ? `What kind of roommate are you looking for${displayName ? `, ${displayName.split(' ')[0]}` : ''}?` : `What's on your mind${displayName ? `, ${displayName.split(' ')[0]}` : ''}?`}
-                className="w-full bg-transparent text-lg md:text-xl text-neutral-900 placeholder-neutral-500 resize-none outline-none overflow-y-auto max-h-[160px]"
+                className="w-full bg-transparent text-lg md:text-xl text-neutral-900 placeholder-neutral-500 resize-none outline-none overflow-y-auto max-h-40"
                 rows={3}
                 autoFocus
               />
@@ -192,7 +192,7 @@ export default function CreatePostModal({ isOpen, onClose, postMode, onPostCreat
                       className="bg-neutral-250 p-0.5 rounded-full transition-colors flex items-center justify-center shrink-0 text-neutral-700"
                       title={`Remove ${trait}`}
                     >
-                      <X size={10} className="stroke-[3]" />
+                      <X size={10} className="stroke-3" />
                     </button>
                   </span>
                 ))}

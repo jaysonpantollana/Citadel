@@ -77,7 +77,7 @@ export const PhotoCarouselOverlay: React.FC<PhotoCarouselOverlayProps> = ({
     <FocusTrap
       onClose={onClose}
       ariaLabel="Photo Gallery"
-      className="fixed inset-0 z-[200] bg-black/0 backdrop-blur-sm flex flex-col"
+      className="fixed inset-0 z-200 bg-black/0 backdrop-blur-sm flex flex-col"
     >
       {/* Header */}
       <div className="flex justify-between items-center px-6 py-2 text-white z-20">
@@ -93,7 +93,7 @@ export const PhotoCarouselOverlay: React.FC<PhotoCarouselOverlayProps> = ({
           {currentIndex + 1} / {images.length}
         </div>
 
-        <div className="w-[60px]" /> {/* Spacer for balance */}
+        <div className="w-15" /> {/* Spacer for balance */}
       </div>
 
       {/* Main Content */}
@@ -137,13 +137,13 @@ export const PhotoCarouselOverlay: React.FC<PhotoCarouselOverlayProps> = ({
       </div>
 
       {/* Footer / Thumbnail strip */}
-      <div className="py-2 bg-gradient-to-t from-black/40 to-transparent flex justify-center z-20">
+      <div className="py-2 bg-linear-to-t from-black/40 to-transparent flex justify-center z-20">
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
           {images.map((img, idx) => (
             <button
               key={idx}
               onClick={() => setCurrentIndex(idx)}
-              className={`w-16 h-12 rounded-md overflow-hidden border-2 transition-all flex-shrink-0 ${
+              className={`w-16 h-12 rounded-md overflow-hidden border-2 transition-all shrink-0 ${
                 idx === currentIndex ? 'border-white scale-110' : 'border-transparent opacity-50'
               }`}
             >

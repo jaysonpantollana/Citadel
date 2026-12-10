@@ -405,7 +405,7 @@ export default function Maps() {
       </button>
 
       {/* Search Header */}
-      <div className="flex items-center justify-center md:justify-between px-3 md:px-8 py-2.5 apple-glass border-b border-black/[0.08] sticky top-0 z-40 gap-2 sm:gap-3">
+      <div className="flex items-center justify-center md:justify-between px-3 md:px-8 py-2.5 apple-glass border-b border-black/8 sticky top-0 z-40 gap-2 sm:gap-3">
         {/* Back Button */}
         <div className="hidden md:flex flex-1 justify-start">
           <button
@@ -418,10 +418,10 @@ export default function Maps() {
           </button>
         </div>
 
-        <div className="flex-[3] flex justify-center min-w-0 w-full">
+        <div className="flex-3 flex justify-center min-w-0 w-full">
           <div
             ref={dropdownRef}
-            className="bg-white border border-black/[0.08] p-1.5 sm:p-2 rounded-full flex items-center min-h-[54px] md:min-h-[60px] text-neutral-800 shadow-card w-full sm:max-w-[480px] md:max-w-[650px] lg:max-w-[750px] relative z-40 pointer-events-auto cursor-default self-center"
+            className="bg-white border border-black/8 p-1.5 sm:p-2 rounded-full flex items-center min-h-13.5 md:min-h-15 text-neutral-800 shadow-card w-full sm:max-w-120 md:max-w-162.5 lg:max-w-187.5 relative z-40 pointer-events-auto cursor-default self-center"
           >
             {isSearchActive ? (
               <>
@@ -437,7 +437,7 @@ export default function Maps() {
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery("")}
-                      className="p-2.5 bg-black/[0.04] rounded-full flex-shrink-0 mr-1 flex items-center justify-center"
+                      className="p-2.5 bg-black/4 rounded-full shrink-0 mr-1 flex items-center justify-center"
                       aria-label="Clear search"
                     >
                       <X className="w-3.5 h-3.5 text-neutral-500" />
@@ -471,14 +471,14 @@ export default function Maps() {
                     onClick={() => toggleDropdown("location")}
                     className={`w-full min-w-0 flex items-center justify-between px-2.5 sm:px-3 md:pl-4 md:pr-3 py-1.5 md:py-2 min-h-11 cursor-pointer group text-black focus-visible:outline-none ${
                       activeDropdown === "location"
-                        ? "bg-black/[0.04] rounded-full text-[#17294F] shadow-card relative z-[60]"
-                        : "rounded-full hover:bg-black/[0.03]"
+                        ? "bg-black/4 rounded-full text-[#17294F] shadow-card relative z-60"
+                        : "rounded-full hover:bg-black/3"
                     }`}
                   >
                     <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
                       <MapPin
                         strokeWidth={2.3}
-                        className="w-4 h-4 md:w-5 md:h-5 text-[#FF3B30] flex-shrink-0"
+                        className="w-4 h-4 md:w-5 md:h-5 text-[#FF3B30] shrink-0"
                       />
                       <div className="flex flex-col items-start min-w-0 text-left">
                         <span className="text-[9px] md:text-[10px] leading-tight font-semibold uppercase tracking-[0.09em] text-neutral-400">
@@ -490,13 +490,13 @@ export default function Maps() {
                       </div>
                     </div>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 md:w-4 md:h-4 opacity-50 transition-transform duration-200 flex-shrink-0 ml-0.5 md:ml-1 ${activeDropdown === "location" ? "rotate-180 opacity-100" : ""}`}
+                      className={`w-3.5 h-3.5 md:w-4 md:h-4 opacity-50 transition-transform duration-200 shrink-0 ml-0.5 md:ml-1 ${activeDropdown === "location" ? "rotate-180 opacity-100" : ""}`}
                     />
                   </div>
 
                   {activeDropdown === "location" && dropdownPosition && (
                     <div
-                      className="fixed bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-50 text-left"
+                      className="fixed bg-white rounded-card shadow-modal ring-1 ring-black/6 p-2 z-50 text-left"
                       style={{
                         top: dropdownPosition.top,
                         left: dropdownPosition.left,
@@ -504,7 +504,7 @@ export default function Maps() {
                       }}
                     >
                       <div className="space-y-4">
-                        <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                        <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
                           <div className="grid gap-0.5">
                             {BARANGAY_LOCATIONS.map((loc) => (
                               <button
@@ -519,11 +519,11 @@ export default function Maps() {
                                   setActiveDropdown(null);
                                   setDropdownPosition(null);
                                 }}
-                                className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedLocation === loc ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
+                                className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedLocation === loc ? "bg-[#0071E3]/8" : "hover:bg-black/4"}`}
                               >
                                 <MapPin
                                   size={14}
-                                  className="text-[#FF3B30] flex-shrink-0"
+                                  className="text-[#FF3B30] shrink-0"
                                 />
                                 <span
                                   className={`text-[15px] text-neutral-900 truncate ${selectedLocation === loc ? "font-semibold" : "font-medium"}`}
@@ -533,7 +533,7 @@ export default function Maps() {
                                 {selectedLocation === loc && (
                                   <Check
                                     size={17}
-                                    className="ml-auto flex-shrink-0 text-[#0071E3]"
+                                    className="ml-auto shrink-0 text-[#0071E3]"
                                   />
                                 )}
                               </button>
@@ -546,7 +546,7 @@ export default function Maps() {
                 </div>
 
                 <div
-                  className="w-[1px] h-8 bg-black/10 flex-shrink-0"
+                  className="w-px h-8 bg-black/10 shrink-0"
                   aria-hidden="true"
                 />
 
@@ -559,14 +559,14 @@ export default function Maps() {
                     onClick={() => toggleDropdown("budget")}
                     className={`w-full min-w-0 flex items-center justify-between px-2.5 sm:px-3 md:pl-4 md:pr-3 py-1.5 md:py-2 min-h-11 cursor-pointer group text-black focus-visible:outline-none ${
                       activeDropdown === "budget"
-                        ? "bg-black/[0.04] rounded-full text-[#17294F] shadow-card relative z-[60]"
-                        : "rounded-full hover:bg-black/[0.03]"
+                        ? "bg-black/4 rounded-full text-[#17294F] shadow-card relative z-60"
+                        : "rounded-full hover:bg-black/3"
                     }`}
                   >
                     <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
                       <Wallet
                         strokeWidth={2.3}
-                        className="w-4 h-4 md:w-5 md:h-5 text-[#1E9E4A] flex-shrink-0"
+                        className="w-4 h-4 md:w-5 md:h-5 text-[#1E9E4A] shrink-0"
                       />
                       <div className="flex flex-col items-start min-w-0 text-left">
                         <span className="text-[9px] md:text-[10px] leading-tight font-semibold uppercase tracking-[0.09em] text-neutral-400">
@@ -582,20 +582,20 @@ export default function Maps() {
                       </div>
                     </div>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 md:w-4 md:h-4 opacity-50 transition-transform duration-200 flex-shrink-0 ml-0.5 md:ml-1 ${activeDropdown === "budget" ? "rotate-180 opacity-100" : ""}`}
+                      className={`w-3.5 h-3.5 md:w-4 md:h-4 opacity-50 transition-transform duration-200 shrink-0 ml-0.5 md:ml-1 ${activeDropdown === "budget" ? "rotate-180 opacity-100" : ""}`}
                     />
                   </div>
 
                   {activeDropdown === "budget" && dropdownPosition && (
                     <div
-                      className="fixed bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-50 text-left"
+                      className="fixed bg-white rounded-card shadow-modal ring-1 ring-black/6 p-2 z-50 text-left"
                       style={{
                         top: dropdownPosition.top,
                         left: dropdownPosition.left,
                         width: dropdownPosition.width,
                       }}
                     >
-                      <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                      <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
                         <div className="grid grid-cols-1 gap-0.5">
                           {budgetRanges.map((range) => (
                             <button
@@ -610,7 +610,7 @@ export default function Maps() {
                                 setActiveDropdown(null);
                                 setDropdownPosition(null);
                               }}
-                              className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedBudget === range.label ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
+                              className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedBudget === range.label ? "bg-[#0071E3]/8" : "hover:bg-black/4"}`}
                             >
                               <span
                                 className={`text-[15px] tabular-nums text-neutral-900 ${selectedBudget === range.label ? "font-semibold" : "font-medium"}`}
@@ -623,7 +623,7 @@ export default function Maps() {
                               {selectedBudget === range.label && (
                                 <Check
                                   size={17}
-                                  className="ml-auto flex-shrink-0 text-[#0071E3]"
+                                  className="ml-auto shrink-0 text-[#0071E3]"
                                 />
                               )}
                             </button>
@@ -645,11 +645,11 @@ export default function Maps() {
       <main id="main-content" className="flex flex-1 overflow-hidden relative">
         {/* Left Sidebar - Scrollable Listings */}
         <div
-          className={`hidden md:block h-full overflow-hidden border-r border-neutral-100 bg-white z-20 flex-shrink-0 ${isSidebarCollapsed ? "w-0" : "md:portrait:w-[330px] md:landscape:w-[420px] lg:w-[480px]"}`}
+          className={`hidden md:block h-full overflow-hidden border-r border-neutral-100 bg-white z-20 shrink-0 ${isSidebarCollapsed ? "w-0" : "md:portrait:w-82.5 md:landscape:w-105 lg:w-120"}`}
         >
           <div
             ref={sidebarRef}
-            className="w-full md:portrait:w-[330px] md:landscape:w-[420px] lg:w-[480px] h-full overflow-y-auto p-4 flex flex-col gap-6"
+            className="w-full md:portrait:w-82.5 md:landscape:w-105 lg:w-120 h-full overflow-y-auto p-4 flex flex-col gap-6"
           >
             <div
               role="status"
@@ -704,7 +704,7 @@ export default function Maps() {
         {/* Desktop Collapse Toggle Button */}
         <button
           onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-          className={`hidden md:flex items-center justify-center absolute top-1/2 z-30 bg-white border border-neutral-200 w-6 h-14 rounded-r-xl shadow-md bg-neutral-50 -translate-y-1/2 transform ${isSidebarCollapsed ? "left-0" : "md:portrait:left-[330px] md:landscape:left-[420px] lg:left-[480px]"}`}
+          className={`hidden md:flex items-center justify-center absolute top-1/2 z-30 bg-white border border-neutral-200 w-6 h-14 rounded-r-xl shadow-md bg-neutral-50 -translate-y-1/2 transform ${isSidebarCollapsed ? "left-0" : "md:portrait:left-82.5 md:landscape:left-105 lg:left-120"}`}
         >
           {isSidebarCollapsed ? (
             <ChevronRight size={16} className="text-neutral-500" />
@@ -787,7 +787,7 @@ export default function Maps() {
                   }}
                 >
                   <div
-                    className={`w-full [@media(max-height:600px)_and_(orientation:landscape)]:max-w-[340px] rounded-[1.5rem] bg-white shadow-2xl ${selectedListing === listing.id ? "ring-2 ring-[#17294F] scale-[1.02]" : "scale-100"}`}
+                    className={`w-full [@media(max-height:600px)_and_(orientation:landscape)]:max-w-85 rounded-3xl bg-white shadow-2xl ${selectedListing === listing.id ? "ring-2 ring-[#17294F] scale-[1.02]" : "scale-100"}`}
                   >
                     <ListingCard
                       listing={listing}

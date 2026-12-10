@@ -18,7 +18,7 @@ export function LandlordProfileSkeleton() {
         <SkeletonBox className="absolute inset-0" />
         <div className="absolute bottom-0 left-0 right-0 px-4 sm:px-6 md:px-12 pb-6">
           <div className="max-w-7xl mx-auto">
-            <div className="bg-[var(--skeleton-surface)] border border-black/[0.06] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5 max-w-2xl">
+            <div className="bg-(--skeleton-surface) border border-black/6 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5 max-w-2xl">
               <SkeletonCircle className="w-24 h-24 sm:w-28 sm:h-28 shrink-0" />
               <div className="flex-1 min-w-0 w-full">
                 <SkeletonBox className="h-8 rounded-md w-3/4 mb-2" />
@@ -31,7 +31,7 @@ export function LandlordProfileSkeleton() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
         {/* Stats card */}
-        <div className="bg-[var(--skeleton-surface)] rounded-2xl p-5 sm:p-6 mb-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-black/[0.06]">
+        <div className="bg-(--skeleton-surface) rounded-2xl p-5 sm:p-6 mb-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-black/6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="flex flex-col gap-2">

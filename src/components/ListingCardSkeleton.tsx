@@ -1,6 +1,6 @@
 // @context: Listing card skeleton — loading placeholder matching ListingCard geometry
-// @purpose: Default variant mirrors ListingCard (rounded-[20px], 4/3 image rounded-[14px],
-//   date badge, title/location/price rows); compact variant mirrors the h-[112px] row card.
+// @purpose: Default variant mirrors ListingCard (rounded-card, 4/3 image rounded-[14px],
+//   date badge, title/location/price rows); compact variant mirrors the h-28 row card.
 // @behavior: Pure divs on shared skeleton primitives; pulse via animate-pulse on root.
 
 import React from "react";
@@ -16,8 +16,8 @@ export default React.memo(function ListingCardSkeleton({
 }: ListingCardSkeletonProps) {
   if (compact) {
     return (
-      <div className="col-span-1 animate-pulse bg-[var(--skeleton-surface)] rounded-2xl p-2 sm:p-2.5 shadow-card border border-black/[0.06] flex flex-row gap-3 h-[112px] sm:h-[120px]">
-        <SkeletonBox className="aspect-[4/3] h-full relative rounded-xl flex-shrink-0" />
+      <div className="col-span-1 animate-pulse bg-(--skeleton-surface) rounded-2xl p-2 sm:p-2.5 shadow-card border border-black/6 flex flex-row gap-3 h-28 sm:h-30">
+        <SkeletonBox className="aspect-4/3 h-full relative rounded-xl shrink-0" />
         <div className="flex-1 min-w-0 py-0.5 flex flex-col justify-between">
           <div>
             <SkeletonBox className="h-4 rounded-md w-3/4 mb-1.5" />
@@ -33,9 +33,9 @@ export default React.memo(function ListingCardSkeleton({
   }
 
   return (
-    <div className="col-span-1 h-full animate-pulse bg-[var(--skeleton-surface)] rounded-[20px] p-2 sm:p-3 shadow-card border border-black/[0.06] group">
+    <div className="col-span-1 h-full animate-pulse bg-(--skeleton-surface) rounded-card p-2 sm:p-3 shadow-card border border-black/6 group">
       <div className="flex flex-col gap-2 sm:gap-2.5 w-full">
-        <div className="aspect-[4/3] relative rounded-[14px]">
+        <div className="aspect-4/3 relative rounded-[14px]">
           <SkeletonBox className="absolute inset-0 rounded-[14px]" />
           <SkeletonBox className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 h-4 sm:h-5 w-12 rounded-full" />
         </div>
@@ -49,7 +49,7 @@ export default React.memo(function ListingCardSkeleton({
             <SkeletonBox className="h-5 rounded-md w-16" />
             <SkeletonBox className="h-4 rounded-md w-8" />
           </div>
-          <div className="flex items-center justify-end mt-2 pt-2 border-t border-black/[0.06]">
+          <div className="flex items-center justify-end mt-2 pt-2 border-t border-black/6">
             <div className="flex gap-1.5">
               <SkeletonBox className="h-4 rounded-full w-10" />
               <SkeletonBox className="h-4 rounded-full w-10" />

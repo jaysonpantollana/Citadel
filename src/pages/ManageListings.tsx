@@ -92,7 +92,7 @@ export default function ManageListings() {
                 key={listing.id}
                 className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-neutral-100 flex flex-col sm:flex-row gap-6"
               >
-                <div className="w-full sm:w-1/3 md:w-1/4 aspect-[4/3] rounded-2xl overflow-hidden shrink-0">
+                <div className="w-full sm:w-1/3 md:w-1/4 aspect-4/3 rounded-2xl overflow-hidden shrink-0">
                   {listing.image ? (
                     <img
                       src={listing.image}

@@ -210,7 +210,7 @@ export function AutoSkeleton({
               key={i}
               data-auto-skeleton-overlay=""
               data-testid="auto-skeleton-overlay"
-              className="skeleton-shimmer bg-[var(--skeleton-bg)]"
+              className="skeleton-shimmer bg-(--skeleton-bg)"
               style={{
                 position: "absolute",
                 left: o.left,

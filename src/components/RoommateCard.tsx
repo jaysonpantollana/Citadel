@@ -24,11 +24,11 @@ export default React.memo(function RoommateCard({
   return (
     <div
       onClick={() => onProfileClick(roommate)}
-      className="bg-white rounded-[24px] p-6 md:p-7 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 border border-black/[0.06] flex flex-col h-full cursor-pointer"
+      className="bg-white rounded-3xl p-6 md:p-7 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 border border-black/6 flex flex-col h-full cursor-pointer"
     >
       {/* Header with Avatar and Basic Info */}
       <div className="flex flex-row items-start text-left gap-4 mb-5">
-        <div className="w-16 h-16 rounded-full overflow-hidden bg-neutral-100 flex-shrink-0 border-4 border-[#F0F2F5] shadow-inner">
+        <div className="w-16 h-16 rounded-full overflow-hidden bg-neutral-100 shrink-0 border-4 border-[#F0F2F5] shadow-inner">
           {roommate.image ? (
             <img
               src={roommate.image}
@@ -74,7 +74,7 @@ export default React.memo(function RoommateCard({
 
       {/* Bio Section */}
       {roommate.bio && (
-        <div className="mb-5 flex-grow">
+        <div className="mb-5 grow">
           <p className="text-neutral-700 text-sm leading-relaxed font-medium font-roboto italic opacity-90 line-clamp-3">
             "{roommate.bio}"
           </p>
@@ -86,7 +86,7 @@ export default React.memo(function RoommateCard({
         {roommate.tags.map((tag, idx) => (
           <span
             key={idx}
-            className="px-3 py-1.5 sm:px-4 sm:py-2 bg-black/[0.04] text-neutral-800 rounded-full text-[11px] sm:text-[13px] font-medium border border-black/[0.08] tracking-tight cursor-default whitespace-nowrap"
+            className="px-3 py-1.5 sm:px-4 sm:py-2 bg-black/4 text-neutral-800 rounded-full text-[11px] sm:text-[13px] font-medium border border-black/8 tracking-tight cursor-default whitespace-nowrap"
           >
             {tag}
           </span>

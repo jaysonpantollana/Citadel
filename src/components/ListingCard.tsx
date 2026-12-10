@@ -32,9 +32,9 @@ export default React.memo(function ListingCard({
         }}
         tabIndex={0}
         role="button"
-        className="col-span-1 cursor-pointer bg-white rounded-2xl p-2 sm:p-2.5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 border border-black/[0.06] group outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] flex flex-row gap-3 h-[112px] sm:h-[120px]"
+        className="col-span-1 cursor-pointer bg-white rounded-2xl p-2 sm:p-2.5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 border border-black/6 group outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] flex flex-row gap-3 h-28 sm:h-30"
       >
-        <div className="aspect-[4/3] h-full relative overflow-hidden rounded-xl flex-shrink-0">
+        <div className="aspect-4/3 h-full relative overflow-hidden rounded-xl shrink-0">
           {listing.image ? (
             <img
               src={listing.image}
@@ -104,10 +104,10 @@ export default React.memo(function ListingCard({
       tabIndex={0}
       role="button"
       aria-label={`View details for ${listing.title} at ${listing.location}. Price P${listing.price} per month. Rating ${listing.rating.toFixed(2)} stars.`}
-      className="col-span-1 h-full cursor-pointer bg-white rounded-[20px] p-2 sm:p-3 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 border border-black/[0.06] group outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
+      className="col-span-1 h-full cursor-pointer bg-white rounded-card p-2 sm:p-3 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 border border-black/6 group outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
     >
       <div className="flex flex-col gap-2 sm:gap-2.5 w-full">
-        <div className="aspect-[4/3] relative overflow-hidden rounded-[14px]">
+        <div className="aspect-4/3 relative overflow-hidden rounded-[14px]">
           {listing.image ? (
             <img
               src={listing.image}
@@ -168,13 +168,13 @@ export default React.memo(function ListingCard({
               {listing.amenities.slice(0, 2).map((amenity, i) => (
                 <span
                   key={amenity}
-                  className="px-1.5 py-0.5 sm:px-2 bg-black/[0.04] rounded-full text-[7px] sm:text-[9px] text-gray-500 border border-gray-100 font-medium"
+                  className="px-1.5 py-0.5 sm:px-2 bg-black/4 rounded-full text-[7px] sm:text-[9px] text-gray-500 border border-gray-100 font-medium"
                 >
                   {amenity}
                 </span>
               ))}
               {listing.amenities.length > 2 && (
-                <span className="px-1.5 py-0.5 sm:px-2 bg-black/[0.04] rounded-full text-[7px] sm:text-[9px] text-gray-500 border border-gray-100 font-medium">
+                <span className="px-1.5 py-0.5 sm:px-2 bg-black/4 rounded-full text-[7px] sm:text-[9px] text-gray-500 border border-gray-100 font-medium">
                   +{listing.amenities.length - 2}
                 </span>
               )}

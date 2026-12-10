@@ -74,8 +74,8 @@ export default function Categories({
 
   return (
     <div className="py-3 sm:py-4 bg-white w-full relative">
-      <div className="hidden md:block absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-      <div className="hidden md:block absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
+      <div className="hidden md:block absolute left-0 top-0 bottom-0 w-12 bg-linear-to-r from-white to-transparent z-10 pointer-events-none" />
+      <div className="hidden md:block absolute right-0 top-0 bottom-0 w-12 bg-linear-to-l from-white to-transparent z-10 pointer-events-none" />
 
       <button
         onClick={() => scroll("left")}
@@ -106,10 +106,10 @@ export default function Categories({
               aria-pressed={isSelected}
               onClick={() => handleChipClick(category.label)}
               className={cn(
-                "px-3 py-2 sm:px-4 sm:py-2 rounded-full border text-xs font-bold sm:tracking-wider uppercase transition-all duration-200 whitespace-nowrap flex-shrink-0 cursor-pointer min-h-11",
+                "px-3 py-2 sm:px-4 sm:py-2 rounded-full border text-xs font-bold sm:tracking-wider uppercase transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer min-h-11",
                 isSelected
                   ? "bg-neutral-900 text-white border-neutral-900 shadow-card"
-                  : "bg-white text-neutral-700 border-black/[0.08] hover:border-black/25 hover:text-neutral-900 active:scale-[0.97]",
+                  : "bg-white text-neutral-700 border-black/8 hover:border-black/25 hover:text-neutral-900 active:scale-[0.97]",
               )}
             >
               {category.label}
@@ -117,7 +117,7 @@ export default function Categories({
           );
         })}
         {/* End Spacer to guarantee the rightmost items can be scrolled into view without clipping */}
-        <div className="w-4 md:w-12 h-1 flex-shrink-0" aria-hidden="true" />
+        <div className="w-4 md:w-12 h-1 shrink-0" aria-hidden="true" />
       </div>
     </div>
   );

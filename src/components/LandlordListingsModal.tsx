@@ -93,7 +93,7 @@ export const LandlordListingsModal: React.FC<LandlordListingsModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="animate-pulse">
-                <div className="aspect-[4/3] bg-neutral-100 rounded-xl mb-3" />
+                <div className="aspect-4/3 bg-neutral-100 rounded-xl mb-3" />
                 <div className="h-4 bg-neutral-100 rounded w-3/4 mb-2" />
                 <div className="h-3 bg-neutral-100 rounded w-1/2" />
               </div>
@@ -111,7 +111,7 @@ export const LandlordListingsModal: React.FC<LandlordListingsModalProps> = ({
                 onClick={() => handleListingClick(listing.id)}
                 className="cursor-pointer bg-white rounded-xl border border-neutral-100 overflow-hidden group"
               >
-                <div className="aspect-[4/3] relative overflow-hidden">
+                <div className="aspect-4/3 relative overflow-hidden">
                   {listing.image ? (
                     <img
                       src={listing.image}
