@@ -435,7 +435,6 @@ export default function ListingDetail() {
 
               <details
                 name="listing-info"
-                open
                 className="group border-b border-gray-100"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
@@ -875,7 +874,7 @@ export default function ListingDetail() {
                                 )
                               }
                               aria-label={`Call landlord ${listing.host.name} at ${listing.host.phone}`}
-                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border-[1.5px] border-[#17294F] text-[#17294F] text-[15px] font-semibold transition hover:bg-[#17294F]/5 active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border-2 border-[#17294F] text-[#17294F] text-[15px] font-semibold transition hover:bg-[#17294F]/5 active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
                             >
                               <Phone size={15} aria-hidden="true" />
                               Call
@@ -896,7 +895,7 @@ export default function ListingDetail() {
                               type="button"
                               disabled
                               aria-label="Call unavailable — no contact number provided"
-                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border-[1.5px] border-[#17294F] text-[#17294F] text-[15px] font-semibold opacity-40 cursor-not-allowed"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border-2 border-[#17294F] text-[#17294F] text-[15px] font-semibold opacity-40 cursor-not-allowed"
                             >
                               <Phone size={15} aria-hidden="true" />
                               Call
