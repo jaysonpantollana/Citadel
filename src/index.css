@@ -130,14 +130,56 @@ body::-webkit-scrollbar {
   display: none;
 }
 
-/* Page skeleton tokens — paired surface/bar so placeholders stay visible on real card surfaces in both themes */
+/* Page skeleton tokens — paired surface/bar so placeholders stay visible on real card surfaces in both themes.
+   Bars stay deliberately very pale/subtle in both themes (never dark grey blocks). */
 :root {
   --skeleton-surface: #ffffff;
-  --skeleton-bg: #e4e4e7;
+  --skeleton-bg: #f1f1f3;
 }
 .dark {
   --skeleton-surface: #1c1c1e;
-  --skeleton-bg: rgb(255 255 255 / 0.14);
+  --skeleton-bg: rgb(255 255 255 / 0.045);
+}
+
+/* GPU shimmer for adaptive skeletons (AutoSkeleton overlays + SkeletonPrimitive).
+   Only `transform` animates — no layout/paint thrash. The global
+   prefers-reduced-motion rule above already freezes it; the explicit rule
+   below keeps the static pale bar visible. Bars stay pale in both themes. */
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.3),
+    transparent
+  );
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+  will-change: transform;
+}
+.dark .skeleton-shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.06),
+    transparent
+  );
+}
+@keyframes skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after {
+    animation: none;
+  }
 }
 .listing-thumbnail-popup .maplibregl-popup-content {
   padding: 0;

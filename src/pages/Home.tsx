@@ -13,6 +13,7 @@ import { SearchHistory } from "../components/SearchHistory";
 import { StickySearchBar } from "../components/StickySearchBar";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { DEFAULT_FILTERS } from "../lib/constants";
+import { HomeSkeleton } from "../components/skeleton/HomeSkeleton";
 
 const CAROUSEL_ITEM_CLASS =
   "min-w-[calc((100%-12px)/2)] w-[calc((100%-12px)/2)] md:portrait:min-w-[calc((100%-24px)/3)] md:portrait:w-[calc((100%-24px)/3)] md:landscape:min-w-[calc((100%-48px)/5)] md:landscape:w-[calc((100%-48px)/5)] lg:min-w-[calc((100%-48px)/5)] lg:w-[calc((100%-48px)/5)] xl:min-w-[calc((100%-48px)/5)] xl:w-[calc((100%-48px)/5)] snap-center flex-shrink-0";
@@ -26,8 +27,12 @@ export default function Home() {
   const [isStickySearchActive, setIsStickySearchActive] = useState(false);
   const [hideStickyDropdown, setHideStickyDropdown] = useState(false);
 
-  const [selectedStickyLocation, setSelectedStickyLocation] = useState<string | null>(null);
-  const [selectedStickyBudget, setSelectedStickyBudget] = useState<string | null>(null);
+  const [selectedStickyLocation, setSelectedStickyLocation] = useState<
+    string | null
+  >(null);
+  const [selectedStickyBudget, setSelectedStickyBudget] = useState<
+    string | null
+  >(null);
 
   React.useEffect(() => {
     document.title = "Home | CITADEL";
@@ -46,7 +51,9 @@ export default function Home() {
   const searchObserverRef = useRef<HTMLDivElement>(null);
 
   const navigate = useNavigate();
-  const [stickyActiveDropdown, setStickyActiveDropdown] = useState<"location" | "budget" | "general" | null>(null);
+  const [stickyActiveDropdown, setStickyActiveDropdown] = useState<
+    "location" | "budget" | "general" | null
+  >(null);
 
   React.useEffect(() => {
     if (!isSticky || !isStickySearchActive) {
@@ -72,7 +79,9 @@ export default function Home() {
   React.useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setShowSearch(!entry.isIntersecting && entry.boundingClientRect.top <= 70);
+        setShowSearch(
+          !entry.isIntersecting && entry.boundingClientRect.top <= 70,
+        );
       },
       { rootMargin: "-70px 0px 0px 0px", threshold: 0 },
     );
@@ -92,15 +101,26 @@ export default function Home() {
     }
   }, [displaySearch]);
 
-  const filteredListings = useListingsFilter(LISTINGS, DEFAULT_FILTERS, searchQuery, selectedCategory);
+  const filteredListings = useListingsFilter(
+    LISTINGS,
+    DEFAULT_FILTERS,
+    searchQuery,
+    selectedCategory,
+  );
 
-  const handleListingClick = useCallback((id: string) => {
-    navigate(`/listing/${id}`);
-  }, [navigate]);
+  const handleListingClick = useCallback(
+    (id: string) => {
+      navigate(`/listing/${id}`);
+    },
+    [navigate],
+  );
 
-  const handleSearch = useCallback((query: string) => {
-    addSearch(query);
-  }, [addSearch]);
+  const handleSearch = useCallback(
+    (query: string) => {
+      addSearch(query);
+    },
+    [addSearch],
+  );
 
   return (
     <div className="min-h-dvh bg-[#F9F9F9] pb-40">
@@ -125,7 +145,10 @@ export default function Home() {
         </div>
       )}
       <div id="search-results-anchor" />
-      <div ref={observerRef} className="w-full h-[1px] invisible pointer-events-none" />
+      <div
+        ref={observerRef}
+        className="w-full h-[1px] invisible pointer-events-none"
+      />
 
       {displaySearch ? (
         <StickySearchBar
@@ -150,22 +173,60 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-0 flex items-center justify-between min-h-16">
             <div className="flex items-center justify-between w-full">
               <div className="flex-1 min-w-0 relative group/cat pl-2 sm:pl-0">
-                <Categories selectedCategory={selectedCategory} onSelect={setSelectedCategory} />
+                <Categories
+                  selectedCategory={selectedCategory}
+                  onSelect={setSelectedCategory}
+                />
               </div>
             </div>
           </div>
         </div>
       )}
 
-      <div ref={searchObserverRef} className="w-full h-[1px] invisible pointer-events-none" />
+      <div
+        ref={searchObserverRef}
+        className="w-full h-[1px] invisible pointer-events-none"
+      />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
         <div className="flex flex-col gap-8">
-          {listingsLoading || filteredListings.length > 0 ? (
+          {listingsLoading ? (
+            <HomeSkeleton itemClassName={CAROUSEL_ITEM_CLASS} />
+          ) : filteredListings.length > 0 ? (
             <>
-              <ListingCarousel title="Recommended" listings={filteredListings} loading={listingsLoading} sliceStart={0} sliceEnd={21} skeletonPrefix="rec" carouselItemClass={CAROUSEL_ITEM_CLASS} onListingClick={handleListingClick} hideHeader />
-              <ListingCarousel title="Top Listing" listings={filteredListings} loading={listingsLoading} sliceStart={7} sliceEnd={28} skeletonPrefix="top" carouselItemClass={CAROUSEL_ITEM_CLASS} onListingClick={handleListingClick} hideHeader />
-              <ListingCarousel title="Near MSU-IIT" listings={filteredListings} loading={listingsLoading} sliceStart={14} sliceEnd={35} skeletonPrefix="msu" carouselItemClass={CAROUSEL_ITEM_CLASS} onListingClick={handleListingClick} hideHeader />
+              <ListingCarousel
+                title="Recommended"
+                listings={filteredListings}
+                loading={false}
+                sliceStart={0}
+                sliceEnd={21}
+                skeletonPrefix="rec"
+                carouselItemClass={CAROUSEL_ITEM_CLASS}
+                onListingClick={handleListingClick}
+                hideHeader
+              />
+              <ListingCarousel
+                title="Top Listing"
+                listings={filteredListings}
+                loading={false}
+                sliceStart={7}
+                sliceEnd={28}
+                skeletonPrefix="top"
+                carouselItemClass={CAROUSEL_ITEM_CLASS}
+                onListingClick={handleListingClick}
+                hideHeader
+              />
+              <ListingCarousel
+                title="Near MSU-IIT"
+                listings={filteredListings}
+                loading={false}
+                sliceStart={14}
+                sliceEnd={35}
+                skeletonPrefix="msu"
+                carouselItemClass={CAROUSEL_ITEM_CLASS}
+                onListingClick={handleListingClick}
+                hideHeader
+              />
             </>
           ) : null}
         </div>
@@ -175,7 +236,9 @@ export default function Home() {
             <div className="bg-neutral-50 p-6 rounded-full mb-4">
               <Search size={32} className="text-neutral-400" />
             </div>
-            <h2 className="text-xl font-bold font-display text-black mb-2">No listings found</h2>
+            <h2 className="text-xl font-bold font-display text-black mb-2">
+              No listings found
+            </h2>
             <p className="text-neutral-500 mb-6 text-sm sm:text-base">
               {searchQuery
                 ? `We couldn't find any listings matching "${searchQuery}". Try typing another keyword or clearing search filters.`

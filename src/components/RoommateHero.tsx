@@ -19,6 +19,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import React, { useState, useEffect } from "react";
 import SearchDropdown from "./SearchDropdown";
+import PesoText from "./PesoText";
 import { Roommate } from "../types";
 import { AnnouncementsOverlay } from "./AnnouncementsOverlay";
 import { BARANGAY_LOCATIONS } from "../lib/constants";
@@ -257,7 +258,7 @@ export default function RoommateHero({
                         className="flex flex-col px-3 py-2.5 rounded-lg bg-transparent bg-neutral-100 transition-all text-left w-full"
                       >
                         <span className="font-medium text-neutral-900 text-sm">
-                          {range.label}
+                          <PesoText text={range.label} />
                         </span>
                       </button>
                     ))}
@@ -405,7 +406,11 @@ export default function RoommateHero({
                         <span
                           className={`text-[9px] sm:text-xs md:text-base font-bold truncate md:whitespace-nowrap ${activeDropdown === "budget" ? "text-neutral-900" : "text-white"}`}
                         >
-                          {selectedBudget ? selectedBudget : "Budget"}
+                          {selectedBudget ? (
+                            <PesoText text={selectedBudget} />
+                          ) : (
+                            "Budget"
+                          )}
                         </span>
                       </div>
                       <ChevronDown

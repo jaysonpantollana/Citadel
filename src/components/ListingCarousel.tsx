@@ -51,6 +51,14 @@ export function ListingCarousel({
     }
   };
 
+  const visibleListings = listings.slice(sliceStart, sliceEnd);
+
+  // Empty slice (e.g. fewer listings than sliceStart): render nothing, so a
+  // row without cards never leaves an orphan prev/next button behind.
+  if (!loading && visibleListings.length === 0) {
+    return null;
+  }
+
   return (
     <div className="flex flex-col gap-2 md:gap-3">
       <div className="flex items-center justify-between">
@@ -100,7 +108,7 @@ export function ListingCarousel({
                 <ListingCardSkeleton />
               </div>
             ))
-          : listings.slice(sliceStart, sliceEnd).map((listing) => (
+          : visibleListings.map((listing) => (
               <div key={listing.id} className={carouselItemClass}>
                 <ListingCard
                   listing={listing}
@@ -114,7 +122,7 @@ export function ListingCarousel({
         isOpen={showPopup}
         onClose={() => setShowPopup(false)}
         title={title}
-        items={listings.slice(sliceStart, sliceEnd)}
+        items={visibleListings}
         onItemClick={(listing) => onListingClick(listing.id)}
         renderItem={(listing, onSelect) => (
           <ListingCard listing={listing} onClick={onSelect} />

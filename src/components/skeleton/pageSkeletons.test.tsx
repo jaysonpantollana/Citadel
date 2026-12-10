@@ -9,6 +9,13 @@ import { LandlordReviewsSkeleton } from "./LandlordReviewsSkeleton";
 import { LandlordProfileSkeleton } from "./LandlordProfileSkeleton";
 import { ToRateSkeleton } from "./ToRateSkeleton";
 import { ProfilePropertyCardSkeleton } from "./ProfilePropertyCardSkeleton";
+import { HomeSkeleton } from "./HomeSkeleton";
+import {
+  MapsMapSkeleton,
+  MapsMobileSkeleton,
+  MapsSidebarSkeleton,
+} from "./MapsSkeleton";
+import { ProfileSkeleton } from "./ProfileSkeleton";
 
 describe("page skeletons", () => {
   it("ListingCardSkeleton matches real card radii (20px card / 14px image) and pulses", () => {
@@ -94,6 +101,60 @@ describe("page skeletons", () => {
     expect(container.querySelectorAll(".rounded-full").length).toBeGreaterThan(
       2,
     );
+  });
+
+  it("HomeSkeleton renders 3 carousel rails of 5 cards with arrow placeholders", () => {
+    const { container } = render(
+      <HomeSkeleton itemClassName="min-w-[50%] w-[50%]" />,
+    );
+    expect(screen.getByLabelText("Loading home listings")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.getAllByTestId("home-skeleton-rail")).toHaveLength(3);
+    expect(screen.getAllByTestId("home-skeleton-arrows")).toHaveLength(3);
+    // 3 rails x 5 ListingCardSkeleton cards (rounded-[20px] shell)
+    expect(
+      container.querySelectorAll(".rounded-\\[20px\\]").length,
+    ).toBeGreaterThanOrEqual(15);
+    // cards sit in the real carousel item widths, not a bare grid
+    expect(container.querySelectorAll(".min-w-\\[50\\%\\]").length).toBe(15);
+  });
+
+  it("MapsSidebarSkeleton renders 6 compact listing rows", () => {
+    const { container } = render(<MapsSidebarSkeleton />);
+    expect(container.querySelectorAll(".h-\\[112px\\]").length).toBe(6);
+  });
+
+  it("MapsMapSkeleton renders ghost pins over a pale map pane", () => {
+    render(<MapsMapSkeleton />);
+    expect(screen.getByLabelText("Loading map")).toBeInTheDocument();
+    expect(
+      screen.getAllByTestId("map-skeleton-pin").length,
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  it("MapsMobileSkeleton renders a main card with a peeking next card", () => {
+    const { container } = render(<MapsMobileSkeleton />);
+    expect(screen.getAllByTestId("maps-mobile-skeleton-card")).toHaveLength(2);
+    expect(container.querySelectorAll(".h-\\[112px\\]").length).toBe(2);
+  });
+
+  it("ProfileSkeleton mirrors hero card, 2 stat cards and the property card", () => {
+    const { container } = render(<ProfileSkeleton />);
+    expect(screen.getByLabelText("Loading profile")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    // avatar placeholder at real sizes
+    expect(container.querySelector(".md\\:w-28")).not.toBeNull();
+    // two stat cards at real radius
+    expect(
+      container.querySelectorAll(".rounded-\\[1\\.5rem\\]").length,
+    ).toBeGreaterThanOrEqual(2);
+    // wide property card below
+    expect(container.querySelector(".lg\\:w-\\[380px\\]")).not.toBeNull();
+    expect(container.querySelector(".lg\\:h-\\[260px\\]")).not.toBeNull();
   });
 
   it("ProfilePropertyCardSkeleton mirrors the wide property card geometry", () => {

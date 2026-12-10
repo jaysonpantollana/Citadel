@@ -7,7 +7,11 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useListings } from "../hooks/useListings";
 import { useListingsFilter } from "../hooks/useListingsFilter";
 import ListingCard from "../components/ListingCard";
-import ListingCardSkeleton from "../components/ListingCardSkeleton";
+import {
+  MapsMapSkeleton,
+  MapsMobileSkeleton,
+  MapsSidebarSkeleton,
+} from "../components/skeleton/MapsSkeleton";
 import {
   Search,
   MapPin,
@@ -18,10 +22,13 @@ import {
   Wallet,
   ChevronDown,
   Check,
+  Plus,
+  Minus,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Listing } from "../types";
 import SearchDropdown from "../components/SearchDropdown";
+import PesoText from "../components/PesoText";
 import { FilterState } from "../types";
 import * as maptilersdk from "@maptiler/sdk";
 import "@maptiler/sdk/dist/maptiler-sdk.css";
@@ -64,7 +71,6 @@ export default function Maps() {
     document.title = "Maps | CITADEL";
   }, []);
 
-  const hasSelections = selectedLocation || selectedBudget;
   const dropdownRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const mapContainer = useRef<HTMLDivElement>(null);
@@ -104,7 +110,7 @@ export default function Maps() {
         dropdown === "location" ? locationTriggerRef : budgetTriggerRef;
       if (triggerRef.current && dropdownRef.current) {
         const triggerRect = triggerRef.current.getBoundingClientRect();
-        const panelWidth = Math.min(340, window.innerWidth - 24);
+        const panelWidth = triggerRect.width;
         setDropdownPosition({
           top: triggerRect.bottom + 8,
           left: Math.min(
@@ -424,15 +430,6 @@ export default function Maps() {
                     </button>
                   )}
                 </div>
-                <button
-                  onClick={() => {
-                    setIsSearchActive(false);
-                  }}
-                  className="bg-[#17294F] min-h-11 min-w-11 p-2.5 rounded-full shadow-card active:scale-95 ml-1 sm:ml-2 md:ml-2 group flex-shrink-0 flex items-center justify-center cursor-pointer relative z-[70]"
-                  aria-label="Search"
-                >
-                  <Search className="w-4 h-4 sm:w-[18px] sm:h-[18px] md:w-[18px] md:h-[18px] text-white" />
-                </button>
                 <SearchDropdown
                   searchQuery={searchQuery}
                   setSearchQuery={setSearchQuery}
@@ -500,6 +497,11 @@ export default function Maps() {
                                 key={loc}
                                 onClick={() => {
                                   setSelectedLocation(loc);
+                                  setSearchQuery(
+                                    [loc, selectedBudget]
+                                      .filter(Boolean)
+                                      .join(" "),
+                                  );
                                   setActiveDropdown(null);
                                   setDropdownPosition(null);
                                 }}
@@ -557,7 +559,11 @@ export default function Maps() {
                           Budget
                         </span>
                         <span className="text-[13px] md:text-[15px] leading-tight font-semibold tabular-nums truncate text-neutral-900">
-                          {selectedBudget || "Any budget"}
+                          {selectedBudget ? (
+                            <PesoText text={selectedBudget} />
+                          ) : (
+                            "Any budget"
+                          )}
                         </span>
                       </div>
                     </div>
@@ -582,6 +588,11 @@ export default function Maps() {
                               key={range.label}
                               onClick={() => {
                                 setSelectedBudget(range.label);
+                                setSearchQuery(
+                                  [selectedLocation, range.label]
+                                    .filter(Boolean)
+                                    .join(" "),
+                                );
                                 setActiveDropdown(null);
                                 setDropdownPosition(null);
                               }}
@@ -590,7 +601,7 @@ export default function Maps() {
                               <span
                                 className={`text-[15px] tabular-nums text-neutral-900 ${selectedBudget === range.label ? "font-semibold" : "font-medium"}`}
                               >
-                                {range.label}
+                                <PesoText text={range.label} />
                                 <span className="ml-1.5 text-xs font-normal text-neutral-400">
                                   /month
                                 </span>
@@ -608,29 +619,6 @@ export default function Maps() {
                     </div>
                   )}
                 </div>
-
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (hasSelections) {
-                      const terms = [];
-                      if (selectedLocation) terms.push(selectedLocation);
-                      if (selectedBudget) terms.push(selectedBudget);
-                      setSearchQuery(terms.join(" "));
-                      setActiveDropdown(null);
-                      setDropdownPosition(null);
-                    } else {
-                      setSearchQuery("");
-                      setIsSearchActive(true);
-                      setActiveDropdown(null);
-                      setDropdownPosition(null);
-                    }
-                  }}
-                  className="bg-[#17294F] min-h-11 min-w-11 p-2.5 rounded-full shadow-card active:scale-95 ml-1 sm:ml-2 md:ml-2 group flex-shrink-0 flex items-center justify-center cursor-pointer relative z-[70]"
-                  aria-label="Search"
-                >
-                  <Search className="w-4 h-4 sm:w-[18px] sm:h-[18px] md:w-[18px] md:h-[18px] text-white" />
-                </button>
               </>
             )}
           </div>
@@ -656,11 +644,7 @@ export default function Maps() {
               className="flex flex-col gap-3"
             >
               {loading ? (
-                Array.from({ length: 6 }).map((_, i) => (
-                  <div key={`skeleton-map-${i}`} className="rounded-xl">
-                    <ListingCardSkeleton compact={true} />
-                  </div>
-                ))
+                <MapsSidebarSkeleton />
               ) : filteredListings.length > 0 ? (
                 filteredListings.map((listing) => (
                   <div
@@ -745,22 +729,23 @@ export default function Maps() {
             </div>
           )}
           <div ref={mapContainer} className="w-full h-full" />
+          {loading && apiKey && <MapsMapSkeleton />}
 
           <div className="hidden md:flex absolute bottom-10 right-10 flex-col gap-2 z-10">
             <div className="bg-white rounded-2xl shadow-xl border border-neutral-100 overflow-hidden divide-y divide-neutral-100 flex flex-col">
               <button
                 aria-label="Zoom in"
-                className="p-3 bg-neutral-50 font-bold text-neutral-600"
+                className="p-3 bg-neutral-50 text-neutral-600 flex items-center justify-center"
                 onClick={() => map.current?.zoomIn()}
               >
-                +
+                <Plus size={18} />
               </button>
               <button
                 aria-label="Zoom out"
-                className="p-3 bg-neutral-50 font-bold text-neutral-600"
+                className="p-3 bg-neutral-50 text-neutral-600 flex items-center justify-center"
                 onClick={() => map.current?.zoomOut()}
               >
-                âˆ’
+                <Minus size={18} />
               </button>
             </div>
           </div>
@@ -775,11 +760,7 @@ export default function Maps() {
             className="flex gap-4 overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
           >
             {loading ? (
-              <div className="snap-center shrink-0 w-full flex justify-center">
-                <div className="w-full [@media(max-height:600px)_and_(orientation:landscape)]:max-w-[340px] rounded-[1.5rem] bg-white shadow-2xl">
-                  <ListingCardSkeleton compact={true} />
-                </div>
-              </div>
+              <MapsMobileSkeleton />
             ) : (
               filteredListings.map((listing) => (
                 <div

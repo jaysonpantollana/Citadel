@@ -1,7 +1,8 @@
 import { useRef } from "react";
-import { Search, MapPin, Wallet, ChevronDown, Check, X } from "lucide-react";
+import { MapPin, Wallet, ChevronDown, Check, X } from "lucide-react";
 import { Listing } from "../types";
 import SearchDropdown from "./SearchDropdown";
+import PesoText from "./PesoText";
 import { BARANGAY_LOCATIONS, BUDGET_RANGES } from "../lib/constants";
 
 interface StickySearchBarProps {
@@ -52,80 +53,10 @@ export function StickySearchBar({
             className="flex justify-center flex-[3] lg:flex-none min-w-0 w-full px-2 sm:px-0 relative"
             ref={stickyDropdownRef}
           >
-            {/* Dropdown panels — rendered OUTSIDE the pill so they expand below it */}
-            {!isStickySearchActive && stickyActiveDropdown === "location" && (
-              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[min(360px,calc(100vw-2rem))] bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-[100] text-left cursor-default pointer-events-auto">
-                <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
-                  <div className="grid grid-cols-1 gap-0.5">
-                    {BARANGAY_LOCATIONS.map((loc) => (
-                      <button
-                        key={loc}
-                        onClick={() => {
-                          setSelectedStickyLocation(loc);
-                          setStickyActiveDropdown(null);
-                        }}
-                        className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedStickyLocation === loc ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
-                      >
-                        <MapPin
-                          size={16}
-                          className="text-[#FF3B30] flex-shrink-0"
-                        />
-                        <span
-                          className={`text-[15px] text-neutral-900 truncate ${selectedStickyLocation === loc ? "font-semibold" : "font-medium"}`}
-                        >
-                          {loc}
-                        </span>
-                        {selectedStickyLocation === loc && (
-                          <Check
-                            size={17}
-                            className="ml-auto flex-shrink-0 text-[#0071E3]"
-                          />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {!isStickySearchActive && stickyActiveDropdown === "budget" && (
-              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[min(360px,calc(100vw-2rem))] bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-[100] text-left pointer-events-auto">
-                <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
-                  <div className="grid grid-cols-1 gap-0.5">
-                    {BUDGET_RANGES.map((range) => (
-                      <button
-                        key={range.label}
-                        onClick={() => {
-                          setSelectedStickyBudget(range.label);
-                          setStickyActiveDropdown(null);
-                        }}
-                        className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedStickyBudget === range.label ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
-                      >
-                        <span
-                          className={`text-[15px] tabular-nums text-neutral-900 ${selectedStickyBudget === range.label ? "font-semibold" : "font-medium"}`}
-                        >
-                          {range.label}
-                          <span className="ml-1.5 text-xs font-normal text-neutral-400">
-                            /month
-                          </span>
-                        </span>
-                        {selectedStickyBudget === range.label && (
-                          <Check
-                            size={17}
-                            className="ml-auto flex-shrink-0 text-[#0071E3]"
-                          />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
             {/* Pill search bar */}
             <div
               id="2nd-search-bar"
-              className="bg-white border border-black/[0.08] p-2.5 sm:p-2.5 md:p-2 flex items-center text-neutral-800 shadow-card w-full max-w-[750px] z-40 rounded-full pointer-events-auto cursor-default relative overflow-hidden"
+              className="bg-white border border-black/[0.08] p-2.5 sm:p-2.5 md:p-2 flex items-center text-neutral-800 shadow-card w-full max-w-[750px] z-40 rounded-full pointer-events-auto cursor-default relative"
             >
               {isStickySearchActive ? (
                 <>
@@ -158,20 +89,6 @@ export function StickySearchBar({
                         <X className="w-3.5 h-3.5 text-neutral-500" />
                       </button>
                     )}
-                    <button
-                      onClick={() => {
-                        onSearch(searchQuery);
-                        setIsStickySearchActive(false);
-                      }}
-                      className="bg-[#17294F] min-h-10 min-w-10 sm:min-h-11 sm:min-w-11 p-2 rounded-full shadow-card active:scale-95 ml-1 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white flex-shrink-0 flex items-center justify-center cursor-pointer"
-                      aria-label="Search"
-                    >
-                      <Search size={14} className="text-white sm:hidden" />
-                      <Search
-                        size={16}
-                        className="text-white hidden sm:block"
-                      />
-                    </button>
                   </div>
                   {!hideStickyDropdown && (
                     <SearchDropdown
@@ -200,7 +117,7 @@ export function StickySearchBar({
               ) : (
                 <>
                   {/* Sticky Location Section */}
-                  <div className="flex-1 min-w-0">
+                  <div className="relative flex-1 min-w-0">
                     <div
                       role="button"
                       tabIndex={0}
@@ -246,6 +163,48 @@ export function StickySearchBar({
                         className={`flex-shrink-0 opacity-50 text-neutral-500 w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 ${stickyActiveDropdown === "location" ? "rotate-180" : ""}`}
                       />
                     </div>
+
+                    {/* Location dropdown — anchored under the Location section */}
+                    {!isStickySearchActive &&
+                      stickyActiveDropdown === "location" && (
+                        <div className="absolute top-full left-0 mt-2 w-full bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-[100] text-left cursor-default pointer-events-auto">
+                          <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                            <div className="grid grid-cols-1 gap-0.5">
+                              {BARANGAY_LOCATIONS.map((loc) => (
+                                <button
+                                  key={loc}
+                                  onClick={() => {
+                                    setSelectedStickyLocation(loc);
+                                    setSearchQuery(
+                                      [loc, selectedStickyBudget]
+                                        .filter(Boolean)
+                                        .join(" "),
+                                    );
+                                    setStickyActiveDropdown(null);
+                                  }}
+                                  className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedStickyLocation === loc ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
+                                >
+                                  <MapPin
+                                    size={16}
+                                    className="text-[#FF3B30] flex-shrink-0"
+                                  />
+                                  <span
+                                    className={`text-[15px] text-neutral-900 truncate ${selectedStickyLocation === loc ? "font-semibold" : "font-medium"}`}
+                                  >
+                                    {loc}
+                                  </span>
+                                  {selectedStickyLocation === loc && (
+                                    <Check
+                                      size={17}
+                                      className="ml-auto flex-shrink-0 text-[#0071E3]"
+                                    />
+                                  )}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
                   </div>
 
                   <div
@@ -254,7 +213,7 @@ export function StickySearchBar({
                   />
 
                   {/* Sticky Budget Section */}
-                  <div className="flex-1 min-w-0">
+                  <div className="relative flex-1 min-w-0">
                     <div
                       role="button"
                       tabIndex={0}
@@ -288,7 +247,7 @@ export function StickySearchBar({
                             Budget
                           </span>
                           <span className="text-[13px] md:text-[15px] leading-tight font-semibold tabular-nums truncate text-neutral-800">
-                            {selectedStickyBudget || "Any budget"}
+                            {selectedStickyBudget ? <PesoText text={selectedStickyBudget} /> : "Any budget"}
                           </span>
                         </div>
                       </div>
@@ -296,42 +255,50 @@ export function StickySearchBar({
                         className={`flex-shrink-0 opacity-50 text-neutral-500 w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 ${stickyActiveDropdown === "budget" ? "rotate-180" : ""}`}
                       />
                     </div>
+
+                    {/* Budget dropdown — anchored under the Budget section */}
+                    {!isStickySearchActive &&
+                      stickyActiveDropdown === "budget" && (
+                        <div className="absolute top-full right-0 mt-2 w-full bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-[100] text-left pointer-events-auto">
+                          <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                            <div className="grid grid-cols-1 gap-0.5">
+                              {BUDGET_RANGES.map((range) => (
+                                <button
+                                  key={range.label}
+                                  onClick={() => {
+                                    setSelectedStickyBudget(range.label);
+                                    setSearchQuery(
+                                      [selectedStickyLocation, range.label]
+                                        .filter(Boolean)
+                                        .join(" "),
+                                    );
+                                    setStickyActiveDropdown(null);
+                                  }}
+                                  className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedStickyBudget === range.label ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
+                                >
+                                  <span
+                                    className={`text-[15px] tabular-nums text-neutral-900 ${selectedStickyBudget === range.label ? "font-semibold" : "font-medium"}`}
+                                  >
+                                    <PesoText text={range.label} />
+                                    <span className="ml-1.5 text-xs font-normal text-neutral-400">
+                                      /month
+                                    </span>
+                                  </span>
+                                  {selectedStickyBudget === range.label && (
+                                    <Check
+                                      size={17}
+                                      className="ml-auto flex-shrink-0 text-[#0071E3]"
+                                    />
+                                  )}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
                   </div>
 
                   {/* Search Button */}
-                  <button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      const hasSelections =
-                        selectedStickyLocation || selectedStickyBudget;
-                      if (hasSelections) {
-                        const terms = [];
-                        if (selectedStickyLocation)
-                          terms.push(selectedStickyLocation);
-                        if (selectedStickyBudget)
-                          terms.push(selectedStickyBudget);
-                        setSearchQuery(terms.join(" "));
-                        setStickyActiveDropdown(null);
-                        const searchAnchor = document.getElementById(
-                          "search-results-anchor",
-                        );
-                        if (searchAnchor) {
-                          searchAnchor.scrollIntoView({ behavior: "smooth" });
-                        }
-                      } else {
-                        onSearch(searchQuery);
-                        setSearchQuery("");
-                        setIsStickySearchActive(true);
-                        setStickyActiveDropdown(null);
-                      }
-                    }}
-                    aria-label="Search"
-                    className="bg-[#17294F] min-h-10 min-w-10 sm:min-h-11 sm:min-w-11 p-2 rounded-full shadow-card active:scale-95 ml-1 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white flex-shrink-0 flex items-center justify-center cursor-pointer"
-                  >
-                    <Search size={14} className="text-white sm:hidden" />
-                    <Search size={16} className="text-white hidden sm:block" />
-                  </button>
                 </>
               )}
             </div>

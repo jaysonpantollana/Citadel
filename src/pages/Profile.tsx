@@ -61,6 +61,7 @@ import { ItemsPopup } from "../components/ItemsPopup";
 import ListingCard from "../components/ListingCard";
 import RoommateCard from "../components/RoommateCard";
 import { ProfilePropertyCardSkeleton } from "../components/skeleton/ProfilePropertyCardSkeleton";
+import { ProfileSkeleton } from "../components/skeleton/ProfileSkeleton";
 import { SkeletonBox } from "../components/skeleton/SkeletonPrimitives";
 import { Roommate } from "../types";
 
@@ -522,6 +523,19 @@ export default function Profile() {
     else if (title === "Houses") setActiveStatModal("houses");
     else if (title === "Landlord") setActiveStatModal("landlord");
   };
+
+  // Full-page skeleton while profile (and, for landlords, listings) load —
+  // prevents flashing fallback defaults like "Your Name" / "?" avatar.
+  const profileLoading = loadingProfileData || (isLandlord && loadingListings);
+  if (profileLoading) {
+    return (
+      <div className="min-h-dvh bg-[#F9F9F9] pb-40">
+        <ProfileSkeleton />
+        <Footer />
+        <BottomNav />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-dvh bg-[#F9F9F9] pb-40 transition-colors duration-300">

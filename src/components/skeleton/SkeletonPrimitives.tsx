@@ -11,8 +11,33 @@ import { cn } from "../../lib/utils";
 
 const BAR = "bg-[var(--skeleton-bg)]";
 
+/**
+ * Canonical adaptive skeleton block (coupled-mode primitive).
+ * Caller supplies the exact size/radius classes of the real element it stands
+ * in for; `shimmer` (default) sweeps a GPU-only highlight across it.
+ * Legacy page skeletons keep using SkeletonBox (shimmer off, region pulse).
+ */
+export function SkeletonPrimitive({
+  className,
+  shimmer = true,
+  testId,
+}: {
+  className?: string;
+  shimmer?: boolean;
+  testId?: string;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      data-skeleton-primitive=""
+      data-testid={testId}
+      className={cn(BAR, shimmer && "skeleton-shimmer", className)}
+    />
+  );
+}
+
 export function SkeletonBox({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cn(BAR, className)} />;
+  return <SkeletonPrimitive shimmer={false} className={className} />;
 }
 
 export function SkeletonCircle({ className }: { className?: string }) {

@@ -1,15 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import {
-  Search,
-  MapPin,
-  Megaphone,
-  ChevronDown,
-  Check,
-  Wallet,
-  X,
-} from "lucide-react";
+import { MapPin, Megaphone, ChevronDown, Check, Wallet, X } from "lucide-react";
 
 import SearchDropdown from "./SearchDropdown";
+import PesoText from "./PesoText";
 import { AnnouncementsOverlay } from "./AnnouncementsOverlay";
 import { BUDGET_RANGES, BARANGAY_LOCATIONS } from "../lib/constants";
 import { useClickOutside } from "../hooks/useClickOutside";
@@ -38,8 +31,6 @@ export default function Hero({
 
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
   const [selectedBudget, setSelectedBudget] = useState<string | null>(null);
-
-  const hasSelections = selectedLocation || selectedBudget;
 
   useEffect(() => {
     if (isSearchActive) {
@@ -126,77 +117,6 @@ export default function Hero({
               style={{ marginTop: "clamp(2rem, 5vw, 3rem)" }}
               ref={dropdownRef}
             >
-              {/* Location dropdown */}
-              {!isSearchActive && activeDropdown === "location" && (
-                <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[min(360px,calc(100vw-2rem))] bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-[100] text-left pointer-events-auto">
-                  <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
-                    <div className="grid gap-0.5">
-                      {BARANGAY_LOCATIONS.map((loc) => (
-                        <button
-                          key={loc}
-                          onClick={() => {
-                            setSelectedLocation(loc);
-                            setActiveDropdown(null);
-                          }}
-                          className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedLocation === loc ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
-                        >
-                          <MapPin
-                            size={14}
-                            className="w-4 h-4 text-[#FF3B30] flex-shrink-0"
-                          />
-                          <span
-                            className={`text-[15px] text-neutral-900 truncate ${selectedLocation === loc ? "font-semibold" : "font-medium"}`}
-                          >
-                            {loc}
-                          </span>
-                          {selectedLocation === loc && (
-                            <Check
-                              size={17}
-                              className="ml-auto flex-shrink-0 text-[#0071E3]"
-                            />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Budget dropdown */}
-              {!isSearchActive && activeDropdown === "budget" && (
-                <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[min(360px,calc(100vw-2rem))] bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-[100] text-left pointer-events-auto">
-                  <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
-                    <div className="grid gap-0.5">
-                      {BUDGET_RANGES.map((range) => (
-                        <button
-                          key={range.label}
-                          onClick={() => {
-                            setSelectedBudget(range.label);
-                            setActiveDropdown(null);
-                          }}
-                          className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedBudget === range.label ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
-                        >
-                          <span
-                            className={`text-[15px] tabular-nums text-neutral-900 ${selectedBudget === range.label ? "font-semibold" : "font-medium"}`}
-                          >
-                            {range.label}
-                            <span className="ml-1.5 text-xs font-normal text-neutral-400">
-                              /month
-                            </span>
-                          </span>
-                          {selectedBudget === range.label && (
-                            <Check
-                              size={17}
-                              className="ml-auto flex-shrink-0 text-[#0071E3]"
-                            />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
               {/* Search bar — vertical on mobile, horizontal on md+ (glassmorphism) */}
               <div className="bg-white/15 backdrop-blur-2xl backdrop-saturate-150 border border-white/25 p-[7px] sm:p-3 md:p-2 rounded-full flex items-center text-white [box-shadow:inset_0_1px_0_rgba(255,255,255,0.25),0_24px_64px_rgba(0,0,0,0.35)] w-full max-w-[820px] relative z-[95] pointer-events-auto cursor-default">
                 {isSearchActive ? (
@@ -230,26 +150,6 @@ export default function Hero({
                           <X className="w-4 h-4 text-white/60" />
                         </button>
                       )}
-                      <button
-                        onClick={() => {
-                          setIsSearchActive(false);
-                        }}
-                        className="bg-[#17294F] min-h-11 min-w-11 sm:min-h-12 sm:min-w-12 md:min-h-14 md:min-w-14 p-2 rounded-full transition-transform duration-200 active:scale-95 shadow-card ml-0.5 md:ml-1.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white flex-shrink-0 flex items-center justify-center cursor-pointer"
-                        aria-label="Search"
-                      >
-                        <Search
-                          size={14}
-                          className="text-white group-hover:stroke-[3px] transition-all sm:hidden"
-                        />
-                        <Search
-                          size={16}
-                          className="text-white group-hover:stroke-[3px] transition-all hidden sm:block md:hidden"
-                        />
-                        <Search
-                          size={22}
-                          className="text-white group-hover:stroke-[3px] transition-all hidden md:block"
-                        />
-                      </button>
                     </div>
                     {!suppressDropdown && !hideDropdown && (
                       <SearchDropdown
@@ -278,7 +178,7 @@ export default function Hero({
                 ) : (
                   <>
                     {/* Location field */}
-                    <div className="flex-1 min-w-0">
+                    <div className="relative flex-1 min-w-0">
                       <div
                         role="button"
                         tabIndex={0}
@@ -317,6 +217,47 @@ export default function Hero({
                           className={`flex-shrink-0 opacity-60 transition-transform duration-200 w-3.5 h-3.5 md:w-4 md:h-4 ml-1 ${activeDropdown === "location" ? "rotate-180 text-neutral-900" : ""}`}
                         />
                       </div>
+
+                      {/* Location dropdown — anchored under the Location section */}
+                      {!isSearchActive && activeDropdown === "location" && (
+                        <div className="absolute top-full left-0 mt-2 w-full bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-[100] text-left pointer-events-auto">
+                          <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                            <div className="grid gap-0.5">
+                              {BARANGAY_LOCATIONS.map((loc) => (
+                                <button
+                                  key={loc}
+                                  onClick={() => {
+                                    setSelectedLocation(loc);
+                                    setSearchQuery(
+                                      [loc, selectedBudget]
+                                        .filter(Boolean)
+                                        .join(" "),
+                                    );
+                                    setActiveDropdown(null);
+                                  }}
+                                  className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedLocation === loc ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
+                                >
+                                  <MapPin
+                                    size={14}
+                                    className="w-4 h-4 text-[#FF3B30] flex-shrink-0"
+                                  />
+                                  <span
+                                    className={`text-[15px] text-neutral-900 truncate ${selectedLocation === loc ? "font-semibold" : "font-medium"}`}
+                                  >
+                                    {loc}
+                                  </span>
+                                  {selectedLocation === loc && (
+                                    <Check
+                                      size={17}
+                                      className="ml-auto flex-shrink-0 text-[#0071E3]"
+                                    />
+                                  )}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     <div
@@ -325,7 +266,7 @@ export default function Hero({
                     />
 
                     {/* Budget field — no border-bottom (last item before search button) */}
-                    <div className="flex-1 min-w-0">
+                    <div className="relative flex-1 min-w-0">
                       <div
                         role="button"
                         tabIndex={0}
@@ -356,7 +297,7 @@ export default function Hero({
                             <span
                               className={`text-[13px] md:text-[15px] leading-tight font-semibold tabular-nums truncate max-w-full ${activeDropdown === "budget" ? "text-neutral-900" : "text-white"}`}
                             >
-                              {selectedBudget || "Any budget"}
+                              {selectedBudget ? <PesoText text={selectedBudget} /> : "Any budget"}
                             </span>
                           </div>
                         </div>
@@ -364,47 +305,49 @@ export default function Hero({
                           className={`flex-shrink-0 opacity-60 transition-transform duration-200 w-3.5 h-3.5 md:w-4 md:h-4 ml-1 ${activeDropdown === "budget" ? "rotate-180 text-neutral-900" : ""}`}
                         />
                       </div>
+
+                      {/* Budget dropdown — anchored under the Budget section */}
+                      {!isSearchActive && activeDropdown === "budget" && (
+                        <div className="absolute top-full right-0 mt-2 w-full bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-[100] text-left pointer-events-auto">
+                          <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                            <div className="grid gap-0.5">
+                              {BUDGET_RANGES.map((range) => (
+                                <button
+                                  key={range.label}
+                                  onClick={() => {
+                                    setSelectedBudget(range.label);
+                                    setSearchQuery(
+                                      [selectedLocation, range.label]
+                                        .filter(Boolean)
+                                        .join(" "),
+                                    );
+                                    setActiveDropdown(null);
+                                  }}
+                                  className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedBudget === range.label ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
+                                >
+                                  <span
+                                    className={`text-[15px] tabular-nums text-neutral-900 ${selectedBudget === range.label ? "font-semibold" : "font-medium"}`}
+                                  >
+                                    <PesoText text={range.label} />
+                                    <span className="ml-1.5 text-xs font-normal text-neutral-400">
+                                      /month
+                                    </span>
+                                  </span>
+                                  {selectedBudget === range.label && (
+                                    <Check
+                                      size={17}
+                                      className="ml-auto flex-shrink-0 text-[#0071E3]"
+                                    />
+                                  )}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     {/* Search button — circle on desktop, full-width rounded on mobile */}
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        if (hasSelections) {
-                          const terms = [];
-                          if (selectedLocation) terms.push(selectedLocation);
-                          if (selectedBudget) terms.push(selectedBudget);
-                          setSearchQuery(terms.join(" "));
-                          setActiveDropdown(null);
-                          const searchAnchor = document.getElementById(
-                            "search-results-anchor",
-                          );
-                          if (searchAnchor) {
-                            searchAnchor.scrollIntoView({ behavior: "smooth" });
-                          }
-                        } else {
-                          setSearchQuery("");
-                          setIsSearchActive(true);
-                          setActiveDropdown(null);
-                        }
-                      }}
-                      aria-label="Search"
-                      className="bg-[#17294F] min-h-11 min-w-11 sm:min-h-12 sm:min-w-12 md:min-h-14 md:min-w-14 p-2 rounded-full transition-transform duration-200 active:scale-95 shadow-card ml-0.5 md:ml-1.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white flex-shrink-0 flex items-center justify-center cursor-pointer"
-                    >
-                      <Search
-                        size={14}
-                        className="text-white group-hover:stroke-[3px] transition-all sm:hidden"
-                      />
-                      <Search
-                        size={16}
-                        className="text-white group-hover:stroke-[3px] transition-all hidden sm:block md:hidden"
-                      />
-                      <Search
-                        size={22}
-                        className="text-white group-hover:stroke-[3px] transition-all hidden md:block"
-                      />
-                    </button>
                   </>
                 )}
               </div>
