@@ -130,77 +130,14 @@ body::-webkit-scrollbar {
   display: none;
 }
 
-/* Splash / welcome loader tokens (keyed off the .dark class on <html>) */
+/* Page skeleton tokens — paired surface/bar so placeholders stay visible on real card surfaces in both themes */
 :root {
-  --splash-bg: #fbfbfd;
-  --splash-ink: #17294f;
-  /* Aurora background: black-blue sweep with cyan glow (light = pale sky version) */
-  --splash-bg-grad:
-    radial-gradient(
-      120% 90% at 12% 112%,
-      rgb(56 165 255 / 0.38),
-      transparent 55%
-    ),
-    radial-gradient(
-      90% 70% at 108% -5%,
-      rgb(30 90 230 / 0.22),
-      transparent 60%
-    ),
-    radial-gradient(
-      75% 55% at 88% 108%,
-      rgb(170 225 255 / 0.5),
-      transparent 55%
-    ),
-    linear-gradient(135deg, #ffffff 0%, #f2f7ff 42%, #dbeafe 72%, #bcd9ff 100%);
-  /* Liquid Glass greeting fill stops: bright top → translucent blue base */
-  /* Page skeleton tokens — paired surface/bar so placeholders stay visible on real card surfaces in both themes */
   --skeleton-surface: #ffffff;
   --skeleton-bg: #e4e4e7;
 }
 .dark {
-  --splash-bg: #000000;
-  --splash-ink: #f5f5f7;
-  --splash-bg-grad:
-    radial-gradient(
-      120% 90% at 12% 112%,
-      rgb(0 140 255 / 0.5),
-      transparent 55%
-    ),
-    radial-gradient(90% 75% at 112% -5%, rgb(0 40 150 / 0.75), transparent 62%),
-    radial-gradient(
-      70% 55% at 90% 112%,
-      rgb(125 211 252 / 0.32),
-      transparent 55%
-    ),
-    linear-gradient(
-      128deg,
-      #000000 0%,
-      #010209 34%,
-      #02133d 58%,
-      #00307e 82%,
-      #005fb8 100%
-    );
   --skeleton-surface: #1c1c1e;
   --skeleton-bg: rgb(255 255 255 / 0.14);
-}
-
-@keyframes splash-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-@keyframes splash-bar {
-  0% {
-    transform: translateX(-110%);
-  }
-  100% {
-    transform: translateX(410%);
-  }
 }
 .listing-thumbnail-popup .maplibregl-popup-content {
   padding: 0;

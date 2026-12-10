@@ -7,10 +7,11 @@ import { useListing } from '../hooks/useListing';
 import { useToast } from '../components/ToastProvider';
 import { useAuth } from '../lib/AuthContext';
 import { useLandlord } from '../lib/LandlordContext';
-import { X, Star, MapPin, ArrowLeft, Utensils, Wifi, Tv, ArrowDownUp, Briefcase, Car, Fence, Refrigerator, Microwave, Cctv, Navigation, Maximize, Heart, BadgeCheck, FileText, Download, Users, Trash2, Phone, Copy, Check } from 'lucide-react';
+import { X, Star, MapPin, ArrowLeft, Utensils, Wifi, Tv, ArrowDownUp, Briefcase, Car, Fence, Refrigerator, Microwave, Cctv, Navigation, Maximize, Heart, BadgeCheck, FileText, Download, Users, Trash2, Phone, Check, Facebook, Instagram, Twitter, Music2 } from 'lucide-react';
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { cn, copyText } from '../lib/utils';
+import { isSafeSocialUrl } from '../components/tenantSchemas';
 import { ListingModal } from '../components/ListingModal';
 import { LandlordListingsModal } from '../components/LandlordListingsModal';
 const PhotoCarouselOverlay = lazy(() => import('../components/PhotoCarouselOverlay').then(m => ({ default: m.PhotoCarouselOverlay })));
@@ -71,6 +72,17 @@ export default function ListingDetail() {
     });
   };
 
+  // Native tel: navigation proceeds by default; we only copy alongside it.
+  // Signed-out users get the auth gate instead of a dialer prompt.
+  const handlePhoneClick = (e: React.MouseEvent<HTMLAnchorElement>, phone: string) => {
+    if (!isAuthenticated) {
+      e.preventDefault();
+      setIsAuthModalOpen(true);
+      return;
+    }
+    copyToClipboard(phone, "Phone");
+  };
+
   const handleDeleteReview = (reviewId: string) => {
     if (!listing) return;
     const updatedReviews = listing.reviews.filter((r) => r.id !== reviewId);
@@ -120,6 +132,13 @@ export default function ListingDetail() {
     setInitialGalleryIndex(index);
     setIsPhotoGalleryOpen(true);
   };
+
+  const hostSocials = [
+    { label: 'Facebook', href: listing.host?.socials?.facebook, Icon: Facebook },
+    { label: 'Instagram', href: listing.host?.socials?.instagram, Icon: Instagram },
+    { label: 'X', href: listing.host?.socials?.x, Icon: Twitter },
+    { label: 'TikTok', href: listing.host?.socials?.tiktok, Icon: Music2 },
+  ].filter((s) => !!s.href && isSafeSocialUrl(s.href));
 
   const displayHost = listing.host;
   const handleHostProfileClick = displayHost
@@ -516,6 +535,48 @@ export default function ListingDetail() {
                 </div>
               </div>
 
+              {/* Landlord avatar + tap-to-call number (tap also copies it) + socials */}
+              {listing.host && (listing.host.phone || hostSocials.length > 0) && (
+                <div className="flex items-center gap-3 bg-neutral-50 px-4 py-3 rounded-[1.5rem] border border-neutral-100 flex-shrink-0">
+                  {listing.host.image ? (
+                    <img src={listing.host.image} alt={listing.host.name} className="w-10 h-10 rounded-full object-cover ring-2 ring-neutral-100 shrink-0" />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-neutral-100 ring-2 ring-neutral-100 flex items-center justify-center font-bold text-[#17294F] shrink-0" aria-hidden="true">
+                      {listing.host.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider">
+                      Landlord · <span className="text-[#17294F] normal-case tracking-normal text-xs">{listing.host.name}</span>
+                    </p>
+                    {listing.host.phone && (
+                      <a
+                        href={`tel:${listing.host.phone.replace(/[^\d+]/g, "")}`}
+                        onClick={(e) => handlePhoneClick(e, listing.host!.phone as string)}
+                        aria-label={`Call landlord ${listing.host.name} at ${listing.host.phone}`}
+                        className="inline-flex items-center gap-1.5 py-0.5 text-sm font-bold text-[#17294F] rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+                      >
+                        <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[#17294F] text-white shrink-0" aria-hidden="true">
+                          {copiedContact === "Phone" ? <Check size={12} className="text-green-400" /> : <Phone size={12} />}
+                        </span>
+                        <span className="truncate">{listing.host.phone}</span>
+                        {copiedContact === "Phone" && <span className="text-[10px] font-bold text-green-600">Copied</span>}
+                      </a>
+                    )}
+                    {hostSocials.length > 0 && (
+                      <div className="flex items-center gap-1.5 mt-1.5">
+                        {hostSocials.map(({ label, href, Icon }) => (
+                          <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Landlord on ${label}`} className="flex items-center justify-center w-7 h-7 rounded-full bg-white border border-neutral-200 text-[#17294F] hover:text-[#2252D6] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]">
+                            <Icon size={14} aria-hidden="true" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+
               {/* Landlord Profile */}
               {listing.host && (
                 <div className="bg-white rounded-[1.5rem] p-6 shadow-[0_4px_30px_rgba(0,0,0,0.04)] border border-neutral-100">
@@ -525,7 +586,7 @@ export default function ListingDetail() {
                         `/landlord/profile/${encodeURIComponent(listing.host!.name)}`,
                       )
                     }
-                    className="flex items-center gap-3 mb-5 cursor-pointer hover:bg-neutral-50 -mx-2 px-2 py-1.5 rounded-xl transition-colors"
+                    className="flex items-center gap-3 cursor-pointer hover:bg-neutral-50 -mx-2 px-2 py-1.5 rounded-xl transition-colors"
                   >
                     {listing.host.image ? (
                       <img
@@ -548,42 +609,6 @@ export default function ListingDetail() {
                       </p>
                     </div>
                   </div>
-
-                  {listing.host.phone && (
-                    <div>
-                      <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-3">
-                        Contact
-                      </p>
-                      <div className="flex items-center gap-2 p-2 bg-neutral-50 rounded-lg">
-                        <Phone size={16} className="text-[#17294F]" />
-                        <span
-                          className="text-sm font-bold text-[#17294F] flex-1 cursor-pointer"
-                          onClick={() =>
-                            requireAuth(() => {
-                              window.location.href = `tel:${listing.host!.phone}`;
-                            })
-                          }
-                        >
-                          {listing.host.phone}
-                        </span>
-                        <button
-                          onClick={() =>
-                            requireAuth(() =>
-                              copyToClipboard(listing.host!.phone as string, "Phone"),
-                            )
-                          }
-                          className="p-1.5 bg-neutral-200 rounded-lg transition-colors text-[#17294F]"
-                          aria-label="Copy phone number"
-                        >
-                          {copiedContact === "Phone" ? (
-                            <Check size={14} className="text-green-500" />
-                          ) : (
-                            <Copy size={14} />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  )}
                 </div>
               )}
 

@@ -13,7 +13,8 @@ import {
 } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { Listing, TenantInfo } from "../types";
+import { Listing, TenantInfo, LandlordSocials } from "../types";
+import { isSafeSocialUrl } from "../components/tenantSchemas";
 import {
   Megaphone,
   GraduationCap,
@@ -59,6 +60,8 @@ import TenantProfileModal from "../components/TenantProfileModal";
 import { ItemsPopup } from "../components/ItemsPopup";
 import ListingCard from "../components/ListingCard";
 import RoommateCard from "../components/RoommateCard";
+import { ProfilePropertyCardSkeleton } from "../components/skeleton/ProfilePropertyCardSkeleton";
+import { SkeletonBox } from "../components/skeleton/SkeletonPrimitives";
 import { Roommate } from "../types";
 
 export default function Profile() {
@@ -101,7 +104,8 @@ export default function Profile() {
   ];
 
   const [myListings, setMyListings] = useState<Listing[]>([]);
-  const [loadingListings, setLoadingListings] = useState(false);
+  const [loadingListings, setLoadingListings] = useState(true);
+  const [loadingProfileData, setLoadingProfileData] = useState(true);
   const [editingListing, setEditingListing] = useState<Listing | null>(null);
 
   const [listingVisibility, setListingVisibility] = useState<
@@ -171,6 +175,27 @@ export default function Profile() {
   const [tempLocation, setTempLocation] = useState("");
   const [tempBio, setTempBio] = useState("");
   const [tempOccupation, setTempOccupation] = useState("");
+  const [profileSocials, setProfileSocials] = useState<
+    Record<keyof LandlordSocials, string>
+  >(() => {
+    const empty = { facebook: "", instagram: "", x: "", tiktok: "" };
+    try {
+      const saved = localStorage.getItem("user_profile_socials");
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<LandlordSocials>;
+        return {
+          facebook: parsed.facebook ?? "",
+          instagram: parsed.instagram ?? "",
+          x: parsed.x ?? "",
+          tiktok: parsed.tiktok ?? "",
+        };
+      }
+    } catch {
+      /* fall through to empty */
+    }
+    return empty;
+  });
+  const [tempSocials, setTempSocials] = useState(profileSocials);
 
   const handleOpenEditProfile = () => {
     setTempName(profileName);
@@ -178,11 +203,17 @@ export default function Profile() {
     setTempLocation(profileLocation);
     setTempBio(profileBio);
     setTempOccupation(profileOccupation);
+    setTempSocials({ ...profileSocials });
     setTempIsOnline(isOnline);
     setIsEditProfileOpen(true);
   };
 
   const handleSaveProfile = () => {
+    const socialValues = Object.values(tempSocials);
+    if (!socialValues.every((v) => isSafeSocialUrl(v))) {
+      showToast("Social links must be http:// or https:// URLs");
+      return;
+    }
     setProfileName(tempName);
     localStorage.setItem("user_profile_name", tempName);
     setProfileDetails(tempDetails);
@@ -190,6 +221,19 @@ export default function Profile() {
     setProfileBio(tempBio);
     setProfileOccupation(tempOccupation);
     localStorage.setItem("user_occupation", tempOccupation);
+    setProfileSocials(tempSocials);
+    localStorage.setItem("user_profile_socials", JSON.stringify(tempSocials));
+    if (user) {
+      void getSupabase()
+        .from("profiles")
+        .update({
+          facebook_url: tempSocials.facebook.trim() || null,
+          instagram_url: tempSocials.instagram.trim() || null,
+          x_url: tempSocials.x.trim() || null,
+          tiktok_url: tempSocials.tiktok.trim() || null,
+        })
+        .eq("id", user.id);
+    }
     setIsOnline(tempIsOnline);
     setIsEditProfileOpen(false);
   };
@@ -284,7 +328,9 @@ export default function Profile() {
           }
           const { data: myProfile } = await sb
             .from("profiles")
-            .select("full_name, avatar_url, bio")
+            .select(
+              "full_name, avatar_url, bio, facebook_url, instagram_url, x_url, tiktok_url",
+            )
             .eq("id", userData.user!.id)
             .maybeSingle();
           if (myProfile) {
@@ -296,11 +342,18 @@ export default function Profile() {
             if (myProfile.avatar_url) setProfileAvatar(myProfile.avatar_url);
             if (myProfile.bio && !localStorage.getItem("user_profile_bio"))
               setProfileBio(myProfile.bio);
+            setProfileSocials((prev) => ({
+              facebook: myProfile.facebook_url ?? prev.facebook,
+              instagram: myProfile.instagram_url ?? prev.instagram,
+              x: myProfile.x_url ?? prev.x,
+              tiktok: myProfile.tiktok_url ?? prev.tiktok,
+            }));
           }
         }
       } catch {
         /* empty */
       }
+      setLoadingProfileData(false);
     })();
   }, []);
 
@@ -707,9 +760,15 @@ export default function Profile() {
                 {stat.title}
               </h3>
               <div className="flex items-baseline gap-2 mt-auto">
-                <span className="text-3xl md:text-[40px] font-bold text-[#17294F] leading-none">
-                  {stat.count}
-                </span>
+                {isLandlord ? (
+                  loadingListings
+                ) : loadingProfileData ? (
+                  <SkeletonBox className="h-8 md:h-10 w-14 rounded-md animate-pulse" />
+                ) : (
+                  <span className="text-3xl md:text-[40px] font-bold text-[#17294F] leading-none">
+                    {stat.count}
+                  </span>
+                )}
                 <span className="text-sm md:text-base text-neutral-500 font-medium">
                   {stat.sub}
                 </span>
@@ -727,39 +786,7 @@ export default function Profile() {
 
         {isLandlord ? (
           loadingListings ? (
-            <div className="flex flex-col gap-6 mb-16">
-              {[1, 2].map((i) => (
-                <div
-                  key={`prop-skeleton-${i}`}
-                  className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mx-auto max-w-[340px] md:max-w-none w-full animate-pulse text-left"
-                >
-                  <div className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] bg-neutral-200 rounded-2xl md:rounded-[1.5rem] shrink-0" />
-                  <div className="flex-1 flex flex-col justify-between py-1 px-1 md:py-2 md:px-2 md:pr-4">
-                    <div>
-                      <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-4">
-                        <div className="h-7 bg-neutral-200 rounded-lg w-1/2" />
-                        <div className="h-6 bg-neutral-200 rounded-full w-24 shrink-0" />
-                      </div>
-                      <div className="h-4 bg-neutral-200 rounded-md w-1/3 mb-4" />
-                      <div className="flex flex-wrap items-center gap-3">
-                        <div className="h-6 bg-neutral-200 rounded-full w-12" />
-                        <div className="h-6 bg-neutral-200 rounded-full w-16" />
-                        <div className="h-6 bg-neutral-200 rounded-full w-16" />
-                      </div>
-                    </div>
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mt-8 md:mt-0 pt-4 border-t border-neutral-50 lg:border-none lg:pt-0">
-                      <div>
-                        <div className="h-8 bg-neutral-200 rounded-md w-28" />
-                      </div>
-                      <div className="flex gap-3 w-full md:w-auto">
-                        <div className="h-11 bg-neutral-200 rounded-full w-20" />
-                        <div className="h-11 bg-neutral-200 rounded-full w-32" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ProfilePropertyCardSkeleton withActions />
           ) : myListings.length === 0 ? (
             <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-10 md:p-14 text-center border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-16">
               <h3 className="text-xl font-bold text-neutral-900 mb-2">
@@ -969,6 +996,8 @@ export default function Profile() {
               )}
             </div>
           )
+        ) : loadingProfileData ? (
+          <ProfilePropertyCardSkeleton />
         ) : bookingListings.length === 0 ? (
           <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-10 md:p-14 text-center border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-16">
             <h3 className="text-xl font-bold text-neutral-900 mb-2">
@@ -1185,6 +1214,10 @@ export default function Profile() {
         tempBio={tempBio}
         tempIsOnline={tempIsOnline}
         tempOccupation={tempOccupation}
+        tempSocials={tempSocials}
+        onTempSocialsChange={(key, v) =>
+          setTempSocials((prev) => ({ ...prev, [key]: v }))
+        }
         onTempNameChange={setTempName}
         onTempDetailsChange={setTempDetails}
         onTempLocationChange={setTempLocation}

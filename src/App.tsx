@@ -33,8 +33,6 @@ import { LandlordProvider } from "./lib/LandlordContext";
 import { ToastProvider } from "./components/ToastProvider";
 import ErrorBoundary from "./components/errors/ErrorBoundary";
 import PageError from "./components/ui/ErrorScreen";
-import { AppLoader } from "./components/AppLoader";
-
 // --- Lazy loaded pages (code-split at build time) ---
 const Home = lazy(() => import("./pages/Home"));
 const ListingDetail = lazy(() => import("./pages/ListingDetail"));
@@ -49,8 +47,6 @@ const LandlordTenants = lazy(() => import("./pages/LandlordTenants"));
 const LandlordReviews = lazy(() => import("./pages/LandlordReviews"));
 const ToRate = lazy(() => import("./pages/ToRate"));
 const LandlordProfile = lazy(() => import("./pages/LandlordProfile"));
-
-// Suspense fallback while lazy chunks load: branded <AppLoader /> (mirrors index.html boot splash)
 
 function SkipLink() {
   return (
@@ -73,7 +69,7 @@ export default function App() {
               <SkipLink />
               <ScrollToTop />
               <ErrorBoundary fallback={<PageError />}>
-                <Suspense fallback={<AppLoader />}>
+                <Suspense fallback={null}>
                   <div id="main-content">
                     <Routes>
                       <Route path="/" element={<Home />} />

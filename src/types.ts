@@ -52,6 +52,13 @@ export interface Review {
   rating: number;
 }
 
+export interface LandlordSocials {
+  facebook?: string;
+  instagram?: string;
+  x?: string;
+  tiktok?: string;
+}
+
 export interface HostInfo {
   name: string;
   image: string;
@@ -62,6 +69,7 @@ export interface HostInfo {
   location: string;
   tenantCount?: number;
   phone?: string;
+  socials?: LandlordSocials;
 }
 
 export interface TenantInfo {

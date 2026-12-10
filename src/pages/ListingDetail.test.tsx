@@ -124,6 +124,37 @@ describe("ListingDetail landlord contact in price section", () => {
     expect(notPrevented).toBe(true);
   });
 
+  it("shows landlord social icons for provided profiles and drops unsafe URLs", () => {
+    hoisted.listing = {
+      ...listing,
+      host: {
+        ...listing.host!,
+        socials: {
+          facebook: "https://facebook.com/juandelacruz",
+          instagram: "https://instagram.com/juan.ph",
+          x: "javascript:alert(1)",
+          tiktok: "https://tiktok.com/@juan.ph",
+        },
+      },
+    };
+    renderPage();
+
+    const facebook = screen.getByRole("link", {
+      name: /landlord on facebook/i,
+    });
+    expect(facebook.getAttribute("href")).toBe(
+      "https://facebook.com/juandelacruz",
+    );
+    expect(facebook.getAttribute("target")).toBe("_blank");
+    expect(
+      screen.getByRole("link", { name: /landlord on instagram/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /landlord on tiktok/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /landlord on x/i })).toBeNull();
+  });
+
   it("requires auth before dialling or copying when signed out", () => {
     hoisted.user = null;
     renderPage();

@@ -3,20 +3,25 @@
 // @behavior: Fetches all listings, filters by host.name from URL param, computes tenant counts per listing
 // @dependencies: react-router-dom, lucide-react, getListings, Listing type, HostInfo type
 
-import React, { useEffect, useState, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Star, BadgeCheck, Users, MapPin } from 'lucide-react';
-import { Listing, HostInfo } from '../types';
-import { getListings } from '../lib/api/listings';
-import { getSupabase } from '../lib/supabaseClient';
+import React, { useEffect, useState, useMemo } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { ArrowLeft, Star, BadgeCheck, Users, MapPin } from "lucide-react";
+import { Listing, HostInfo } from "../types";
+import { getListings } from "../lib/api/listings";
+import { getSupabase } from "../lib/supabaseClient";
 
 function hostingDuration(createdAt: string | null | undefined): string {
-  if (!createdAt) return '';
-  const months = Math.max(0, Math.floor((Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60 * 24 * 30)));
-  if (months < 1) return '';
-  if (months < 12) return `${months} month${months === 1 ? '' : 's'}`;
+  if (!createdAt) return "";
+  const months = Math.max(
+    0,
+    Math.floor(
+      (Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60 * 24 * 30),
+    ),
+  );
+  if (months < 1) return "";
+  if (months < 12) return `${months} month${months === 1 ? "" : "s"}`;
   const years = Math.floor(months / 12);
-  return `${years} year${years === 1 ? '' : 's'}`;
+  return `${years} year${years === 1 ? "" : "s"}`;
 }
 
 interface HostRow {
@@ -26,7 +31,9 @@ interface HostRow {
   is_verified: boolean;
   created_at: string;
 }
-import ListingCard from '../components/ListingCard';
+import ListingCard from "../components/ListingCard";
+import { LandlordProfileSkeleton } from "../components/skeleton/LandlordProfileSkeleton";
+import { SkeletonBox } from "../components/skeleton/SkeletonPrimitives";
 
 export default function LandlordProfile() {
   const { name } = useParams<{ name: string }>();
@@ -35,10 +42,14 @@ export default function LandlordProfile() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [hostRow, setHostRow] = useState<HostRow | null>(null);
-  const [tenantCountsMap, setTenantCountsMap] = useState<Record<string, number>>({});
+  const [tenantCountsMap, setTenantCountsMap] = useState<
+    Record<string, number>
+  >({});
 
   useEffect(() => {
-    document.title = name ? `${decodeURIComponent(name)} | CITADEL` : 'Landlord | CITADEL';
+    document.title = name
+      ? `${decodeURIComponent(name)} | CITADEL`
+      : "Landlord | CITADEL";
   }, [name]);
 
   useEffect(() => {
@@ -50,9 +61,9 @@ export default function LandlordProfile() {
     (async () => {
       const sb = getSupabase();
       const { data: profile } = await sb
-        .from('public_profiles')
-        .select('id, full_name, avatar_url, is_verified, created_at')
-        .eq('full_name', decodedName)
+        .from("public_profiles")
+        .select("id, full_name, avatar_url, is_verified, created_at")
+        .eq("full_name", decodedName)
         .maybeSingle();
       if (!profile) {
         setNotFound(true);
@@ -60,17 +71,28 @@ export default function LandlordProfile() {
         return;
       }
       setHostRow(profile as HostRow);
-      const { data: myProps } = await sb.from('properties').select('id').eq('owner_id', profile.id);
+      const { data: myProps } = await sb
+        .from("properties")
+        .select("id")
+        .eq("owner_id", profile.id);
       const myIds = new Set((myProps ?? []).map((x: any) => x.id));
       const { data } = await getListings();
       const filtered = (data || []).filter((l) => myIds.has(l.id));
       setListings(filtered);
       if (myIds.size > 0) {
-        const { data: rooms } = await sb.from('rooms').select('id, property_id').in('property_id', [...myIds]);
-        const roomToProperty = new Map((rooms ?? []).map((r: any) => [r.id, r.property_id]));
+        const { data: rooms } = await sb
+          .from("rooms")
+          .select("id, property_id")
+          .in("property_id", [...myIds]);
+        const roomToProperty = new Map(
+          (rooms ?? []).map((r: any) => [r.id, r.property_id]),
+        );
         const roomIds = (rooms ?? []).map((r: any) => r.id);
         if (roomIds.length > 0) {
-          const { data: bookings } = await sb.from('bookings').select('room_id').in('room_id', roomIds);
+          const { data: bookings } = await sb
+            .from("bookings")
+            .select("room_id")
+            .in("room_id", roomIds);
           const counts: Record<string, number> = {};
           for (const b of bookings ?? []) {
             const pid = roomToProperty.get(b.room_id);
@@ -100,12 +122,12 @@ export default function LandlordProfile() {
     );
     return {
       name: hostRow.full_name,
-      image: hostRow.avatar_url ?? '',
+      image: hostRow.avatar_url ?? "",
       reviews: totalReviews,
       rating,
       hostingDuration: hostingDuration(hostRow.created_at),
-      work: '',
-      location: '',
+      work: "",
+      location: "",
       tenantCount: totalTenants,
     } satisfies HostInfo;
   }, [hostRow, listings, tenantCountsMap]);
@@ -124,45 +146,15 @@ export default function LandlordProfile() {
               className="flex items-center gap-2 text-neutral-900 transition-colors"
             >
               <ArrowLeft size={24} />
-              <span className="font-semibold text-sm hidden sm:block">Back</span>
+              <span className="font-semibold text-sm hidden sm:block">
+                Back
+              </span>
             </button>
-            <div className="h-6 bg-neutral-200 rounded-lg w-48 animate-pulse" />
+            <SkeletonBox className="h-6 rounded-lg w-48 animate-pulse" />
           </div>
         </div>
         <div className="flex-1 overflow-y-auto">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            {/* Hero skeleton */}
-            <div className="bg-white rounded-2xl p-6 md:p-8 mb-6 animate-pulse">
-              <div className="flex items-center gap-5 mb-8">
-                <div className="w-20 h-20 rounded-full bg-neutral-200" />
-                <div>
-                  <div className="h-6 bg-neutral-200 rounded w-40 mb-2" />
-                  <div className="h-4 bg-neutral-200 rounded w-16" />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-                {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="flex flex-col gap-2">
-                    <div className="h-7 bg-neutral-200 rounded w-12" />
-                    <div className="h-3 bg-neutral-200 rounded w-16" />
-                  </div>
-                ))}
-              </div>
-            </div>
-            {/* Cards skeleton */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="bg-white rounded-2xl overflow-hidden animate-pulse">
-                  <div className="aspect-[4/3] bg-neutral-200" />
-                  <div className="p-4 space-y-3">
-                    <div className="h-5 bg-neutral-200 rounded w-3/4" />
-                    <div className="h-3 bg-neutral-200 rounded w-1/2" />
-                    <div className="h-4 bg-neutral-200 rounded w-1/3" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <LandlordProfileSkeleton />
         </div>
       </div>
     );
@@ -179,15 +171,21 @@ export default function LandlordProfile() {
             >
               <ArrowLeft size={20} />
             </button>
-            <h1 className="text-xl font-bold text-neutral-900">Landlord Profile</h1>
+            <h1 className="text-xl font-bold text-neutral-900">
+              Landlord Profile
+            </h1>
           </div>
         </div>
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
-            <p className="text-neutral-500 text-lg font-medium mb-2">Landlord not found</p>
-            <p className="text-neutral-400 text-sm mb-6">This landlord doesn't have any listings yet.</p>
+            <p className="text-neutral-500 text-lg font-medium mb-2">
+              Landlord not found
+            </p>
+            <p className="text-neutral-400 text-sm mb-6">
+              This landlord doesn't have any listings yet.
+            </p>
             <button
-              onClick={() => navigate('/')}
+              onClick={() => navigate("/")}
               className="px-6 py-2.5 bg-[#17294F] text-white rounded-xl font-bold text-sm hover:bg-[#1e3466] transition-colors"
             >
               Go back home
@@ -276,26 +274,43 @@ export default function LandlordProfile() {
           <div className="bg-white rounded-2xl p-5 sm:p-6 mb-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-50">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
               <div className="flex flex-col">
-                <span className="font-bold text-xl text-[#17294F]">{hostInfo.reviews}</span>
-                <span className="text-xs font-semibold text-neutral-400 mt-1 uppercase tracking-wider">Reviews</span>
+                <span className="font-bold text-xl text-[#17294F]">
+                  {hostInfo.reviews}
+                </span>
+                <span className="text-xs font-semibold text-neutral-400 mt-1 uppercase tracking-wider">
+                  Reviews
+                </span>
               </div>
               <div className="flex flex-col sm:border-l border-neutral-100 sm:pl-6 pt-4 sm:pt-0">
                 <span className="font-bold text-xl text-[#17294F] flex items-center gap-1">
-                  {hostInfo.rating} <Star size={14} className="fill-[#17294F] text-[#17294F] pb-0.5" />
+                  {hostInfo.rating}{" "}
+                  <Star
+                    size={14}
+                    className="fill-[#17294F] text-[#17294F] pb-0.5"
+                  />
                 </span>
-                <span className="text-xs font-semibold text-neutral-400 mt-1 uppercase tracking-wider">Rating</span>
+                <span className="text-xs font-semibold text-neutral-400 mt-1 uppercase tracking-wider">
+                  Rating
+                </span>
               </div>
               {hostInfo.hostingDuration && (
                 <div className="flex flex-col sm:border-l border-neutral-100 sm:pl-6 pt-4 sm:pt-0">
-                  <span className="font-bold text-xl text-[#17294F]">{hostInfo.hostingDuration.split(' ')[0]}</span>
+                  <span className="font-bold text-xl text-[#17294F]">
+                    {hostInfo.hostingDuration.split(" ")[0]}
+                  </span>
                   <span className="text-xs font-semibold text-neutral-400 mt-1 uppercase tracking-wider">
-                    {hostInfo.hostingDuration.split(' ').slice(1).join(' ')} hosting
+                    {hostInfo.hostingDuration.split(" ").slice(1).join(" ")}{" "}
+                    hosting
                   </span>
                 </div>
               )}
               <div className="flex flex-col sm:border-l border-neutral-100 sm:pl-6 pt-4 sm:pt-0">
-                <span className="font-bold text-xl text-[#17294F]">{totalTenants}</span>
-                <span className="text-xs font-semibold text-neutral-400 mt-1 uppercase tracking-wider">Tenants</span>
+                <span className="font-bold text-xl text-[#17294F]">
+                  {totalTenants}
+                </span>
+                <span className="text-xs font-semibold text-neutral-400 mt-1 uppercase tracking-wider">
+                  Tenants
+                </span>
               </div>
             </div>
           </div>
@@ -304,7 +319,10 @@ export default function LandlordProfile() {
           <div>
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-bold text-[#17294F]">
-                Listings <span className="text-neutral-400 font-normal text-sm">({listings.length})</span>
+                Listings{" "}
+                <span className="text-neutral-400 font-normal text-sm">
+                  ({listings.length})
+                </span>
               </h3>
             </div>
 
@@ -321,7 +339,7 @@ export default function LandlordProfile() {
                     <div className="absolute bottom-5 left-5 z-10 flex items-center gap-1.5 bg-white/95 backdrop-blur-sm px-2.5 py-1.5 rounded-full shadow-sm border border-neutral-100">
                       <Users size={12} className="text-[#2252D6]" />
                       <span className="text-[11px] font-bold text-[#17294F]">
-                        {tenantCount} {tenantCount === 1 ? 'tenant' : 'tenants'}
+                        {tenantCount} {tenantCount === 1 ? "tenant" : "tenants"}
                       </span>
                     </div>
                   </div>

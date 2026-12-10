@@ -4,14 +4,58 @@
 // @behavior: Fields: full name, school/age/gender, location, bio/quote, online toggle
 // @dependencies: motion, lucide-react
 
+import {
+  Edit2,
+  GraduationCap,
+  MapPin,
+  Briefcase,
+  Clock,
+  X,
+  Facebook,
+  Instagram,
+  Twitter,
+  Music2,
+} from "lucide-react";
+import { FocusTrap } from "../ui/FocusTrap";
+import type { LandlordSocials } from "../../types";
 
-import { Edit2, GraduationCap, MapPin, Briefcase, Clock, X } from 'lucide-react';
-import { FocusTrap } from '../ui/FocusTrap';
+type SocialKey = keyof LandlordSocials;
+const socialFields: {
+  key: SocialKey;
+  label: string;
+  icon: typeof Facebook;
+  placeholder: string;
+}[] = [
+  {
+    key: "facebook",
+    label: "Facebook",
+    icon: Facebook,
+    placeholder: "https://facebook.com/username",
+  },
+  {
+    key: "instagram",
+    label: "Instagram",
+    icon: Instagram,
+    placeholder: "https://instagram.com/username",
+  },
+  {
+    key: "x",
+    label: "X (Twitter)",
+    icon: Twitter,
+    placeholder: "https://x.com/username",
+  },
+  {
+    key: "tiktok",
+    label: "TikTok",
+    icon: Music2,
+    placeholder: "https://tiktok.com/@username",
+  },
+];
 
 const occupationOptions = [
-  { value: 'student', label: 'Student', icon: GraduationCap },
-  { value: 'professional', label: 'Professional', icon: Briefcase },
-  { value: 'working-student', label: 'Working Student', icon: Clock },
+  { value: "student", label: "Student", icon: GraduationCap },
+  { value: "professional", label: "Professional", icon: Briefcase },
+  { value: "working-student", label: "Working Student", icon: Clock },
 ] as const;
 
 interface Props {
@@ -23,6 +67,8 @@ interface Props {
   tempBio: string;
   tempIsOnline: boolean;
   tempOccupation: string;
+  tempSocials: Record<SocialKey, string>;
+  onTempSocialsChange: (key: SocialKey, v: string) => void;
   onTempNameChange: (v: string) => void;
   onTempDetailsChange: (v: string) => void;
   onTempLocationChange: (v: string) => void;
@@ -33,10 +79,23 @@ interface Props {
 }
 
 export default function EditProfileModal({
-  isOpen, onClose,
-  tempName, tempDetails, tempLocation, tempBio, tempIsOnline, tempOccupation,
-  onTempNameChange, onTempDetailsChange, onTempLocationChange, onTempBioChange,
-  onTempIsOnlineChange, onTempOccupationChange, onSave,
+  isOpen,
+  onClose,
+  tempName,
+  tempDetails,
+  tempLocation,
+  tempBio,
+  tempIsOnline,
+  tempOccupation,
+  tempSocials,
+  onTempSocialsChange,
+  onTempNameChange,
+  onTempDetailsChange,
+  onTempLocationChange,
+  onTempBioChange,
+  onTempIsOnlineChange,
+  onTempOccupationChange,
+  onSave,
 }: Props) {
   if (!isOpen) return null;
 
@@ -57,8 +116,12 @@ export default function EditProfileModal({
               <Edit2 size={20} />
             </div>
             <div className="text-left">
-              <h2 className="text-xl font-bold text-neutral-900">Edit Profile Text</h2>
-              <p className="text-xs text-neutral-500 font-medium">Update your public student card & description</p>
+              <h2 className="text-xl font-bold text-neutral-900">
+                Edit Profile Text
+              </h2>
+              <p className="text-xs text-neutral-500 font-medium">
+                Update your public student card & description
+              </p>
             </div>
           </div>
           <button
@@ -71,7 +134,9 @@ export default function EditProfileModal({
 
         <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto">
           <div className="space-y-1.5 text-left">
-            <label className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">Full Name</label>
+            <label className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">
+              Full Name
+            </label>
             <input
               type="text"
               value={tempName}
@@ -83,7 +148,9 @@ export default function EditProfileModal({
           </div>
 
           <div className="space-y-1.5 text-left">
-            <label className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">Gender</label>
+            <label className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">
+              Gender
+            </label>
             <div className="relative">
               <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400">
                 <GraduationCap size={18} />
@@ -99,7 +166,9 @@ export default function EditProfileModal({
           </div>
 
           <div className="space-y-1.5 text-left">
-            <label className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">Living Location</label>
+            <label className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">
+              Living Location
+            </label>
             <div className="relative">
               <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400">
                 <MapPin size={18} />
@@ -115,25 +184,33 @@ export default function EditProfileModal({
           </div>
 
           <div className="space-y-1.5 text-left">
-            <label className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">Occupation</label>
+            <label className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">
+              Occupation
+            </label>
             <div className="relative">
               <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400">
-                {occupationOptions.find(o => o.value === tempOccupation)?.icon({ size: 18 }) || <Briefcase size={18} />}
+                {occupationOptions
+                  .find((o) => o.value === tempOccupation)
+                  ?.icon({ size: 18 }) || <Briefcase size={18} />}
               </div>
               <select
                 value={tempOccupation}
                 onChange={(e) => onTempOccupationChange(e.target.value)}
                 className="w-full pl-11 pr-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2252D6] focus:border-transparent transition-all bg-neutral-50 focus:bg-white text-base font-medium text-neutral-800 appearance-none cursor-pointer"
               >
-                {occupationOptions.map(opt => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                {occupationOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
                 ))}
               </select>
             </div>
           </div>
 
           <div className="space-y-1.5 text-left">
-            <label className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">Quote / Bio text</label>
+            <label className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">
+              Quote / Bio text
+            </label>
             <textarea
               rows={4}
               value={tempBio}
@@ -143,18 +220,54 @@ export default function EditProfileModal({
             />
           </div>
 
+          <div className="space-y-3 text-left">
+            <span className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">
+              Social Links
+            </span>
+            <p className="text-xs text-neutral-500 font-medium -mt-1">
+              Shown as icons on your listings. Leave blank to hide.
+            </p>
+            {socialFields.map(({ key, label, icon: Icon, placeholder }) => (
+              <div key={key} className="space-y-1.5">
+                <label
+                  htmlFor={`social-${key}`}
+                  className="text-xs font-bold text-[#17294F] uppercase tracking-wider block"
+                >
+                  {label}
+                </label>
+                <div className="relative">
+                  <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400">
+                    <Icon size={18} />
+                  </div>
+                  <input
+                    id={`social-${key}`}
+                    type="url"
+                    value={tempSocials[key]}
+                    onChange={(e) => onTempSocialsChange(key, e.target.value)}
+                    placeholder={placeholder}
+                    className="w-full pl-11 pr-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2252D6] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
           <div className="flex items-center justify-between p-4 border border-neutral-200 rounded-2xl bg-neutral-100/70 transition-all text-left">
             <div>
-              <span className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">Online Status</span>
-              <p className="text-xs text-neutral-500 font-medium mt-0.5">Show roommates whether you are currently active</p>
+              <span className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">
+                Online Status
+              </span>
+              <p className="text-xs text-neutral-500 font-medium mt-0.5">
+                Show roommates whether you are currently active
+              </p>
             </div>
             <button
               type="button"
               onClick={() => onTempIsOnlineChange(!tempIsOnline)}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${tempIsOnline ? 'bg-emerald-500' : 'bg-neutral-300'}`}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${tempIsOnline ? "bg-emerald-500" : "bg-neutral-300"}`}
             >
               <span
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${tempIsOnline ? 'translate-x-5' : 'translate-x-0'}`}
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${tempIsOnline ? "translate-x-5" : "translate-x-0"}`}
               />
             </button>
           </div>

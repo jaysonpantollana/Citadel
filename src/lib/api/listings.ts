@@ -4,6 +4,10 @@
 import { Listing } from "../../types";
 import type { PropertyCard, PropertyType } from "../../types/db";
 import { getSupabase, storageUrl } from "../supabaseClient";
+import { isSafeSocialUrl } from "../../components/tenantSchemas";
+
+const socialUrl = (url?: string | null) =>
+  url && isSafeSocialUrl(url) ? url : undefined;
 
 const CATEGORY_LABEL: Record<PropertyType, string> = {
   boarding_house: "Boarding House",
@@ -127,7 +131,9 @@ export async function getListing(id: string) {
     const [ownerRes, bookingsRes] = await Promise.all([
       sb
         .from("profiles")
-        .select("full_name, avatar_url, phone, created_at")
+        .select(
+          "full_name, avatar_url, phone, created_at, facebook_url, instagram_url, x_url, tiktok_url",
+        )
         .eq("id", p.owner_id)
         .maybeSingle(),
       roomIds.length
@@ -194,6 +200,12 @@ export async function getListing(id: string) {
             location: "",
             tenantCount: tenantBookings.length,
             phone: owner.phone ?? undefined,
+            socials: {
+              facebook: socialUrl(owner.facebook_url),
+              instagram: socialUrl(owner.instagram_url),
+              x: socialUrl(owner.x_url),
+              tiktok: socialUrl(owner.tiktok_url),
+            },
           }
         : undefined,
       tenants: tenantBookings.map((b) => ({
