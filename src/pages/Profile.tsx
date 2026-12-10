@@ -32,6 +32,7 @@ import {
   MessageSquare,
   Briefcase,
   Clock,
+  KeyRound,
 } from "lucide-react";
 import BottomNav from "../components/BottomNav";
 import Footer from "../components/Footer";
@@ -481,69 +482,98 @@ export default function Profile() {
             />
             <button
               onClick={handleOpenEditProfile}
-              className="absolute top-4 right-4 z-20 bg-white/15 backdrop-blur-md border border-white/25 p-2 rounded-full hover:bg-white/25 transition cursor-pointer"
+              aria-label="Edit profile details"
+              className="absolute top-4 right-4 z-20 bg-white/15 backdrop-blur-md border border-white/25 p-2 rounded-full hover:bg-white/25 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               title="Edit Profile Details"
             >
               <MoreVertical className="w-5 h-5 text-white" />
             </button>
-            <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-6 mb-6">
+            <div className="relative z-10 flex items-center gap-5">
               <div className="relative shrink-0">
                 <img
                   src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200"
                   alt="Profile"
-                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover bg-white shadow-[0_10px_30px_rgba(0,0,0,0.45)] ring-2 ring-white/60"
+                  className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full object-cover bg-white shadow-[0_10px_30px_rgba(0,0,0,0.45)] ring-2 ring-white/60"
                 />
                 <div
+                  aria-hidden="true"
                   className={`absolute bottom-0.5 right-0.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full border-[3px] border-[#161616] ${
                     isOnline ? "bg-emerald-500" : "bg-neutral-400"
                   } shadow-lg transition-colors duration-300`}
-                  title={isOnline ? "Online" : "Offline"}
                 />
+                <span className="sr-only">
+                  {isOnline ? "Online" : "Offline"}
+                </span>
               </div>
-              <div className="flex-1 text-center">
-                <div className="flex items-center justify-center gap-3">
-                  <h1 className="text-2xl md:text-[28px] font-bold tracking-tight text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.45)]">
-                    {profileName || "Your Name"}
-                  </h1>
-                </div>
-                <div className="flex items-center justify-center gap-2 mt-2 text-sm text-white/90">
-                  <GraduationCap className="w-4 h-4 shrink-0 text-white" />
-                  <span>{isLandlord ? "Landlord" : "Tenant"}</span>
-                </div>
-                <div className="flex items-center justify-center gap-2 mt-3 text-sm text-white/90">
-                  <GraduationCap className="w-4 h-4 shrink-0 text-white" />
+              <div className="flex-1 min-w-0 text-left">
+                <h1 className="text-2xl md:text-[28px] leading-tight font-bold tracking-tight text-white break-words [text-shadow:0_1px_4px_rgba(0,0,0,0.45)]">
+                  {profileName || "Your Name"}
+                </h1>
+                <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-white/85">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-white">
+                    {isLandlord ? (
+                      <Building
+                        className="w-4 h-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <KeyRound
+                        className="w-4 h-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {isLandlord ? "Landlord" : "Tenant"}
+                  </span>
+                  <span aria-hidden="true" className="text-white/50">
+                    ·
+                  </span>
                   <span>{profileDetails}</span>
-                </div>
-                {occupationLabel && (
-                  <div className="flex items-center justify-center gap-2 mt-1.5 text-sm text-white/90">
-                    {(() => {
-                      const Icon = occupationIcon;
-                      return <Icon className="w-4 h-4 shrink-0 text-white" />;
-                    })()}
-                    <span>{occupationLabel}</span>
-                  </div>
-                )}
-                <div className="flex items-center justify-center gap-2 mt-1.5 text-sm text-white/90">
-                  <MapPin className="w-4 h-4 shrink-0 text-white" />
-                  <span>{profileLocation}</span>
+                  {occupationLabel && (
+                    <>
+                      <span aria-hidden="true" className="text-white/50">
+                        ·
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        {(() => {
+                          const Icon = occupationIcon;
+                          return (
+                            <Icon
+                              className="w-4 h-4 shrink-0"
+                              aria-hidden="true"
+                            />
+                          );
+                        })()}
+                        {occupationLabel}
+                      </span>
+                    </>
+                  )}
+                  <span aria-hidden="true" className="text-white/50">
+                    ·
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    {profileLocation}
+                  </span>
                 </div>
               </div>
             </div>
             {!isLandlord && (
-              <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 pt-2">
+              <div className="relative z-10 mt-4 flex flex-wrap items-center gap-2">
                 {profileTags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-4 py-1.5 rounded-full border border-white/30 text-base md:text-xs font-semibold text-white bg-white/10 backdrop-blur-md hover:bg-white/15 transition cursor-default group relative"
+                    className="px-3 py-1.5 rounded-full border border-white/25 text-xs font-medium text-white bg-white/10 backdrop-blur-md hover:bg-white/15 transition cursor-default group relative"
                   >
                     {tag}
                     <button
+                      type="button"
+                      aria-label={`Remove tag ${tag}`}
                       onClick={() =>
                         setProfileTags(profileTags.filter((t) => t !== tag))
                       }
-                      className="absolute -top-1 -right-1 bg-neutral-800 text-white rounded-full w-4 h-4 flex items-center justify-center opacity-0 transition-opacity"
+                      className="absolute -top-1 -right-1 bg-neutral-800 text-white rounded-full w-4 h-4 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
                     >
-                      <X size={10} />
+                      <X size={10} aria-hidden="true" />
                     </button>
                   </span>
                 ))}
@@ -577,35 +607,42 @@ export default function Profile() {
                         setNewTagInput("");
                         setIsEditingTags(false);
                       }}
-                      placeholder="Add tag..."
-                      className="px-4 py-1.5 rounded-full border border-white/40 text-base md:text-xs font-semibold bg-white/15 backdrop-blur-md text-white outline-none w-24 placeholder:text-white/50 focus:border-white/70 transition"
+                      placeholder="Add tag…"
+                      aria-label="New tag"
+                      className="px-3 py-1.5 rounded-full border border-white/40 text-base md:text-xs font-medium bg-white/15 backdrop-blur-md text-white outline-none w-24 placeholder:text-white/50 focus:border-white/70 focus-visible:ring-2 focus-visible:ring-white/70 transition"
                     />
                   </form>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => setIsEditingTags(true)}
-                    className="px-4 py-1.5 rounded-full border border-white/50 border-dashed text-base md:text-xs font-semibold bg-white/10 backdrop-blur-md text-white hover:bg-white/20 transition cursor-pointer"
+                    className="px-3 py-1.5 rounded-full border border-dashed border-white/40 text-xs font-medium bg-transparent text-white/80 hover:bg-white/10 hover:text-white transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     + Add tag
                   </button>
                 )}
               </div>
             )}
-            {/* Bio / Quote — inside the profile card */}
+            {/* Bio / Quote — plain text under a divider, no inner pill */}
             {!isLandlord && (
-              <div className="relative z-10 mt-4 pt-4 border-t border-white/25">
-                <div
-                  className="relative cursor-pointer bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/15 p-3 rounded-xl transition text-center"
+              <div className="relative z-10 mt-5 pt-5 border-t border-white/20">
+                <button
+                  type="button"
+                  className="group relative block w-full max-w-2xl text-left cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   onClick={handleOpenEditProfile}
                   title="Edit Quote/Bio"
+                  aria-label="Edit quote and bio"
                 >
-                  <span className="italic text-sm md:text-base leading-relaxed text-white/90">
+                  <span className="block text-[15px] leading-relaxed text-white/90 italic">
                     {profileBio}
                   </span>
-                  <button className="absolute -top-4 right-0 opacity-0 transition p-1 bg-white/20 rounded-full cursor-pointer md:block hidden">
-                    <Edit2 size={16} className="text-white" />
-                  </button>
-                </div>
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-1 right-0 hidden text-white/70 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 md:block"
+                  >
+                    <Edit2 size={14} />
+                  </span>
+                </button>
               </div>
             )}
           </div>

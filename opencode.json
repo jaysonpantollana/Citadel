@@ -1,9 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugin": [
-    "./.opencode/plugins/ponytail.mjs",
-    "./.opencode/plugins",
-    "./.opencode/plugins/pensyve",
+  "plugins": [
     "compound-engineering@git+https://github.com/EveryInc/compound-engineering-plugin.git",
     "opencode-skills-collection@latest",
     "superpowers@git+https://github.com/obra/superpowers.git"
@@ -17,23 +14,15 @@
       "command": ["npx", "-y", "@playwright/mcp@latest"],
       "enabled": true
     },
-    "pensyve": {
-      "type": "http",
-      "url": "https://mcp.pensyve.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${PENSYVE_API_KEY}"
-      },
-      "enabled": true
-    },
-    "figma": {
-      "type": "http",
-      "url": "https://mcp.figma.com/mcp",
-      "headers": {
-        "Authorization": "Bearer ${FIGMA_TOKEN}"
-      },
-      "enabled": true
-    },
     "servers": {
+      "figma": {
+        "type": "remote",
+        "url": "https://mcp.figma.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${FIGMA_TOKEN}"
+        },
+        "enabled": false
+      },
       "github": {
         "type": "remote",
         "url": "https://api.githubcopilot.com/mcp/",
