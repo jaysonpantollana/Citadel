@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { WELCOME_GREETINGS, writeDurationMs } from "./greetings";
 import { HandwrittenText } from "./HandwrittenText";
+import { BubbleBackground } from "@/components/animate-ui/backgrounds/bubble";
 
 type Phase = "logo" | "writing" | "holding" | "waiting" | "fading" | "exiting";
 
@@ -113,23 +114,30 @@ export function WelcomeSplash({ ready, onDone }: WelcomeSplashProps) {
       className={`fixed inset-0 z-[200] flex flex-col items-center justify-center px-6 transition-opacity duration-500 ${
         phase === "exiting" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
-      style={{ background: "var(--splash-bg)" }}
+      style={{ background: "var(--splash-bg-grad, var(--splash-bg))" }}
     >
       <span className="sr-only">Loading…</span>
 
+      {/* Living aurora: drifting gradient bubbles, one follows the pointer */}
+      <BubbleBackground
+        interactive
+        className="inset-0"
+        style={{ position: "absolute", background: "transparent" }}
+      />
+
       {/* Logo mark — large, quiet; fades/scales in before the first greeting writes */}
-      <div className="animate-[splash-in_0.5s_ease-out_both]">
+      <div className="relative z-10 -mb-16 animate-[splash-in_0.5s_ease-out_both] md:-mb-24">
         <img
           src="/citadel Logo.png"
           alt="CITADEL Logo"
           fetchPriority="high"
           referrerPolicy="no-referrer"
-          className="h-44 w-44 object-contain md:h-52 md:w-52"
+          className="h-72 w-72 object-contain md:h-96 md:w-96"
         />
       </div>
 
       {/* Greeting — handwriting (or simple fade under reduced motion) */}
-      <div className="mt-10 flex min-h-[180px] w-full max-w-4xl items-center justify-center md:min-h-[220px]">
+      <div className="relative z-10 mt-4 flex min-h-[150px] w-full max-w-4xl items-center justify-center md:min-h-[170px]">
         <div
           className="w-full transition-opacity duration-200"
           style={{ opacity: greetingVisible ? 1 : 0 }}
@@ -139,10 +147,14 @@ export function WelcomeSplash({ ready, onDone }: WelcomeSplashProps) {
             (reducedMotion ? (
               <p
                 lang={greeting.lang}
-                className="animate-[splash-in_0.4s_ease-out_both] text-center text-5xl font-bold md:text-8xl"
+                className="animate-[splash-in_0.4s_ease-out_both] text-center text-6xl font-normal md:text-8xl"
                 style={{
-                  fontFamily: "'Caveat', 'Segoe Script', cursive",
-                  color: "var(--splash-ink)",
+                  fontFamily: "'Pacifico', 'Segoe Script', cursive",
+                  backgroundImage:
+                    "linear-gradient(90deg, #f43f8f 0%, #ff2d55 16%, #ff6a00 32%, #ff9500 46%, #ffcc02 58%, #b8e62e 68%, #34c759 79%, #00c7be 90%, #0a84ff 100%)",
+                  WebkitBackgroundClip: "text",
+                  backgroundClip: "text",
+                  color: "transparent",
                 }}
               >
                 {greeting.text}
@@ -162,7 +174,7 @@ export function WelcomeSplash({ ready, onDone }: WelcomeSplashProps) {
         type="button"
         onClick={handleSkip}
         aria-label="Skip welcome intro"
-        className="splash-skip absolute right-6 bottom-6 flex min-h-11 items-center px-3 text-[15px] font-medium md:right-10"
+        className="splash-skip absolute right-6 bottom-6 z-10 flex min-h-11 items-center px-3 text-[15px] font-medium md:right-10"
       >
         Skip
       </button>

@@ -10,7 +10,7 @@ export function AppLoader() {
       role="status"
       aria-label="Loading CITADEL"
       className="min-h-dvh flex items-center justify-center px-6"
-      style={{ background: "var(--splash-bg)" }}
+      style={{ background: "var(--splash-bg-grad, var(--splash-bg))" }}
     >
       <span className="sr-only">Loading…</span>
       <div className="flex flex-col items-center text-center animate-[splash-in_0.45s_ease-out_both]">
@@ -19,7 +19,7 @@ export function AppLoader() {
           alt="CITADEL Logo"
           fetchPriority="high"
           referrerPolicy="no-referrer"
-          className="h-44 w-44 object-contain md:h-52 md:w-52"
+          className="h-72 w-72 object-contain md:h-96 md:w-96"
         />
 
         <div

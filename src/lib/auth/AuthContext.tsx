@@ -105,6 +105,9 @@ function toAuthError(err: unknown): AuthError {
   if (err instanceof AuthOperationError) {
     return { code: err.code, message: err.message };
   }
+  if (err instanceof Error && /not configured/i.test(err.message)) {
+    return { code: "unknown", message: err.message };
+  }
   return {
     code: "unknown",
     message: "Something went wrong. Please try again.",

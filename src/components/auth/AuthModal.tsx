@@ -16,7 +16,7 @@ import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { X } from "lucide-react";
+import { ArrowRight, Mail, User, X } from "lucide-react";
 import { FocusTrap } from "../ui/FocusTrap";
 import {
   ErrorBanner,
@@ -210,14 +210,21 @@ export function AuthModal({
         <label htmlFor={signInEmailId} className={labelClass}>
           Email
         </label>
-        <input
-          id={signInEmailId}
-          type="email"
-          autoComplete="email"
-          placeholder="you@example.com"
-          className={fieldClass}
-          {...signInForm.register("email")}
-        />
+        <div className="relative">
+          <Mail
+            size={16}
+            aria-hidden="true"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
+          />
+          <input
+            id={signInEmailId}
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            className={`${fieldClass} pl-10`}
+            {...signInForm.register("email")}
+          />
+        </div>
         {signInForm.formState.errors.email && (
           <span className={fieldErrorClass}>
             {signInForm.formState.errors.email.message}
@@ -265,15 +272,22 @@ export function AuthModal({
         <label htmlFor={registerNameId} className={labelClass}>
           Full name
         </label>
-        <input
-          id={registerNameId}
-          type="text"
-          autoComplete="name"
-          placeholder="Juan dela Cruz"
-          required
-          className={fieldClass}
-          {...registerForm.register("fullName")}
-        />
+        <div className="relative">
+          <User
+            size={16}
+            aria-hidden="true"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
+          />
+          <input
+            id={registerNameId}
+            type="text"
+            autoComplete="name"
+            placeholder="Juan dela Cruz"
+            required
+            className={`${fieldClass} pl-10`}
+            {...registerForm.register("fullName")}
+          />
+        </div>
         {registerForm.formState.errors.fullName && (
           <span className={fieldErrorClass}>
             {registerForm.formState.errors.fullName.message}
@@ -285,15 +299,22 @@ export function AuthModal({
         <label htmlFor={registerEmailId} className={labelClass}>
           Email
         </label>
-        <input
-          id={registerEmailId}
-          type="email"
-          autoComplete="email"
-          placeholder="you@example.com"
-          required
-          className={fieldClass}
-          {...registerForm.register("email")}
-        />
+        <div className="relative">
+          <Mail
+            size={16}
+            aria-hidden="true"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
+          />
+          <input
+            id={registerEmailId}
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            required
+            className={`${fieldClass} pl-10`}
+            {...registerForm.register("email")}
+          />
+        </div>
         {registerForm.formState.errors.email && (
           <span className={fieldErrorClass}>
             {registerForm.formState.errors.email.message}
@@ -355,7 +376,10 @@ export function AuthModal({
         </div>
       )}
 
-      <SubmitButton loading={submitting}>Create account</SubmitButton>
+      <SubmitButton loading={submitting}>
+        Create account
+        {!submitting && <ArrowRight size={16} aria-hidden="true" />}
+      </SubmitButton>
     </form>
   );
 
@@ -370,10 +394,12 @@ export function AuthModal({
       <FocusTrap
         onClose={handleClose}
         ariaLabel={heading}
-        className="relative w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl z-10 z-modal"
+        className={`relative w-full ${tab === "register" ? "max-w-md" : "max-w-sm"} bg-neutral-100 rounded-4xl p-2 shadow-2xl z-10 z-modal`}
       >
-        <div className="p-8">
-          <h2 className="mb-2 text-center text-2xl font-bold font-display text-[#17294F]">
+        <div className="bg-white rounded-3xl px-6 py-6 shadow-[0_2px_4px_0px_rgba(0,0,0,0.12)] max-h-[calc(100dvh-2.5rem)] overflow-y-auto">
+          <h2
+            className={`mb-2 ${pendingConfirmation !== null || tab === "sign_in" ? "text-center" : "text-left"} text-2xl font-bold font-display text-[#17294F]`}
+          >
             {heading}
           </h2>
 
@@ -399,7 +425,9 @@ export function AuthModal({
             </div>
           ) : (
             <>
-              <p className="mb-6 text-center text-sm font-medium text-neutral-500">
+              <p
+                className={`mb-6 ${tab === "sign_in" ? "text-center" : "text-left"} text-sm font-medium text-neutral-500`}
+              >
                 {subtitle}
               </p>
 
@@ -447,6 +475,34 @@ export function AuthModal({
             </>
           )}
         </div>
+
+        {pendingConfirmation === null && (
+          <div className="flex items-center justify-center gap-1.5 pt-4 pb-2 text-sm text-neutral-500">
+            {tab === "sign_in" ? (
+              <>
+                New to Citadel?
+                <button
+                  type="button"
+                  onClick={() => handleSwitchMode("register")}
+                  className="font-semibold text-[#2252D6] hover:underline underline-offset-4"
+                >
+                  Create an account
+                </button>
+              </>
+            ) : (
+              <>
+                Already have an account?
+                <button
+                  type="button"
+                  onClick={() => handleSwitchMode("sign_in")}
+                  className="font-semibold text-[#2252D6] hover:underline underline-offset-4"
+                >
+                  Sign in
+                </button>
+              </>
+            )}
+          </div>
+        )}
 
         <button
           type="button"

@@ -30,7 +30,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -41,7 +41,29 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #fbfbfd;
+        background:
+          radial-gradient(
+            120% 90% at 12% 112%,
+            rgba(56, 165, 255, 0.38),
+            transparent 55%
+          ),
+          radial-gradient(
+            90% 70% at 108% -5%,
+            rgba(30, 90, 230, 0.22),
+            transparent 60%
+          ),
+          radial-gradient(
+            75% 55% at 88% 108%,
+            rgba(170, 225, 255, 0.5),
+            transparent 55%
+          ),
+          linear-gradient(
+            135deg,
+            #ffffff 0%,
+            #f2f7ff 42%,
+            #dbeafe 72%,
+            #bcd9ff 100%
+          );
         font-family:
           -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
           Arial, sans-serif;
@@ -55,8 +77,8 @@
         animation: boot-in 0.45s ease-out both;
       }
       .boot-logo {
-        width: 176px;
-        height: 176px;
+        width: min(72vw, 384px);
+        height: min(72vw, 384px);
         object-fit: contain;
       }
       .boot-bar {
@@ -95,7 +117,30 @@
       }
       @media (prefers-color-scheme: dark) {
         .boot-splash {
-          background: #000000;
+          background:
+            radial-gradient(
+              120% 90% at 12% 112%,
+              rgba(0, 140, 255, 0.5),
+              transparent 55%
+            ),
+            radial-gradient(
+              90% 75% at 112% -5%,
+              rgba(0, 40, 150, 0.75),
+              transparent 62%
+            ),
+            radial-gradient(
+              70% 55% at 90% 112%,
+              rgba(125, 211, 252, 0.32),
+              transparent 55%
+            ),
+            linear-gradient(
+              128deg,
+              #000000 0%,
+              #010209 34%,
+              #02133d 58%,
+              #00307e 82%,
+              #005fb8 100%
+            );
         }
         .boot-bar {
           background: rgba(255, 255, 255, 0.14);

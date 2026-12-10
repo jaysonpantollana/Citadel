@@ -28,6 +28,12 @@ const ERROR_MESSAGES: Record<AuthErrorCode, string> = {
  * @returns Safe, generic copy for the error banner.
  */
 export function mapAuthError(error: unknown): string {
+  // Missing env config is a developer/ops fault, not a user fault — surface it
+  // (it reveals nothing about whether an account exists) instead of the
+  // generic message, which made a missing VITE_SUPABASE_URL undiagnosable.
+  if (error instanceof Error && /not configured/i.test(error.message)) {
+    return "Authentication is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY, then restart the app.";
+  }
   if (error instanceof AuthOperationError) {
     return (
       ERROR_MESSAGES[error.code] ?? "Something went wrong. Please try again."

@@ -232,4 +232,72 @@ describe("AuthModal", () => {
     resolveSignIn(sessionFor("tenant"));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
+
+  it("renders no social/OAuth buttons or divider", () => {
+    renderModal();
+    expect(screen.queryByText(/or use your credentials/i)).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /github|google|microsoft|slack/i }),
+    ).toBeNull();
+    expect(screen.queryByText(/or sign up with email/i)).toBeNull();
+  });
+
+  it("bottom prompt switches to the register tab", async () => {
+    const user = userEvent.setup();
+    renderModal();
+    await user.click(screen.getByRole("button", { name: "Create an account" }));
+    expect(screen.getByLabelText("Full name")).toBeDefined();
+  });
+
+  it("bottom prompt switches back to the sign-in tab", async () => {
+    const user = userEvent.setup();
+    renderModal();
+    await user.click(screen.getByRole("tab", { name: "Create account" }));
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(screen.getByLabelText("Email")).toBeDefined();
+    expect(screen.queryByLabelText("Full name")).toBeNull();
+  });
+
+  it("hides the bottom prompt in the pending-confirmation state", async () => {
+    const user = userEvent.setup();
+    renderModal();
+    await user.click(screen.getByRole("tab", { name: "Create account" }));
+    await user.type(screen.getByLabelText("Full name"), "Juan dela Cruz");
+    await user.type(screen.getByLabelText("Email"), "tenant@example.com");
+    await user.type(screen.getByLabelText("Password"), "Password123!");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("heading", { name: "Check your email" }),
+      ).toBeDefined(),
+    );
+    expect(
+      screen.queryByRole("button", { name: "Create an account" }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
+  });
+
+  it("email fields show a leading mail icon", () => {
+    renderModal();
+    expect(document.querySelector(".lucide-mail")).not.toBeNull();
+  });
+
+  it("register tab shows user icon on full name and arrow on submit", async () => {
+    const user = userEvent.setup();
+    renderModal();
+    await user.click(screen.getByRole("tab", { name: "Create account" }));
+    expect(document.querySelector(".lucide-user")).not.toBeNull();
+    expect(document.querySelector(".lucide-mail")).not.toBeNull();
+    expect(document.querySelector(".lucide-arrow-right")).not.toBeNull();
+  });
+
+  it("register tab widens the dialog and left-aligns the heading", async () => {
+    const user = userEvent.setup();
+    renderModal();
+    expect(screen.getByRole("dialog").className).toContain("max-w-sm");
+    expect(screen.getByRole("heading").className).toContain("text-center");
+    await user.click(screen.getByRole("tab", { name: "Create account" }));
+    expect(screen.getByRole("dialog").className).toContain("max-w-md");
+    expect(screen.getByRole("heading").className).toContain("text-left");
+  });
 });

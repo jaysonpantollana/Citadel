@@ -101,9 +101,11 @@ function toOperationError(
   );
 }
 
-export function createSupabaseAuthService(
-  client: Client = getSupabase(),
-): AuthService {
+export function createSupabaseAuthService(client?: Client): AuthService {
+  // Resolve lazily per operation: construction runs during AuthProvider
+  // render, so an eager getSupabase() throw (missing env) would crash the
+  // whole page via ErrorBoundary instead of degrading to signed_out.
+  const sb = (): Client => client ?? getSupabase();
   return {
     async signUp(input: SignUpInput) {
       if (input.password.length < MIN_PASSWORD_LENGTH) {
@@ -112,7 +114,7 @@ export function createSupabaseAuthService(
           "Password must be at least 8 characters.",
         );
       }
-      const { data, error } = await client.auth.signUp({
+      const { data, error } = await sb().auth.signUp({
         email: input.email.trim(),
         password: input.password,
         options: {
@@ -132,7 +134,7 @@ export function createSupabaseAuthService(
     },
 
     async signIn(input) {
-      const { data, error } = await client.auth.signInWithPassword({
+      const { data, error } = await sb().auth.signInWithPassword({
         email: input.email.trim(),
         password: input.password,
       });
@@ -146,19 +148,19 @@ export function createSupabaseAuthService(
     },
 
     async signOut() {
-      const { error } = await client.auth.signOut();
+      const { error } = await sb().auth.signOut();
       if (error) throw toOperationError(error);
     },
 
     async resetPassword(email: string) {
-      const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
+      const { error } = await sb().auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${window.location.origin}${window.location.pathname}#/auth/reset-password`,
       });
       if (error) throw toOperationError(error);
     },
 
     async resendConfirmation(email: string) {
-      const { error } = await client.auth.resend({
+      const { error } = await sb().auth.resend({
         type: "signup",
         email: email.trim(),
       });
@@ -172,18 +174,18 @@ export function createSupabaseAuthService(
           "Password must be at least 8 characters.",
         );
       }
-      const { error } = await client.auth.updateUser({ password });
+      const { error } = await sb().auth.updateUser({ password });
       if (error) throw toOperationError(error);
     },
 
     async getSession() {
-      const { data, error } = await client.auth.getSession();
+      const { data, error } = await sb().auth.getSession();
       if (error) throw toOperationError(error);
       return data.session ? toSession(data.session) : null;
     },
 
     async getProfile(userId: string): Promise<AuthProfile | null> {
-      const { data, error } = await client
+      const { data, error } = await sb()
         .from("profiles")
         .select("*")
         .eq("id", userId)
@@ -200,14 +202,18 @@ export function createSupabaseAuthService(
     },
 
     onAuthChange(cb) {
-      const { data } = client.auth.onAuthStateChange((_event, session) => {
-        cb(session ? toSession(session) : null);
-      });
-      return () => data.subscription.unsubscribe();
+      try {
+        const { data } = sb().auth.onAuthStateChange((_event, session) => {
+          cb(session ? toSession(session) : null);
+        });
+        return () => data.subscription.unsubscribe();
+      } catch {
+        return () => {}; // unconfigured: no session events will ever fire
+      }
     },
 
     async exchangeCodeForSession(code: string) {
-      const { data, error } = await client.auth.exchangeCodeForSession(code);
+      const { data, error } = await sb().auth.exchangeCodeForSession(code);
       if (error) throw toOperationError(error);
       if (!data.session)
         throw new AuthOperationError(
