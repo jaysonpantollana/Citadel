@@ -13,12 +13,13 @@ import { useAuth } from "../lib/AuthContext";
 import { getSupabase } from "../lib/supabaseClient";
 import { CreateListingModal } from "../components/CreateListingModal";
 import { EditListingModal } from "../components/EditListingModal";
+import { TableSkeleton } from "../components/skeleton/TableSkeleton";
 
 export default function LandlordProperties() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const [myListings, setMyListings] = useState<Listing[]>([]);
-  const [loadingListings, setLoadingListings] = useState(false);
+  const [loadingListings, setLoadingListings] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editListing, setEditListing] = useState<Listing | null>(null);
 
@@ -65,8 +66,10 @@ export default function LandlordProperties() {
   useEffect(() => {
     if (user) {
       fetchMyListings();
+    } else if (!authLoading) {
+      setLoadingListings(false);
     }
-  }, [user, fetchMyListings]);
+  }, [user, authLoading, fetchMyListings]);
 
   const propertyStats = useMemo(
     () =>
@@ -105,18 +108,20 @@ export default function LandlordProperties() {
             </button>
           </div>
           {loadingListings ? (
-            <div className="flex flex-col gap-4">
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={`prop-skeleton-${i}`}
-                  className="bg-white rounded-2xl p-6 animate-pulse"
-                >
-                  <div className="h-6 bg-neutral-200 rounded-lg w-1/3 mb-4" />
-                  <div className="h-4 bg-neutral-200 rounded-lg w-1/4 mb-2" />
-                  <div className="h-4 bg-neutral-200 rounded-lg w-1/5" />
-                </div>
-              ))}
-            </div>
+            <TableSkeleton
+              label="properties"
+              headers={[
+                "No.",
+                "Property",
+                "Location",
+                "Category",
+                "Price",
+                "Rating",
+                "Status",
+                "Vacancy",
+                "Edit",
+              ]}
+            />
           ) : (
             <div className="overflow-x-auto w-full">
               <table className="w-full text-left border-collapse border-spacing-y-2">
@@ -154,8 +159,12 @@ export default function LandlordProperties() {
                 <tbody>
                   {myListings.length === 0 && (
                     <tr>
-                      <td colSpan={10} className="p-8 text-center text-neutral-400 font-medium">
-                        No properties yet. Use &ldquo;Add Listing&rdquo; to create one.
+                      <td
+                        colSpan={9}
+                        className="p-8 text-center text-neutral-400 font-medium"
+                      >
+                        No properties yet. Use &ldquo;Add Listing&rdquo; to
+                        create one.
                       </td>
                     </tr>
                   )}

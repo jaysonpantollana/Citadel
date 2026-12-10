@@ -3,25 +3,40 @@
 // @behavior: Landlords can delete individual review comments from their specific listings
 // @dependencies: Listing, Review types, useAuth, useNavigate, lucide-react
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Star, Trash2, MessageSquare, MapPin, AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
-import { Listing, Review } from '../types';
-import { useAuth } from '../lib/AuthContext';
-import { getSupabase } from '../lib/supabaseClient';
-import { Modal } from '../components/ui/Modal';
-
+import React, { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  ArrowLeft,
+  Star,
+  Trash2,
+  MessageSquare,
+  MapPin,
+  AlertTriangle,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react";
+import { Listing, Review } from "../types";
+import { useAuth } from "../lib/AuthContext";
+import { getSupabase } from "../lib/supabaseClient";
+import { Modal } from "../components/ui/Modal";
+import { LandlordReviewsSkeleton } from "../components/skeleton/LandlordReviewsSkeleton";
+import { SkeletonBox } from "../components/skeleton/SkeletonPrimitives";
 
 export default function LandlordReviews() {
   const navigate = useNavigate();
-  const { user } = useAuth();
-
+  const { user, isLoading: authLoading } = useAuth();
 
   const [displayListings, setDisplayListings] = useState<Listing[]>([]);
-  const [loadingListings, setLoadingListings] = useState(false);
-  const [expandedListings, setExpandedListings] = useState<Record<string, boolean>>({});
+  const [loadingListings, setLoadingListings] = useState(true);
+  const [expandedListings, setExpandedListings] = useState<
+    Record<string, boolean>
+  >({});
   const [deletingReview, setDeletingReview] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState<{ listingId: string; reviewId: string; reviewName: string } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<{
+    listingId: string;
+    reviewId: string;
+    reviewName: string;
+  } | null>(null);
 
   useEffect(() => {
     document.title = "Reviews | CITADEL";
@@ -32,86 +47,107 @@ export default function LandlordReviews() {
     setLoadingListings(true);
     try {
       const sb = getSupabase();
-      const { data: myProps } = await sb.from('properties').select('id').eq('owner_id', user.id);
+      const { data: myProps } = await sb
+        .from("properties")
+        .select("id")
+        .eq("owner_id", user.id);
       const myIds = (myProps ?? []).map((x: any) => x.id);
-      const { getListing } = await import('../lib/api/listings');
-      const detailed = await Promise.all(myIds.map((id: string) => getListing(id)));
-      setDisplayListings(detailed.map(d => d.data).filter(Boolean) as Listing[]);
-    } catch { setDisplayListings([]); }
+      const { getListing } = await import("../lib/api/listings");
+      const detailed = await Promise.all(
+        myIds.map((id: string) => getListing(id)),
+      );
+      setDisplayListings(
+        detailed.map((d) => d.data).filter(Boolean) as Listing[],
+      );
+    } catch {
+      setDisplayListings([]);
+    }
     setLoadingListings(false);
   }, [user]);
 
   useEffect(() => {
     if (user) {
       fetchMyListings();
+    } else if (!authLoading) {
+      setLoadingListings(false);
     }
-  }, [user, fetchMyListings]);
+  }, [user, authLoading, fetchMyListings]);
 
   useEffect(() => {
     if (displayListings.length > 0) {
       const initial: Record<string, boolean> = {};
-      displayListings.forEach(l => { initial[l.id] = false; });
+      displayListings.forEach((l) => {
+        initial[l.id] = false;
+      });
       setExpandedListings(initial);
     }
   }, [displayListings.length]);
 
-  const handleDeleteReview = useCallback(async (listingId: string, reviewId: string) => {
-    setDeletingReview(reviewId);
-    try {
-      await getSupabase().from('reviews').delete().eq('id', reviewId);
-    } catch { /* still remove locally below */ }
-    setDisplayListings(prev =>
-      prev.map(l =>
-        l.id === listingId
-          ? { ...l, reviews: l.reviews.filter(r => r.id !== reviewId) }
-          : l
-      )
-    );
-    setDeletingReview(null);
-  }, []);
+  const handleDeleteReview = useCallback(
+    async (listingId: string, reviewId: string) => {
+      setDeletingReview(reviewId);
+      try {
+        await getSupabase().from("reviews").delete().eq("id", reviewId);
+      } catch {
+        /* still remove locally below */
+      }
+      setDisplayListings((prev) =>
+        prev.map((l) =>
+          l.id === listingId
+            ? { ...l, reviews: l.reviews.filter((r) => r.id !== reviewId) }
+            : l,
+        ),
+      );
+      setDeletingReview(null);
+    },
+    [],
+  );
 
   const toggleListing = useCallback((listingId: string) => {
-    setExpandedListings(prev => ({ ...prev, [listingId]: !prev[listingId] }));
+    setExpandedListings((prev) => ({ ...prev, [listingId]: !prev[listingId] }));
   }, []);
 
-  const totalReviews = displayListings.reduce((acc, l) => acc + l.reviews.length, 0);
+  const totalReviews = displayListings.reduce(
+    (acc, l) => acc + l.reviews.length,
+    0,
+  );
 
   return (
     <div className="h-dvh flex flex-col bg-[#F9F9F9]">
       <div className="bg-white border-b border-neutral-100 shrink-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-4">
           <button
-            onClick={() => navigate('/profile')}
+            onClick={() => navigate("/profile")}
             className="p-2 -m-1 min-h-11 min-w-11 flex items-center justify-center rounded-full hover:bg-neutral-100 transition-colors text-neutral-600 hover:text-neutral-900"
             aria-label="Back to profile"
           >
             <ArrowLeft size={20} />
           </button>
           <h1 className="text-xl font-bold text-neutral-900">Reviews</h1>
-          <span className="ml-auto text-sm font-medium text-neutral-500">
-            {totalReviews} review{totalReviews !== 1 ? 's' : ''} across {displayListings.length} properties
-          </span>
+          {loadingListings ? (
+            <SkeletonBox className="ml-auto h-5 w-48 rounded-md animate-pulse" />
+          ) : (
+            <span className="ml-auto text-sm font-medium text-neutral-500">
+              {totalReviews} review{totalReviews !== 1 ? "s" : ""} across{" "}
+              {displayListings.length} properties
+            </span>
+          )}
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           {loadingListings ? (
-            <div className="flex flex-col gap-4">
-              {[1, 2, 3].map((i) => (
-                <div key={`review-skeleton-${i}`} className="bg-white rounded-2xl p-6 animate-pulse">
-                  <div className="h-6 bg-neutral-200 rounded-lg w-1/3 mb-4" />
-                  <div className="h-4 bg-neutral-200 rounded-lg w-1/4 mb-2" />
-                  <div className="h-4 bg-neutral-200 rounded-lg w-1/5" />
-                </div>
-              ))}
-            </div>
+            <LandlordReviewsSkeleton />
           ) : displayListings.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <MessageSquare size={48} className="text-neutral-300 mb-4" />
-              <h2 className="text-xl font-bold text-neutral-700 mb-2">No Reviews Yet</h2>
+              <h2 className="text-xl font-bold text-neutral-700 mb-2">
+                No Reviews Yet
+              </h2>
               <p className="text-neutral-500 text-sm max-w-md">
-                Reviews from tenants will appear here once they rate your properties.
+                Reviews from tenants will appear here once they rate your
+                properties.
               </p>
             </div>
           ) : (
@@ -119,12 +155,17 @@ export default function LandlordReviews() {
               {displayListings.map((listing) => {
                 const isExpanded = expandedListings[listing.id] ?? true;
                 const reviewCount = listing.reviews.length;
-                const avgRating = reviewCount > 0
-                  ? listing.reviews.reduce((acc, r) => acc + r.rating, 0) / reviewCount
-                  : 0;
+                const avgRating =
+                  reviewCount > 0
+                    ? listing.reviews.reduce((acc, r) => acc + r.rating, 0) /
+                      reviewCount
+                    : 0;
 
                 return (
-                  <div key={listing.id} className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
+                  <div
+                    key={listing.id}
+                    className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden"
+                  >
                     {/* Listing Header */}
                     <div className="w-full flex flex-col lg:flex-row gap-4 md:gap-6 text-left">
                       <img
@@ -134,25 +175,39 @@ export default function LandlordReviews() {
                       />
                       <div className="flex-1 flex flex-col justify-between py-1 px-1 md:py-2 md:px-2 md:pr-4 min-w-0">
                         <div>
-                          <h3 className="text-lg md:text-2xl font-bold text-neutral-900 tracking-tight leading-tight line-clamp-1">{listing.title}</h3>
+                          <h3 className="text-lg md:text-2xl font-bold text-neutral-900 tracking-tight leading-tight line-clamp-1">
+                            {listing.title}
+                          </h3>
                           <p className="text-neutral-500 text-xs md:text-base mt-1 mb-3 md:mb-4 flex items-center gap-1">
-                            <MapPin size={16} className="shrink-0" /> {listing.location}
+                            <MapPin size={16} className="shrink-0" />{" "}
+                            {listing.location}
                           </p>
                           <div className="flex flex-wrap items-center gap-3">
                             <div className="flex items-center gap-1 bg-white border border-neutral-100 px-3 py-1 rounded-full shadow-sm">
                               <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                              <span className="text-sm font-bold text-neutral-800">{avgRating.toFixed(2)}</span>
+                              <span className="text-sm font-bold text-neutral-800">
+                                {avgRating.toFixed(2)}
+                              </span>
                             </div>
                             <div className="flex flex-wrap gap-2">
                               {listing.amenities.slice(0, 3).map((amenity) => (
-                                <span key={amenity} className="px-4 py-1.5 border border-neutral-200 rounded-full text-xs font-bold text-neutral-700">{amenity}</span>
+                                <span
+                                  key={amenity}
+                                  className="px-4 py-1.5 border border-neutral-200 rounded-full text-xs font-bold text-neutral-700"
+                                >
+                                  {amenity}
+                                </span>
                               ))}
                             </div>
                           </div>
                         </div>
                         <div className="flex items-baseline gap-1 mt-8 lg:mt-0 pt-4 border-t border-neutral-50 lg:border-none lg:pt-0">
-                          <span className="text-2xl md:text-[28px] font-black text-black">₱{listing.price.toLocaleString()}</span>
-                          <span className="text-sm md:text-base font-medium text-neutral-500">/month</span>
+                          <span className="text-2xl md:text-[28px] font-black text-black">
+                            ₱{listing.price.toLocaleString()}
+                          </span>
+                          <span className="text-sm md:text-base font-medium text-neutral-500">
+                            /month
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -165,13 +220,20 @@ export default function LandlordReviews() {
                           className="w-full flex items-center justify-between px-5 py-3.5 text-left bg-neutral-50/50 transition-colors cursor-pointer"
                         >
                           <div className="flex items-center gap-2">
-                            <MessageSquare size={16} className="text-neutral-600" />
+                            <MessageSquare
+                              size={16}
+                              className="text-neutral-600"
+                            />
                             <span className="text-sm font-bold text-neutral-800">
-                              {reviewCount} Review{reviewCount !== 1 ? 's' : ''}
+                              {reviewCount} Review{reviewCount !== 1 ? "s" : ""}
                             </span>
                           </div>
                           <div className="text-neutral-400">
-                            {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                            {isExpanded ? (
+                              <ChevronUp size={20} />
+                            ) : (
+                              <ChevronDown size={20} />
+                            )}
                           </div>
                         </button>
 
@@ -181,7 +243,7 @@ export default function LandlordReviews() {
                             {listing.reviews.map((review) => (
                               <div
                                 key={review.id}
-                                className={`flex gap-3 p-5 border-b border-neutral-50 last:border-b-0 transition-opacity ${deletingReview === review.id ? 'opacity-40' : ''}`}
+                                className={`flex gap-3 p-5 border-b border-neutral-50 last:border-b-0 transition-opacity ${deletingReview === review.id ? "opacity-40" : ""}`}
                               >
                                 <img
                                   src={review.userImage}
@@ -191,23 +253,41 @@ export default function LandlordReviews() {
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center justify-between gap-2">
                                     <div className="flex items-center gap-2 min-w-0">
-                                      <span className="text-sm font-bold text-neutral-900 truncate">{review.userName}</span>
+                                      <span className="text-sm font-bold text-neutral-900 truncate">
+                                        {review.userName}
+                                      </span>
                                       <div className="flex items-center gap-0.5 shrink-0">
-                                        {Array.from({ length: 5 }).map((_, i) => (
-                                          <Star
-                                            key={i}
-                                            size={10}
-                                            className={i < review.rating ? 'text-yellow-500 fill-yellow-500' : 'text-neutral-200'}
-                                          />
-                                        ))}
+                                        {Array.from({ length: 5 }).map(
+                                          (_, i) => (
+                                            <Star
+                                              key={i}
+                                              size={10}
+                                              className={
+                                                i < review.rating
+                                                  ? "text-yellow-500 fill-yellow-500"
+                                                  : "text-neutral-200"
+                                              }
+                                            />
+                                          ),
+                                        )}
                                       </div>
                                     </div>
-                                    <span className="text-xs text-neutral-400 shrink-0">{review.date}</span>
+                                    <span className="text-xs text-neutral-400 shrink-0">
+                                      {review.date}
+                                    </span>
                                   </div>
-                                  <p className="text-sm text-neutral-600 mt-1 leading-relaxed">{review.comment}</p>
+                                  <p className="text-sm text-neutral-600 mt-1 leading-relaxed">
+                                    {review.comment}
+                                  </p>
                                 </div>
                                 <button
-                                  onClick={() => setConfirmDelete({ listingId: listing.id, reviewId: review.id, reviewName: review.userName })}
+                                  onClick={() =>
+                                    setConfirmDelete({
+                                      listingId: listing.id,
+                                      reviewId: review.id,
+                                      reviewName: review.userName,
+                                    })
+                                  }
                                   disabled={deletingReview === review.id}
                                   className="shrink-0 p-2 text-neutral-400 text-red-500 bg-red-50 rounded-lg transition-colors self-start cursor-pointer disabled:cursor-not-allowed"
                                   title="Delete review"
@@ -224,8 +304,13 @@ export default function LandlordReviews() {
                     {/* Empty State for Listing */}
                     {reviewCount === 0 && (
                       <div className="w-full border-t border-neutral-100 p-8 text-center">
-                        <MessageSquare size={24} className="text-neutral-300 mx-auto mb-2" />
-                        <p className="text-sm text-neutral-400">No reviews for this property yet.</p>
+                        <MessageSquare
+                          size={24}
+                          className="text-neutral-300 mx-auto mb-2"
+                        />
+                        <p className="text-sm text-neutral-400">
+                          No reviews for this property yet.
+                        </p>
                       </div>
                     )}
                   </div>
@@ -248,9 +333,12 @@ export default function LandlordReviews() {
             <AlertTriangle size={24} className="text-red-500" />
           </div>
           <p className="text-neutral-700 text-sm mb-1">
-            Are you sure you want to delete the review by <span className="font-bold">{confirmDelete?.reviewName}</span>?
+            Are you sure you want to delete the review by{" "}
+            <span className="font-bold">{confirmDelete?.reviewName}</span>?
           </p>
-          <p className="text-neutral-400 text-xs mb-6">This action cannot be undone.</p>
+          <p className="text-neutral-400 text-xs mb-6">
+            This action cannot be undone.
+          </p>
           <div className="flex gap-3 justify-center">
             <button
               onClick={() => setConfirmDelete(null)}
@@ -261,7 +349,10 @@ export default function LandlordReviews() {
             <button
               onClick={() => {
                 if (confirmDelete) {
-                  handleDeleteReview(confirmDelete.listingId, confirmDelete.reviewId);
+                  handleDeleteReview(
+                    confirmDelete.listingId,
+                    confirmDelete.reviewId,
+                  );
                   setConfirmDelete(null);
                 }
               }}

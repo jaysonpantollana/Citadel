@@ -5,12 +5,12 @@
 // @dependencies: ListingCard, ListingCardSkeleton, Listing type, lucide-react
 // @code-template: Pattern for adding new listing sections: <ListingCarousel title="..." listings={...} loading={...} />
 
-import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Listing } from '../types';
-import ListingCard from './ListingCard';
-import ListingCardSkeleton from './ListingCardSkeleton';
-import { ItemsPopup } from './ItemsPopup';
+import React from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Listing } from "../types";
+import ListingCard from "./ListingCard";
+import ListingCardSkeleton from "./ListingCardSkeleton";
+import { ItemsPopup } from "./ItemsPopup";
 
 interface ListingCarouselProps {
   title: string;
@@ -25,7 +25,7 @@ interface ListingCarouselProps {
 }
 
 const CAROUSEL_SCROLLER_CLASS =
-  'flex overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth gap-3 pb-4';
+  "flex overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth gap-3 pb-4";
 
 export function ListingCarousel({
   title,
@@ -41,12 +41,12 @@ export function ListingCarousel({
   const ref = React.useRef<HTMLDivElement>(null);
   const [showPopup, setShowPopup] = React.useState(false);
 
-  const scroll = (direction: 'left' | 'right') => {
+  const scroll = (direction: "left" | "right") => {
     if (ref.current) {
       const scrollAmount = ref.current.clientWidth * 0.8;
       ref.current.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth',
+        left: direction === "left" ? -scrollAmount : scrollAmount,
+        behavior: "smooth",
       });
     }
   };
@@ -67,14 +67,14 @@ export function ListingCarousel({
 
         <div className="hidden md:flex items-center gap-3">
           <button
-            onClick={() => scroll('left')}
+            onClick={() => scroll("left")}
             className="w-10 h-10 flex items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-600 border-neutral-400 text-black transition-all"
             aria-label={`Previous ${title}`}
           >
             <ChevronLeft size={20} />
           </button>
           <button
-            onClick={() => scroll('right')}
+            onClick={() => scroll("right")}
             className="w-10 h-10 flex items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-600 border-neutral-400 text-black transition-all"
             aria-label={`Next ${title}`}
           >
@@ -84,26 +84,30 @@ export function ListingCarousel({
       </div>
 
       <div
-          ref={ref}
-          className={CAROUSEL_SCROLLER_CLASS}
-          style={{ msOverflowStyle: 'none', scrollbarWidth: 'none' }}
-        >
-        {loading ? (
-          Array.from({ length: 5 }).map((_, i) => (
-            <div key={`skeleton-${skeletonPrefix}-${i}`} className={carouselItemClass}>
-              <ListingCardSkeleton />
-            </div>
-          ))
-        ) : (
-          listings.slice(sliceStart, sliceEnd).map((listing) => (
-            <div key={listing.id} className={carouselItemClass}>
-              <ListingCard
-                listing={listing}
-                onClick={() => onListingClick(listing.id)}
-              />
-            </div>
-          ))
-        )}
+        ref={ref}
+        role="status"
+        aria-busy={loading || undefined}
+        aria-label={loading ? `Loading ${title}` : undefined}
+        className={CAROUSEL_SCROLLER_CLASS}
+        style={{ msOverflowStyle: "none", scrollbarWidth: "none" }}
+      >
+        {loading
+          ? Array.from({ length: 5 }).map((_, i) => (
+              <div
+                key={`skeleton-${skeletonPrefix}-${i}`}
+                className={carouselItemClass}
+              >
+                <ListingCardSkeleton />
+              </div>
+            ))
+          : listings.slice(sliceStart, sliceEnd).map((listing) => (
+              <div key={listing.id} className={carouselItemClass}>
+                <ListingCard
+                  listing={listing}
+                  onClick={() => onListingClick(listing.id)}
+                />
+              </div>
+            ))}
       </div>
 
       <ItemsPopup

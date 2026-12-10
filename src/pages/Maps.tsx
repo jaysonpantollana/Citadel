@@ -649,7 +649,12 @@ export default function Maps() {
             ref={sidebarRef}
             className="w-full md:portrait:w-[330px] md:landscape:w-[420px] lg:w-[480px] h-full overflow-y-auto p-4 flex flex-col gap-6"
           >
-            <div className="flex flex-col gap-3">
+            <div
+              role="status"
+              aria-busy={loading || undefined}
+              aria-label={loading ? "Loading listings" : undefined}
+              className="flex flex-col gap-3"
+            >
               {loading ? (
                 Array.from({ length: 6 }).map((_, i) => (
                   <div key={`skeleton-map-${i}`} className="rounded-xl">
@@ -763,33 +768,46 @@ export default function Maps() {
 
         {/* Mobile Horizontal Scrollable Listings Overlay */}
         <div className="md:hidden absolute bottom-6 left-0 right-0 z-40 px-4 pb-0">
-          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-            {filteredListings.map((listing) => (
-              <div
-                key={listing.id}
-                id={`mobile-listing-${listing.id}`}
-                className="snap-center shrink-0 w-full flex justify-center"
-                onClick={() => {
-                  setSelectedListing(listing.id);
-                  if (listing.lat && listing.lng && map.current) {
-                    map.current.flyTo({
-                      center: [listing.lng, listing.lat],
-                      zoom: 16,
-                    });
-                  }
-                }}
-              >
-                <div
-                  className={`w-full [@media(max-height:600px)_and_(orientation:landscape)]:max-w-[340px] rounded-[1.5rem] bg-white shadow-2xl ${selectedListing === listing.id ? "ring-2 ring-[#17294F] scale-[1.02]" : "scale-100"}`}
-                >
-                  <ListingCard
-                    listing={listing}
-                    onClick={() => navigate(`/listing/${listing.id}`)}
-                    compact={true}
-                  />
+          <div
+            role="status"
+            aria-busy={loading || undefined}
+            aria-label={loading ? "Loading listings" : undefined}
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+          >
+            {loading ? (
+              <div className="snap-center shrink-0 w-full flex justify-center">
+                <div className="w-full [@media(max-height:600px)_and_(orientation:landscape)]:max-w-[340px] rounded-[1.5rem] bg-white shadow-2xl">
+                  <ListingCardSkeleton compact={true} />
                 </div>
               </div>
-            ))}
+            ) : (
+              filteredListings.map((listing) => (
+                <div
+                  key={listing.id}
+                  id={`mobile-listing-${listing.id}`}
+                  className="snap-center shrink-0 w-full flex justify-center"
+                  onClick={() => {
+                    setSelectedListing(listing.id);
+                    if (listing.lat && listing.lng && map.current) {
+                      map.current.flyTo({
+                        center: [listing.lng, listing.lat],
+                        zoom: 16,
+                      });
+                    }
+                  }}
+                >
+                  <div
+                    className={`w-full [@media(max-height:600px)_and_(orientation:landscape)]:max-w-[340px] rounded-[1.5rem] bg-white shadow-2xl ${selectedListing === listing.id ? "ring-2 ring-[#17294F] scale-[1.02]" : "scale-100"}`}
+                  >
+                    <ListingCard
+                      listing={listing}
+                      onClick={() => navigate(`/listing/${listing.id}`)}
+                      compact={true}
+                    />
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </main>

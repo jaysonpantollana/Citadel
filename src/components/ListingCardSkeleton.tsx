@@ -1,29 +1,31 @@
-// @context: Listing card skeleton — loading placeholder
-// @purpose: Animated pulse skeleton matching ListingCard layout; supports compact variant
-// @behavior: Shows gray placeholder shapes with CSS ; compact mode for map sidebar
-// @performance: Zero JS animation — pure CSS 
-// @dependencies: None (pure divs)
+// @context: Listing card skeleton — loading placeholder matching ListingCard geometry
+// @purpose: Default variant mirrors ListingCard (rounded-[20px], 4/3 image rounded-[14px],
+//   date badge, title/location/price rows); compact variant mirrors the h-[112px] row card.
+// @behavior: Pure divs on shared skeleton primitives; pulse via animate-pulse on root.
 
-import React from 'react';
+import React from "react";
+import { SkeletonBox } from "./skeleton/SkeletonPrimitives";
 
 interface ListingCardSkeletonProps {
   key?: string | number;
   compact?: boolean;
 }
 
-export default React.memo(function ListingCardSkeleton({ compact }: ListingCardSkeletonProps) {
+export default React.memo(function ListingCardSkeleton({
+  compact,
+}: ListingCardSkeletonProps) {
   if (compact) {
     return (
-      <div className="col-span-1 bg-white rounded-xl p-2 sm:p-2.5 shadow-sm border border-gray-100 flex flex-row gap-3 h-[112px] sm:h-[120px] ">
-        <div className="aspect-[4/3] h-full relative rounded-lg bg-neutral-200 flex-shrink-0"></div>
-        <div className="flex-1 py-0.5 flex flex-col justify-between">
+      <div className="col-span-1 animate-pulse bg-[var(--skeleton-surface)] rounded-2xl p-2 sm:p-2.5 shadow-card border border-black/[0.06] flex flex-row gap-3 h-[112px] sm:h-[120px]">
+        <SkeletonBox className="aspect-[4/3] h-full relative rounded-xl flex-shrink-0" />
+        <div className="flex-1 min-w-0 py-0.5 flex flex-col justify-between">
           <div>
-            <div className="h-4 bg-neutral-200 rounded-md w-3/4 mb-1"></div>
-            <div className="h-3 bg-neutral-200 rounded-md w-1/2"></div>
+            <SkeletonBox className="h-4 rounded-md w-3/4 mb-1.5" />
+            <SkeletonBox className="h-3 rounded-md w-1/2" />
           </div>
           <div className="flex items-center justify-between mt-auto">
-            <div className="h-4 bg-neutral-200 rounded-md w-12"></div>
-            <div className="h-3 bg-neutral-200 rounded-md w-8"></div>
+            <SkeletonBox className="h-4 rounded-md w-12" />
+            <SkeletonBox className="h-4 rounded-md w-9" />
           </div>
         </div>
       </div>
@@ -31,23 +33,26 @@ export default React.memo(function ListingCardSkeleton({ compact }: ListingCardS
   }
 
   return (
-    <div className="col-span-1 h-full bg-white rounded-2xl p-2 sm:p-3 shadow-md border border-transparent group ">
-      <div className="flex flex-col gap-2.5 sm:gap-3 w-full">
-        <div className="aspect-[4/3] relative rounded-xl bg-neutral-200"></div>
+    <div className="col-span-1 h-full animate-pulse bg-[var(--skeleton-surface)] rounded-[20px] p-2 sm:p-3 shadow-card border border-black/[0.06] group">
+      <div className="flex flex-col gap-2 sm:gap-2.5 w-full">
+        <div className="aspect-[4/3] relative rounded-[14px]">
+          <SkeletonBox className="absolute inset-0 rounded-[14px]" />
+          <SkeletonBox className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 h-4 sm:h-5 w-12 rounded-full" />
+        </div>
         <div className="px-1.5 sm:px-1 flex flex-col gap-1">
-          <div className="h-5 bg-neutral-200 rounded-md w-4/5 mb-1"></div>
+          <SkeletonBox className="h-5 rounded-md w-4/5 mb-1" />
           <div className="flex items-center justify-between gap-1.5 mt-0.5">
-            <div className="h-3 bg-neutral-200 rounded-md w-1/2"></div>
-            <div className="h-4 bg-neutral-200 rounded-md w-12"></div>
+            <SkeletonBox className="h-3 rounded-md w-1/2" />
+            <SkeletonBox className="h-4 rounded-md w-12" />
           </div>
           <div className="flex items-center justify-between mt-1 sm:mt-1.5">
-            <div className="h-5 bg-neutral-200 rounded-md w-16"></div>
-            <div className="h-4 bg-neutral-200 rounded-md w-8"></div>
+            <SkeletonBox className="h-5 rounded-md w-16" />
+            <SkeletonBox className="h-4 rounded-md w-8" />
           </div>
-          <div className="flex items-center justify-end mt-2 pt-2 border-t border-gray-50">
+          <div className="flex items-center justify-end mt-2 pt-2 border-t border-black/[0.06]">
             <div className="flex gap-1.5">
-              <div className="h-4 bg-neutral-200 rounded-md w-10"></div>
-              <div className="h-4 bg-neutral-200 rounded-md w-10"></div>
+              <SkeletonBox className="h-4 rounded-full w-10" />
+              <SkeletonBox className="h-4 rounded-full w-10" />
             </div>
           </div>
         </div>

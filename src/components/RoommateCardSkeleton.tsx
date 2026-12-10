@@ -1,51 +1,34 @@
-// @context: Roommate card skeleton — loading placeholder
-// @purpose: Animated pulse skeleton matching RoommateCard layout
-// @behavior: Gray placeholder shapes with CSS  for avatar, name, details, tags, button
-// @performance: Pure CSS animation — zero JS overhead
-// @dependencies: None
+// @context: Roommate card skeleton — loading placeholder matching RoommateCard layout
+// @purpose: Avatar/name header, bio lines, tag pills, budget footer, CTA button.
+//   Note: currently unused (no roommate route is mounted); kept consistent with primitives.
 
-import React from 'react';
+import {
+  SkeletonBox,
+  SkeletonCircle,
+  SkeletonText,
+} from "./skeleton/SkeletonPrimitives";
 
 export default function RoommateCardSkeleton() {
   return (
-    <div className="bg-white rounded-2xl p-6 md:p-7 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 flex flex-col h-full  text-left">
-      {/* Header with Avatar and Basic Info */}
+    <div className="animate-pulse bg-[var(--skeleton-surface)] rounded-2xl p-6 md:p-7 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-black/[0.06] flex flex-col h-full text-left">
       <div className="flex flex-row items-start gap-4 mb-5">
-        <div className="w-16 h-16 rounded-full bg-neutral-200 flex-shrink-0 border-4 border-[#F0F2F5]"></div>
+        <SkeletonCircle className="w-16 h-16 flex-shrink-0 border-4 border-neutral-100" />
         <div className="flex-1 min-w-0 pt-1">
-          <div className="h-5 bg-neutral-200 rounded-md w-3/4 mb-2"></div>
-          <div className="flex flex-col gap-1.5">
-            <div className="h-3 bg-neutral-200 rounded-md w-5/6"></div>
-            <div className="h-3 bg-neutral-200 rounded-md w-1/2"></div>
-          </div>
+          <SkeletonBox className="h-5 rounded-md w-3/4 mb-2" />
+          <SkeletonText lines={2} className="gap-1.5" lineClassName="h-3" />
         </div>
       </div>
-
-      {/* Bio Section */}
-      <div className="mb-5 flex-grow">
-        <div className="h-4 bg-neutral-200 rounded-md w-full mb-2"></div>
-        <div className="h-4 bg-neutral-200 rounded-md w-[90%] mb-2"></div>
-        <div className="h-4 bg-neutral-200 rounded-md w-2/3"></div>
-      </div>
-
-      {/* Tags Section */}
+      <SkeletonText lines={3} className="mb-5 flex-grow" />
       <div className="flex flex-wrap items-center gap-2 mb-6">
-        {Array.from({ length: 3 }).map((_, idx) => (
-          <div 
-            key={idx} 
-            className="h-8 bg-neutral-200 rounded-full w-20"
-          ></div>
+        {[1, 2, 3].map((i) => (
+          <SkeletonBox key={i} className="h-8 rounded-full w-20" />
         ))}
       </div>
-
-      {/* Footer / Budget & Place */}
-      <div className="pt-5 border-t border-neutral-100 flex flex-col gap-2 mb-6">
-        <div className="h-3.5 bg-neutral-200 rounded-md w-1/2"></div>
-        <div className="h-6 bg-neutral-200 rounded-md w-1/3"></div>
+      <div className="pt-5 border-t border-black/[0.06] flex flex-col gap-2 mb-6">
+        <SkeletonBox className="h-3.5 rounded-md w-1/2" />
+        <SkeletonBox className="h-6 rounded-md w-1/3" />
       </div>
-
-      {/* Action Button */}
-      <div className="w-full h-12 bg-neutral-200 rounded-2xl"></div>
+      <SkeletonBox className="w-full h-12 rounded-2xl" />
     </div>
   );
 }
