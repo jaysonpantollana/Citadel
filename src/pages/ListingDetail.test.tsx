@@ -155,6 +155,62 @@ describe("ListingDetail landlord contact in price section", () => {
     expect(screen.queryByRole("link", { name: /landlord on x/i })).toBeNull();
   });
 
+  it("shows landlord initials in the avatar when no photo is provided", () => {
+    hoisted.listing = {
+      ...listing,
+      host: { ...listing.host!, name: "Rosario Lim", image: "" },
+    };
+    renderPage();
+    expect(screen.getByText("RL")).toBeInTheDocument();
+  });
+
+  it("falls back to landlord initials when the avatar photo fails to load", () => {
+    hoisted.listing = {
+      ...listing,
+      host: {
+        ...listing.host!,
+        name: "Rosario Lim",
+        image: "https://example.com/rosario.jpg",
+      },
+    };
+    renderPage();
+    fireEvent.error(screen.getByAltText("Rosario Lim"));
+    expect(screen.getByText("RL")).toBeInTheDocument();
+  });
+
+  it("shows a landlord profile summary (rating, reviews, hosting, tenants) in the price card", () => {
+    hoisted.listing = {
+      ...listing,
+      host: {
+        ...listing.host!,
+        rating: 4.5,
+        reviews: 12,
+        hostingDuration: "2 years",
+        tenantCount: 6,
+      },
+    };
+    renderPage();
+    const card = screen.getByTestId("landlord-card");
+    expect(within(card).getByText(/4\.50 rating/)).toBeInTheDocument();
+    expect(within(card).getByText(/12 reviews/)).toBeInTheDocument();
+    expect(within(card).getByText(/2 years hosting/)).toBeInTheDocument();
+    expect(within(card).getByText(/6 tenants/)).toBeInTheDocument();
+  });
+
+  it("always shows social icons, disabled (not links) when the landlord provided none", () => {
+    renderPage();
+    const card = screen.getByTestId("landlord-card");
+    for (const label of ["Facebook", "Instagram", "X", "TikTok"]) {
+      const el = within(card).getByLabelText(
+        new RegExp(`${label} not provided`, "i"),
+      );
+      expect(el.tagName).not.toBe("A");
+    }
+    expect(
+      screen.queryByRole("link", { name: /landlord on facebook/i }),
+    ).toBeNull();
+  });
+
   it("always shows landlord profile and name in the price section, with a placeholder when no contact number is provided", () => {
     hoisted.listing = {
       ...listing,

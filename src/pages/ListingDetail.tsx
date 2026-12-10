@@ -105,6 +105,12 @@ export default function ListingDetail() {
   const [brokenTenantAvatars, setBrokenTenantAvatars] = useState<
     ReadonlySet<string>
   >(new Set());
+  // Landlord avatar photo failed to load -> initials fallback
+  const [brokenHostAvatar, setBrokenHostAvatar] = useState(false);
+
+  useEffect(() => {
+    setBrokenHostAvatar(false);
+  }, [listing?.host?.image]);
 
   const requireAuth = (action: () => void) => {
     if (!isAuthenticated) {
@@ -201,7 +207,23 @@ export default function ListingDetail() {
     },
     { label: "X", href: listing.host?.socials?.x, Icon: Twitter },
     { label: "TikTok", href: listing.host?.socials?.tiktok, Icon: Music2 },
-  ].filter((s) => !!s.href && isSafeSocialUrl(s.href));
+  ];
+
+  // Mini landlord profile summary for the price card: only values the host has
+  const hostMetaParts = [
+    listing.host && listing.host.rating > 0
+      ? `${listing.host.rating.toFixed(2)} rating`
+      : null,
+    listing.host && listing.host.reviews > 0
+      ? `${listing.host.reviews} review${listing.host.reviews === 1 ? "" : "s"}`
+      : null,
+    listing.host?.hostingDuration
+      ? `${listing.host.hostingDuration} hosting`
+      : null,
+    listing.host && (listing.host.tenantCount ?? 0) > 0
+      ? `${listing.host.tenantCount} tenant${listing.host.tenantCount === 1 ? "" : "s"}`
+      : null,
+  ].filter((part): part is string => !!part);
 
   // Current tenants for the sidebar stack: still living here (not moved out)
   const currentTenants =
@@ -712,25 +734,29 @@ export default function ListingDetail() {
 
                   {/* Landlord profile, name and contact number (tap-to-call also copies it) + socials */}
                   {listing.host && (
-                    <div className="flex items-center gap-3 bg-neutral-50 px-4 py-3 rounded-3xl border border-neutral-100 shrink-0">
+                    <div
+                      data-testid="landlord-card"
+                      className="flex items-center gap-3 bg-neutral-50 px-4 py-3 rounded-3xl border border-neutral-100 shrink-0"
+                    >
                       <button
                         type="button"
                         onClick={handleHostProfileClick}
                         aria-label={`View landlord profile for ${listing.host.name}`}
                         className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
                       >
-                        {listing.host.image ? (
+                        {listing.host.image && !brokenHostAvatar ? (
                           <img
                             src={listing.host.image}
                             alt={listing.host.name}
                             className="w-11 h-11 rounded-full object-cover ring-2 ring-neutral-100"
+                            onError={() => setBrokenHostAvatar(true)}
                           />
                         ) : (
                           <span
-                            className="flex w-11 h-11 rounded-full bg-neutral-100 ring-2 ring-neutral-100 items-center justify-center font-bold text-[#17294F]"
+                            className="flex w-11 h-11 rounded-full bg-[#17294F] ring-2 ring-neutral-100 items-center justify-center text-xs font-bold text-white"
                             aria-hidden="true"
                           >
-                            {listing.host.name.charAt(0).toUpperCase()}
+                            {getInitials(listing.host.name)}
                           </span>
                         )}
                       </button>
@@ -752,6 +778,11 @@ export default function ListingDetail() {
                             aria-hidden="true"
                           />
                         </button>
+                        {hostMetaParts.length > 0 && (
+                          <p className="text-[11px] font-medium text-neutral-500 truncate">
+                            {hostMetaParts.join(" · ")}
+                          </p>
+                        )}
                         {listing.host.phone ? (
                           <a
                             href={`tel:${listing.host.phone.replace(/[^\d+]/g, "")}`}
@@ -785,12 +816,14 @@ export default function ListingDetail() {
                             No contact number provided
                           </p>
                         )}
-                        {hostSocials.length > 0 && (
-                          <div className="flex items-center gap-1.5 mt-1.5">
-                            {hostSocials.map(({ label, href, Icon }) => (
+                        <div className="flex items-center gap-1.5 mt-1.5">
+                          {hostSocials.map(({ label, href, Icon }) => {
+                            const safeHref =
+                              href && isSafeSocialUrl(href) ? href : null;
+                            return safeHref ? (
                               <a
                                 key={label}
-                                href={href}
+                                href={safeHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`Landlord on ${label}`}
@@ -798,9 +831,19 @@ export default function ListingDetail() {
                               >
                                 <Icon size={14} aria-hidden="true" />
                               </a>
-                            ))}
-                          </div>
-                        )}
+                            ) : (
+                              <span
+                                key={label}
+                                aria-label={`${label} not provided`}
+                                aria-disabled="true"
+                                title={`${label} not provided by landlord`}
+                                className="flex items-center justify-center w-7 h-7 rounded-full bg-white border border-neutral-200 text-neutral-300 cursor-not-allowed"
+                              >
+                                <Icon size={14} aria-hidden="true" />
+                              </span>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
                   )}
