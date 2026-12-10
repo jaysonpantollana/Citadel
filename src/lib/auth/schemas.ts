@@ -4,7 +4,7 @@
 // @behavior: registerSchema is discriminated on accountType — landlord requires phone,
 //           tenant treats phone as optional. Passwords require 8+ chars with a letter
 //           and a number. Nothing here reveals whether an email exists.
-// @dependencies: zod v4 (project standard), consumed via zodResolver from @hookform/resolvers/zod
+// @dependencies: zod v4 (project standard), consumed via safeParse
 
 import { z } from "zod";
 
@@ -44,10 +44,9 @@ export const signInSchema = z.object({
 });
 export type SignInFormValues = z.infer<typeof signInSchema>;
 /**
- * Input side of the schema — what react-hook-form holds before resolution.
+ * Input side of the schema — what a form holds before parsing.
  * Differs from SignInFormValues only in `remember` (default makes it optional
- * on input, required on output); forms should use this type so zodResolver's
- * input/output generics line up without a cast.
+ * on input, required on output).
  */
 export type SignInFormInput = z.input<typeof signInSchema>;
 
