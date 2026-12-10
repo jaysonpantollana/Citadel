@@ -1,0 +1,136 @@
+// @context: ListingDetail landlord contact row (price section)
+// @purpose: Pins the contract that the booking/price card shows the landlord's
+//           avatar and a native tel: link, and that tapping it copies the
+//           number while still opening the dialer (auth-gated when signed out).
+
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import type { Listing } from "../types";
+
+const hoisted = vi.hoisted(() => ({
+  user: null as { id: string; email?: string } | null,
+  listing: null as Listing | null,
+}));
+
+vi.mock("../hooks/useListing", () => ({
+  useListing: () => ({ listing: hoisted.listing, loading: false }),
+}));
+
+vi.mock("../components/ToastProvider", () => ({
+  useToast: () => ({ showToast: vi.fn() }),
+}));
+
+vi.mock("../lib/AuthContext", () => ({
+  useAuth: () => ({ user: hoisted.user }),
+}));
+
+vi.mock("../lib/LandlordContext", () => ({
+  useLandlord: () => ({ isLandlord: false }),
+}));
+
+vi.mock("../components/ListingModal", async () => {
+  const React = await import("react");
+  return { ListingModal: () => React.createElement(React.Fragment) };
+});
+
+vi.mock("../components/LandlordListingsModal", async () => {
+  const React = await import("react");
+  return { LandlordListingsModal: () => React.createElement(React.Fragment) };
+});
+
+vi.mock("../components/AuthModal", async () => {
+  const React = await import("react");
+  return {
+    AuthModal: ({ isOpen }: { isOpen: boolean }) =>
+      isOpen
+        ? React.createElement("div", { "data-testid": "auth-modal" })
+        : null,
+  };
+});
+
+vi.mock("../components/Footer", async () => {
+  const React = await import("react");
+  return { default: () => React.createElement(React.Fragment) };
+});
+
+vi.mock("../components/HostProfile", async () => {
+  const React = await import("react");
+  return { default: () => React.createElement(React.Fragment) };
+});
+
+import ListingDetail from "./ListingDetail";
+
+const PHONE = "+63 917-123-4567";
+
+const listing: Listing = {
+  id: "l1",
+  title: "Cozy Room",
+  location: "Iligan City",
+  description: "Nice place",
+  price: 3800,
+  rating: 4.0,
+  image: "https://example.com/room.jpg",
+  gallery: ["https://example.com/room.jpg"],
+  category: "Room",
+  date: "Available now",
+  amenities: ["Wifi"],
+  reviews: [],
+  host: {
+    name: "Juan Dela Cruz",
+    image: "https://example.com/juan.jpg",
+    reviews: 12,
+    rating: 4.5,
+    hostingDuration: "2 years",
+    work: "Teacher",
+    location: "Iligan City",
+    phone: PHONE,
+  },
+};
+
+function renderPage() {
+  window.scrollTo = vi.fn();
+  return render(
+    <MemoryRouter initialEntries={["/listing/l1"]}>
+      <Routes>
+        <Route path="/listing/:id" element={<ListingDetail />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe("ListingDetail landlord contact in price section", () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+
+  beforeEach(() => {
+    hoisted.listing = listing;
+    hoisted.user = { id: "u1", email: "tenant@example.com" };
+    writeText.mockClear();
+    Object.assign(navigator, { clipboard: { writeText } });
+  });
+
+  it("shows landlord avatar and a native tel: link for the phone number", () => {
+    renderPage();
+    const link = screen.getByRole("link", { name: /917-123-4567/ });
+    expect(link.getAttribute("href")).toBe("tel:+639171234567");
+    expect(screen.getAllByAltText("Juan Dela Cruz").length).toBeGreaterThan(0);
+  });
+
+  it("copies the number on click without blocking the native dialer", () => {
+    renderPage();
+    const link = screen.getByRole("link", { name: /917-123-4567/ });
+    const notPrevented = fireEvent.click(link);
+    expect(writeText).toHaveBeenCalledWith(PHONE);
+    expect(notPrevented).toBe(true);
+  });
+
+  it("requires auth before dialling or copying when signed out", () => {
+    hoisted.user = null;
+    renderPage();
+    const link = screen.getByRole("link", { name: /917-123-4567/ });
+    const notPrevented = fireEvent.click(link);
+    expect(notPrevented).toBe(false);
+    expect(writeText).not.toHaveBeenCalled();
+    expect(screen.getByTestId("auth-modal")).toBeInTheDocument();
+  });
+});
