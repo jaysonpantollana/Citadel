@@ -16,6 +16,11 @@ describe("PasswordField", () => {
     expect(screen.getByRole("button", { name: "Show password" })).toBeDefined();
   });
 
+  it("renders a decorative lock icon", () => {
+    const { container } = render(<PasswordField />);
+    expect(container.querySelector(".lucide-lock")).not.toBeNull();
+  });
+
   it("reveals the password when the toggle is pressed", async () => {
     const user = userEvent.setup();
     render(<PasswordField />);

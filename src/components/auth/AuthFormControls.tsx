@@ -12,7 +12,7 @@ import {
   type InputHTMLAttributes,
   type ButtonHTMLAttributes,
 } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import { useState } from "react";
 import { passwordRules } from "../../lib/auth/schemas";
 
@@ -43,6 +43,11 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           {label}
         </label>
         <div className="relative">
+          <Lock
+            size={16}
+            aria-hidden="true"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+          />
           <input
             {...props}
             ref={ref}
@@ -128,7 +133,7 @@ export function SubmitButton({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading}
-      className={`w-full bg-[#2252D6] text-white py-3 rounded-xl font-bold text-sm hover:bg-[#1a41aa] transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${className}`}
+      className={`w-full bg-gradient-to-b from-[#2252D6] to-[#1a41aa] text-white py-3 rounded-xl font-bold text-sm hover:brightness-110 transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${className}`}
     >
       {loading && (
         <span
