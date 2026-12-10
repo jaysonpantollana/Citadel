@@ -1,7 +1,7 @@
 // @context: Listing detail page — full property view with booking
-// @purpose: Displays gallery, details, amenities, reviews, host profile, map, and booking modal
+// @purpose: Displays gallery, details, amenities, reviews, map, and booking modal
 // @behavior: useListing fetches by ID; gallery grid with photo overlay; booking modal for date selection; inline calendar
-// @dependencies: useListing, useToast, ListingModal, PhotoCarouselOverlay, MapTilerView, HostProfile, lucide-react, motion
+// @dependencies: useListing, useToast, ListingModal, PhotoCarouselOverlay, MapTilerView, lucide-react, motion
 
 import { useListing } from "../hooks/useListing";
 import { useToast } from "../components/ToastProvider";
@@ -32,6 +32,8 @@ import {
   Trash2,
   Phone,
   Check,
+  Copy,
+  MessageSquare,
   Facebook,
   Instagram,
   Twitter,
@@ -50,7 +52,6 @@ const PhotoCarouselOverlay = lazy(() =>
 );
 const MapTilerView = lazy(() => import("../components/MapTilerView"));
 import Footer from "../components/Footer";
-import HostProfile from "../components/HostProfile";
 import { AuthModal } from "../components/AuthModal";
 import ListingDetailSkeleton from "../components/ListingDetailSkeleton";
 
@@ -142,6 +143,21 @@ export default function ListingDetail() {
     copyToClipboard(phone, "Phone");
   };
 
+  const handleCopyPhoneClick = (phone: string) => {
+    if (!isAuthenticated) {
+      setIsAuthModalOpen(true);
+      return;
+    }
+    copyToClipboard(phone, "Phone");
+  };
+
+  const handleMessageClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!isAuthenticated) {
+      e.preventDefault();
+      setIsAuthModalOpen(true);
+    }
+  };
+
   const handleDeleteReview = (reviewId: string) => {
     if (!listing) return;
     const updatedReviews = listing.reviews.filter((r) => r.id !== reviewId);
@@ -199,31 +215,27 @@ export default function ListingDetail() {
       label: "Facebook",
       href: listing.host?.socials?.facebook,
       Icon: Facebook,
+      iconClass: "text-[#1877F2]",
     },
     {
       label: "Instagram",
       href: listing.host?.socials?.instagram,
       Icon: Instagram,
+      iconClass: "text-[#E4405F]",
     },
-    { label: "X", href: listing.host?.socials?.x, Icon: Twitter },
-    { label: "TikTok", href: listing.host?.socials?.tiktok, Icon: Music2 },
+    {
+      label: "X",
+      href: listing.host?.socials?.x,
+      Icon: Twitter,
+      iconClass: "text-[#1DA1F2]",
+    },
+    {
+      label: "TikTok",
+      href: listing.host?.socials?.tiktok,
+      Icon: Music2,
+      iconClass: "text-[#161823]",
+    },
   ];
-
-  // Mini landlord profile summary for the price card: only values the host has
-  const hostMetaParts = [
-    listing.host && listing.host.rating > 0
-      ? `${listing.host.rating.toFixed(2)} rating`
-      : null,
-    listing.host && listing.host.reviews > 0
-      ? `${listing.host.reviews} review${listing.host.reviews === 1 ? "" : "s"}`
-      : null,
-    listing.host?.hostingDuration
-      ? `${listing.host.hostingDuration} hosting`
-      : null,
-    listing.host && (listing.host.tenantCount ?? 0) > 0
-      ? `${listing.host.tenantCount} tenant${listing.host.tenantCount === 1 ? "" : "s"}`
-      : null,
-  ].filter((part): part is string => !!part);
 
   // Current tenants for the sidebar stack: still living here (not moved out)
   const currentTenants =
@@ -650,16 +662,18 @@ export default function ListingDetail() {
               </div>
 
               {hasCoords && (
-                <div className="py-12 border-t border-gray-100 flex flex-col gap-8 mt-10">
-                  <div className="flex items-start gap-6">
-                    <div className="w-14 h-14 rounded-full bg-[#17294F] flex items-center justify-center shrink-0 shadow-lg">
-                      <MapPin size={28} className="text-white" />
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-semibold text-neutral-900">
+                <div className="py-12 border-t border-black/[0.06] flex flex-col gap-6 mt-10">
+                  <div className="flex items-center gap-3">
+                    <MapPin
+                      size={26}
+                      className="text-[#ff3b30] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="text-[19px] leading-snug font-semibold tracking-[-0.02em] text-[#1d1d1f]">
                         {listing.location}
                       </h3>
-                      <p className="text-neutral-500 max-w-lg mt-1">
+                      <p className="text-[13px] text-[#6e6e73] mt-0.5 tabular-nums">
                         {listing.lat?.toFixed(4)}°, {listing.lng?.toFixed(4)}°
                       </p>
                     </div>
@@ -667,13 +681,22 @@ export default function ListingDetail() {
 
                   {/* Map View */}
                   <div
-                    className="w-full h-[60vh] md:h-135 relative z-0 group cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Expand map"
+                    className="w-full h-[60vh] md:h-135 relative z-0 group cursor-pointer rounded-[24px] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                     onClick={() => setIsMapModalOpen(true)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setIsMapModalOpen(true);
+                      }
+                    }}
                   >
-                    <div className="absolute inset-0 z-20 group-hover:bg-black/5 transition-colors rounded-3xl" />
+                    <div className="absolute inset-0 z-20 group-hover:bg-black/[0.03] transition-colors rounded-[24px] pointer-events-none" />
                     <Suspense
                       fallback={
-                        <div className="w-full h-full bg-neutral-100 animate-pulse rounded-3xl" />
+                        <div className="w-full h-full bg-[#f5f5f7] animate-pulse rounded-[24px]" />
                       }
                     >
                       <MapTilerView
@@ -683,167 +706,212 @@ export default function ListingDetail() {
                         hideControls={isLandlordListingsOpen}
                       />
                     </Suspense>
-                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30">
-                      <div className="bg-[#17294F] text-white px-6 py-3 rounded-full flex items-center gap-3 shadow-2xl border border-white/20 backdrop-blur-md">
-                        <Maximize size={16} />
-                        <span className="text-[10px] font-black uppercase tracking-widest">
-                          Click to Expand
-                        </span>
-                      </div>
+                    <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30">
+                      <span className="apple-glass-dark text-white pl-3.5 pr-4 py-2 rounded-full flex items-center gap-1.5 text-[13px] font-semibold transition-transform group-hover:scale-[1.03]">
+                        <Maximize size={14} aria-hidden="true" />
+                        Expand map
+                      </span>
                     </div>
                   </div>
                 </div>
-              )}
-
-              {displayHost && (
-                <HostProfile
-                  name={displayHost.name}
-                  image={displayHost.image}
-                  reviews={displayHost.reviews}
-                  rating={displayHost.rating}
-                  hostingDuration={displayHost.hostingDuration}
-                  tenantCount={displayHost.tenantCount || 0}
-                  onClick={handleHostProfileClick}
-                />
               )}
             </div>
 
             {/* Booking Sidebar */}
             <div className="lg:col-span-1">
               <div className="sticky top-14 lg:top-20 flex flex-col gap-4 max-h-[calc(100dvh-120px)]">
-                <div className="border border-gray-200 rounded-[2.5rem] py-8 px-8 shadow-2xl flex flex-col gap-5 bg-white overflow-y-auto min-h-0">
-                  <div className="flex justify-between items-center bg-neutral-50 px-5 py-4 rounded-4xl border border-neutral-100 shrink-0">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-black text-[#17294F]">
+                <div
+                  data-testid="landlord-card"
+                  className="rounded-[28px] p-[26px] border border-slate-900/[0.07] shadow-[0_1px_2px_rgba(15,23,42,0.05),0_2px_6px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.09)] flex flex-col gap-[22px] bg-white overflow-y-auto min-h-0"
+                >
+                  <div className="flex items-baseline justify-between gap-3 shrink-0">
+                    <div className="flex items-baseline gap-[5px] min-w-0">
+                      <span className="text-[32px] leading-none font-bold tracking-[-0.03em] text-slate-900 tabular-nums">
                         ₱{listing.price.toLocaleString()}
                       </span>
-                      <span className="text-neutral-500 text-[11px] font-bold uppercase tracking-tight">
-                        /month
+                      <span className="text-sm font-medium text-slate-500">
+                        / month
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-full">
+                    <span
+                      className="inline-flex items-center gap-[5px] text-sm font-semibold text-slate-900 tabular-nums whitespace-nowrap"
+                      title={`${listing.rating.toFixed(2)} out of 5 stars`}
+                    >
                       <Star
-                        size={18}
-                        className="fill-amber-400 text-amber-400"
+                        size={15}
+                        className="fill-[#FACC15] text-[#EAB308]"
+                        aria-hidden="true"
                       />
-                      <span className="text-base font-black text-neutral-900">
-                        {listing.rating.toFixed(2)}
-                      </span>
-                    </div>
+                      {listing.rating.toFixed(2)}
+                    </span>
                   </div>
 
-                  {/* Landlord profile, name and contact number (tap-to-call also copies it) + socials */}
+                  <div className="h-px bg-slate-900/[0.06] w-full shrink-0" />
+
+                  {/* Landlord profile, contact details & actions */}
                   {listing.host && (
-                    <div
-                      data-testid="landlord-card"
-                      className="flex items-center gap-3 bg-neutral-50 px-4 py-3 rounded-3xl border border-neutral-100 shrink-0"
-                    >
-                      <button
-                        type="button"
-                        onClick={handleHostProfileClick}
-                        aria-label={`View landlord profile for ${listing.host.name}`}
-                        className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
-                      >
-                        {listing.host.image && !brokenHostAvatar ? (
-                          <img
-                            src={listing.host.image}
-                            alt={listing.host.name}
-                            className="w-11 h-11 rounded-full object-cover ring-2 ring-neutral-100"
-                            onError={() => setBrokenHostAvatar(true)}
-                          />
-                        ) : (
-                          <span
-                            className="flex w-11 h-11 rounded-full bg-[#17294F] ring-2 ring-neutral-100 items-center justify-center text-xs font-bold text-white"
-                            aria-hidden="true"
-                          >
-                            {getInitials(listing.host.name)}
-                          </span>
-                        )}
-                      </button>
-                      <div className="min-w-0">
+                    <div className="flex flex-col gap-[22px] shrink-0">
+                      <div className="flex items-center gap-[14px]">
                         <button
                           type="button"
                           onClick={handleHostProfileClick}
-                          className="flex items-center gap-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+                          aria-label={`View landlord profile for ${listing.host.name}`}
+                          className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
                         >
-                          <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider">
-                            Landlord
-                          </span>
-                          <span className="text-sm font-bold text-[#17294F] truncate">
-                            {listing.host.name}
-                          </span>
-                          <BadgeCheck
-                            size={14}
-                            className="text-[#2252D6] shrink-0"
-                            aria-hidden="true"
-                          />
-                        </button>
-                        {hostMetaParts.length > 0 && (
-                          <p className="text-[11px] font-medium text-neutral-500 truncate">
-                            {hostMetaParts.join(" · ")}
-                          </p>
-                        )}
-                        {listing.host.phone ? (
-                          <a
-                            href={`tel:${listing.host.phone.replace(/[^\d+]/g, "")}`}
-                            onClick={(e) =>
-                              handlePhoneClick(e, listing.host!.phone as string)
-                            }
-                            aria-label={`Call landlord ${listing.host.name} at ${listing.host.phone}`}
-                            className="inline-flex items-center gap-1.5 py-0.5 text-sm font-bold text-[#17294F] rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
-                          >
+                          {listing.host.image && !brokenHostAvatar ? (
+                            <img
+                              src={listing.host.image}
+                              alt={listing.host.name}
+                              className="w-[52px] h-[52px] rounded-full object-cover shrink-0"
+                              onError={() => setBrokenHostAvatar(true)}
+                            />
+                          ) : (
                             <span
-                              className="flex items-center justify-center w-6 h-6 rounded-full bg-[#17294F] text-white shrink-0"
+                              className="flex w-[52px] h-[52px] rounded-full bg-[#0F172A] text-white text-[17px] font-semibold tracking-[0.02em] items-center justify-center shrink-0"
                               aria-hidden="true"
                             >
-                              {copiedContact === "Phone" ? (
-                                <Check size={12} className="text-green-400" />
-                              ) : (
-                                <Phone size={12} />
-                              )}
+                              {getInitials(listing.host.name)}
                             </span>
-                            <span className="truncate">
-                              {listing.host.phone}
+                          )}
+                        </button>
+                        <div className="flex flex-col gap-1 min-w-0">
+                          <button
+                            type="button"
+                            onClick={handleHostProfileClick}
+                            aria-label={`View landlord profile for ${listing.host.name}`}
+                            className="flex items-center gap-[5px] min-w-0 text-left rounded-md outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+                          >
+                            <span className="text-[17px] leading-[1.2] font-semibold tracking-[-0.015em] text-slate-900 truncate">
+                              {listing.host.name}
                             </span>
-                            {copiedContact === "Phone" && (
-                              <span className="text-[10px] font-bold text-green-600">
-                                Copied
+                            <BadgeCheck
+                              size={17}
+                              className="fill-[#2563EB] text-white shrink-0"
+                              aria-hidden="true"
+                            />
+                          </button>
+                          {listing.host.phone ? (
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[13.5px] font-medium text-slate-500 tabular-nums tracking-[0.01em] truncate">
+                                {listing.host.phone}
                               </span>
-                            )}
-                          </a>
-                        ) : (
-                          <p className="py-0.5 text-sm font-medium text-neutral-400">
-                            No contact number provided
-                          </p>
-                        )}
-                        <div className="flex items-center gap-1.5 mt-1.5">
-                          {hostSocials.map(({ label, href, Icon }) => {
-                            const safeHref =
-                              href && isSafeSocialUrl(href) ? href : null;
-                            return safeHref ? (
-                              <a
-                                key={label}
-                                href={safeHref}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`Landlord on ${label}`}
-                                className="flex items-center justify-center w-7 h-7 rounded-full bg-white border border-neutral-200 text-[#17294F] hover:text-[#2252D6] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleCopyPhoneClick(
+                                    listing.host!.phone as string,
+                                  )
+                                }
+                                aria-label="Copy phone number"
+                                title="Copy phone number"
+                                className={
+                                  copiedContact === "Phone"
+                                    ? "flex w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 items-center justify-center shrink-0 transition outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+                                    : "flex w-6 h-6 rounded-md text-slate-400 items-center justify-center shrink-0 transition hover:text-slate-900 hover:bg-slate-100 outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+                                }
                               >
-                                <Icon size={14} aria-hidden="true" />
-                              </a>
-                            ) : (
-                              <span
-                                key={label}
-                                aria-label={`${label} not provided`}
-                                aria-disabled="true"
-                                title={`${label} not provided by landlord`}
-                                className="flex items-center justify-center w-7 h-7 rounded-full bg-white border border-neutral-200 text-neutral-300 cursor-not-allowed"
-                              >
-                                <Icon size={14} aria-hidden="true" />
-                              </span>
-                            );
-                          })}
+                                {copiedContact === "Phone" ? (
+                                  <Check size={14} aria-hidden="true" />
+                                ) : (
+                                  <Copy size={14} aria-hidden="true" />
+                                )}
+                              </button>
+                            </div>
+                          ) : (
+                            <p className="text-[13.5px] font-medium text-slate-500">
+                              No contact number provided
+                            </p>
+                          )}
                         </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {listing.host.phone ? (
+                          <>
+                            <a
+                              href={`tel:${listing.host.phone.replace(/[^\d+]/g, "")}`}
+                              onClick={(e) =>
+                                handlePhoneClick(
+                                  e,
+                                  listing.host!.phone as string,
+                                )
+                              }
+                              aria-label={`Call landlord ${listing.host.name} at ${listing.host.phone}`}
+                              className="inline-flex items-center justify-center gap-[7px] h-11 rounded-full bg-slate-900 text-white text-sm font-semibold transition hover:bg-slate-800 hover:-translate-y-px outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+                            >
+                              <Phone size={15} aria-hidden="true" />
+                              Call
+                            </a>
+                            <a
+                              href={`sms:${listing.host.phone.replace(/[^\d+]/g, "")}`}
+                              onClick={handleMessageClick}
+                              aria-label={`Message landlord ${listing.host.name}`}
+                              className="inline-flex items-center justify-center gap-[7px] h-11 rounded-full bg-slate-100 text-slate-900 text-sm font-semibold transition hover:bg-slate-200 hover:-translate-y-px outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+                            >
+                              <MessageSquare size={15} aria-hidden="true" />
+                              Message
+                            </a>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              disabled
+                              aria-label="Call unavailable — no contact number provided"
+                              className="inline-flex items-center justify-center gap-[7px] h-11 rounded-full bg-slate-900 text-white text-sm font-semibold opacity-50 cursor-not-allowed"
+                            >
+                              <Phone size={15} aria-hidden="true" />
+                              Call
+                            </button>
+                            <button
+                              type="button"
+                              disabled
+                              aria-label="Message unavailable — no contact number provided"
+                              className="inline-flex items-center justify-center gap-[7px] h-11 rounded-full bg-slate-100 text-slate-900 text-sm font-semibold opacity-50 cursor-not-allowed"
+                            >
+                              <MessageSquare size={15} aria-hidden="true" />
+                              Message
+                            </button>
+                          </>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-center gap-[22px] pt-0.5">
+                        {hostSocials.map(({ label, href, Icon, iconClass }) => {
+                          const safeHref =
+                            href && isSafeSocialUrl(href) ? href : null;
+                          return safeHref ? (
+                            <a
+                              key={label}
+                              href={safeHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Landlord on ${label}`}
+                              title={label}
+                              className="inline-flex items-center justify-center transition hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded-full"
+                            >
+                              <Icon
+                                size={24}
+                                className={iconClass}
+                                aria-hidden="true"
+                              />
+                            </a>
+                          ) : (
+                            <span
+                              key={label}
+                              aria-label={`${label} not provided`}
+                              aria-disabled="true"
+                              title={`${label} not provided by landlord`}
+                              className="inline-flex items-center justify-center cursor-not-allowed"
+                            >
+                              <Icon
+                                size={24}
+                                className={iconClass}
+                                aria-hidden="true"
+                              />
+                            </span>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -852,7 +920,7 @@ export default function ListingDetail() {
                   {currentTenants.length > 0 && (
                     <div
                       data-testid="current-tenants"
-                      className="flex items-center gap-3 bg-neutral-50 px-4 py-3 rounded-3xl border border-neutral-100 shrink-0"
+                      className="flex items-center gap-3 bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200 shrink-0"
                     >
                       <div
                         className="flex -space-x-2 hover:space-x-1 transition-all duration-300 ease-in-out shrink-0"

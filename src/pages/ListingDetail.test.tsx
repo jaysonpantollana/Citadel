@@ -54,11 +54,6 @@ vi.mock("../components/Footer", async () => {
   return { default: () => React.createElement(React.Fragment) };
 });
 
-vi.mock("../components/HostProfile", async () => {
-  const React = await import("react");
-  return { default: () => React.createElement(React.Fragment) };
-});
-
 import ListingDetail from "./ListingDetail";
 
 const PHONE = "+63 917-123-4567";
@@ -109,19 +104,33 @@ describe("ListingDetail landlord contact in price section", () => {
     Object.assign(navigator, { clipboard: { writeText } });
   });
 
-  it("shows landlord avatar and a native tel: link for the phone number", () => {
+  it("does not show the 'Meet your landlord' section", () => {
     renderPage();
-    const link = screen.getByRole("link", { name: /917-123-4567/ });
+    expect(screen.queryByText(/meet your landlord/i)).toBeNull();
+  });
+
+  it("shows landlord avatar, phone number, and a native tel: Call link", () => {
+    renderPage();
+    expect(screen.getAllByText(PHONE).length).toBeGreaterThan(0);
+    const link = screen.getByRole("link", { name: /call landlord/i });
     expect(link.getAttribute("href")).toBe("tel:+639171234567");
+    const message = screen.getByRole("link", { name: /message landlord/i });
+    expect(message.getAttribute("href")).toBe("sms:+639171234567");
     expect(screen.getAllByAltText("Juan Dela Cruz").length).toBeGreaterThan(0);
   });
 
-  it("copies the number on click without blocking the native dialer", () => {
+  it("copies the number when Call is clicked, without blocking the native dialer", () => {
     renderPage();
-    const link = screen.getByRole("link", { name: /917-123-4567/ });
+    const link = screen.getByRole("link", { name: /call landlord/i });
     const notPrevented = fireEvent.click(link);
     expect(writeText).toHaveBeenCalledWith(PHONE);
     expect(notPrevented).toBe(true);
+  });
+
+  it("copies the phone number from the copy button", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /copy phone number/i }));
+    expect(writeText).toHaveBeenCalledWith(PHONE);
   });
 
   it("shows landlord social icons for provided profiles and drops unsafe URLs", () => {
@@ -178,23 +187,18 @@ describe("ListingDetail landlord contact in price section", () => {
     expect(screen.getByText("RL")).toBeInTheDocument();
   });
 
-  it("shows a landlord profile summary (rating, reviews, hosting, tenants) in the price card", () => {
-    hoisted.listing = {
-      ...listing,
-      host: {
-        ...listing.host!,
-        rating: 4.5,
-        reviews: 12,
-        hostingDuration: "2 years",
-        tenantCount: 6,
-      },
-    };
+  it("shows the price pill and right-aligned listing rating in the landlord card", () => {
     renderPage();
     const card = screen.getByTestId("landlord-card");
-    expect(within(card).getByText(/4\.50 rating/)).toBeInTheDocument();
-    expect(within(card).getByText(/12 reviews/)).toBeInTheDocument();
-    expect(within(card).getByText(/2 years hosting/)).toBeInTheDocument();
-    expect(within(card).getByText(/6 tenants/)).toBeInTheDocument();
+    expect(within(card).getByText(/₱3,800/)).toBeInTheDocument();
+    expect(within(card).getByText(/\/\s*month/i)).toBeInTheDocument();
+    expect(within(card).getByText("4.00")).toBeInTheDocument();
+    expect(
+      within(card).getByRole("link", { name: /call landlord/i }),
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByRole("link", { name: /message landlord/i }),
+    ).toBeInTheDocument();
   });
 
   it("always shows social icons, disabled (not links) when the landlord provided none", () => {
@@ -305,7 +309,7 @@ describe("ListingDetail landlord contact in price section", () => {
   it("requires auth before dialling or copying when signed out", () => {
     hoisted.user = null;
     renderPage();
-    const link = screen.getByRole("link", { name: /917-123-4567/ });
+    const link = screen.getByRole("link", { name: /call landlord/i });
     const notPrevented = fireEvent.click(link);
     expect(notPrevented).toBe(false);
     expect(writeText).not.toHaveBeenCalled();

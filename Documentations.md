@@ -349,8 +349,8 @@ files directly).
 - **Home** — hero search, category tabs, three listing carousels,
   sticky search bar, search history (localStorage). Renders
   `HomeSkeleton` while loading.
-- **ListingDetail** — photo gallery + `PhotoCarouselOverlay`, reviews
-  and `HostProfile`, inline/full-screen map (via `MapTilerView`),
+- **ListingDetail** — photo gallery + `PhotoCarouselOverlay`, reviews,
+  inline/full-screen map (via `MapTilerView`),
   booking/contact sidebar (desktop) and mobile action bar. Landlord
   contact: the phone link is auth-gated (opens auth modal / hidden for
   signed-out users; covered by `ListingDetail.test.tsx`), social icons
@@ -427,7 +427,7 @@ Listings: `ListingCard`, `ListingCardSkeleton`, `ListingCarousel`,
 (peso-formatted prices).
 
 Landlord hosts: `CreateListingModal`, `EditListingModal`,
-`LandlordListingsModal`, `HostProfile`, `InquiriesModal`,
+`LandlordListingsModal`, `InquiriesModal`,
 `AddTenantModal`, `EditTenantModal`, `TenantProfileModal`,
 `UserProfileActivityCard`.
 

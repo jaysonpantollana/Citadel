@@ -1,5 +1,5 @@
 // @context: Shared TypeScript type definitions
-// @purpose: Defines Listing, Category, Review, Roommate, and HostProfile interfaces used across the app
+// @purpose: Defines Listing, Category, Review, Roommate, and HostInfo interfaces used across the app
 // @behavior: Pure type exports — no runtime code; includes amenity label/icon mapping
 // @dependencies: None
 //
