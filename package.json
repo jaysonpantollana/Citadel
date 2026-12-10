@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Accommodation & roommate finder platform (Iligan City). React 19 + TypeScript 5.8 + Vite 6.2. Migration history: v0.0.0 = initial scaffold from AI Studio (Staybnb rename). Dependencies: react (UI), react-router-dom (routing), @maptiler/sdk (maps), lucide-react (icons), motion (animations), clsx+tailwind-merge (styling). DevDeps: vite, tailwindcss, typescript, eslint, prettier, autoprefixer.",
+  "description": "Accommodation & roommate finder platform (Iligan City). React 19 + TypeScript 5.8 + Vite 6.2. Migration history: v0.0.0 = initial scaffold from AI Studio (Staybnb rename). Dependencies: react (UI), react-router-dom (routing), @maptiler/sdk (maps), lucide-react (icons), clsx+tailwind-merge (styling). DevDeps: vite, tailwindcss, typescript, eslint, prettier, autoprefixer.",
   "scripts": {
     "dev": "vite --port=3002 --host=0.0.0.0 --strictPort",
     "build": "vite build",
@@ -20,15 +20,12 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
-    "@hookform/resolvers": "^7.0.10",
     "@maptiler/sdk": "^4.0.1",
     "@supabase/supabase-js": "^2.120.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.546.0",
-    "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "react-hook-form": "^7.92.0",
     "react-router-dom": "^7.14.2",
     "tailwind-merge": "^3.5.0",
     "zod": "^4.4.3"
