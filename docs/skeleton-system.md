@@ -137,3 +137,13 @@ page when next touching it:
   no copy leakage while loading, AutoSkeleton wiring with mock data.
 - `SkeletonPrimitives.test.tsx` — `SkeletonPrimitive` shimmer/opt-out,
   legacy primitive behavior unchanged.
+
+## Verification (2026-12-10)
+
+Re-verified against the working tree during the documentation refresh:
+core files above still exist (`AutoSkeleton.tsx`, `SkeletonPrimitives.tsx`,
+`UserProfileActivityCard.tsx`), tokens still `#f3f3f5` bars on white
+surface in both themes, and the full Vitest suite passes (179/179).
+One nuance: the CLS pitfalls section mentions framer-motion entrance
+animations — the app no longer imports `motion` (CSS animations now);
+the advice still applies to any entrance animation.

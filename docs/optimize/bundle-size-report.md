@@ -48,6 +48,15 @@ Evidence quality / limits:
   from exp-1 animation CSS). No behavior changes were intended; exp-3's one disclosed
   nuance is `accountType` reading the live prop instead of mount-time defaults.
 
+## Verification (2026-12-10)
+
+Re-checked during the documentation refresh: the "Remaining opportunity" above
+still holds — `motion`, `react-hook-form`, and `@hookform/resolvers` are still
+listed in `package.json` and still unimported in `src/`. `npm run build`
+passes on the current tree (the 55 previously uncommitted files are now
+committed at HEAD `8cdead1`); the maptiler chunk remains the largest item.
+Figures above are the run's historical measurements, not re-measured.
+
 ## Remaining opportunity
 
 - maptiler chunk is still the largest item: 1,305,678 raw bytes. Under this run's

@@ -20,7 +20,7 @@ import { ProfileSkeleton } from "./ProfileSkeleton";
 describe("page skeletons", () => {
   it("ListingCardSkeleton matches real card radii (20px card / 14px image) and pulses", () => {
     const { container } = render(<ListingCardSkeleton />);
-    expect(container.querySelector(".rounded-\\[20px\\]")).not.toBeNull();
+    expect(container.querySelector(".rounded-card")).not.toBeNull();
     expect(container.querySelector(".rounded-\\[14px\\]")).not.toBeNull();
     expect(container.firstChild).toHaveClass("animate-pulse");
   });
@@ -29,7 +29,7 @@ describe("page skeletons", () => {
     const { container } = render(<ListingCardSkeleton compact />);
     expect(container.firstChild).toHaveClass("animate-pulse");
     expect(
-      container.querySelector(".h-\\[112px\\]") ?? container.firstChild,
+      container.querySelector(".h-28") ?? container.firstChild,
     ).not.toBeNull();
   });
 
@@ -46,7 +46,7 @@ describe("page skeletons", () => {
     // amenities are pills now (rounded-xl chips), not icon rows
     expect(container.querySelectorAll(".rounded-xl").length).toBeGreaterThan(0);
     // map block matches real height
-    expect(container.querySelector(".md\\:h-\\[540px\\]")).not.toBeNull();
+    expect(container.querySelector(".md\\:h-135")).not.toBeNull();
     // booking card radius matches real rounded-[2.5rem]
     expect(container.querySelector(".rounded-\\[2\\.5rem\\]")).not.toBeNull();
     // avatar circles 44px in reviews/tenants
@@ -60,7 +60,7 @@ describe("page skeletons", () => {
     expect(
       screen.getByLabelText("Loading manage listings"),
     ).toBeInTheDocument();
-    expect(container.querySelectorAll(".aspect-\\[4\\/3\\]").length).toBe(3);
+    expect(container.querySelectorAll(".aspect-4\\/3").length).toBe(3);
   });
 
   it("TableSkeleton renders real header text plus 6 skeleton rows with the right column count", () => {
@@ -79,8 +79,8 @@ describe("page skeletons", () => {
   it("LandlordReviewsSkeleton mirrors review-group cards (380x260 image on lg)", () => {
     const { container } = render(<LandlordReviewsSkeleton />);
     expect(screen.getByLabelText("Loading reviews")).toBeInTheDocument();
-    expect(container.querySelector(".lg\\:w-\\[380px\\]")).not.toBeNull();
-    expect(container.querySelector(".lg\\:h-\\[260px\\]")).not.toBeNull();
+    expect(container.querySelector(".lg\\:w-95")).not.toBeNull();
+    expect(container.querySelector(".lg\\:h-65")).not.toBeNull();
   });
 
   it("LandlordProfileSkeleton mirrors cover heights and listing grid", () => {
@@ -97,7 +97,7 @@ describe("page skeletons", () => {
     expect(
       screen.getByLabelText("Loading reservations to rate"),
     ).toBeInTheDocument();
-    expect(container.querySelector(".lg\\:w-\\[380px\\]")).not.toBeNull();
+    expect(container.querySelector(".lg\\:w-95")).not.toBeNull();
     expect(container.querySelectorAll(".rounded-full").length).toBeGreaterThan(
       2,
     );
@@ -115,7 +115,7 @@ describe("page skeletons", () => {
     expect(screen.getAllByTestId("home-skeleton-arrows")).toHaveLength(3);
     // 3 rails x 5 ListingCardSkeleton cards (rounded-card shell)
     expect(
-      container.querySelectorAll(".rounded-\\[20px\\]").length,
+      container.querySelectorAll(".rounded-card").length,
     ).toBeGreaterThanOrEqual(15);
     // cards sit in the real carousel item widths, not a bare grid
     expect(container.querySelectorAll(".min-w-\\[50\\%\\]").length).toBe(15);
@@ -123,7 +123,7 @@ describe("page skeletons", () => {
 
   it("MapsSidebarSkeleton renders 6 compact listing rows", () => {
     const { container } = render(<MapsSidebarSkeleton />);
-    expect(container.querySelectorAll(".h-\\[112px\\]").length).toBe(6);
+    expect(container.querySelectorAll(".h-28").length).toBe(6);
   });
 
   it("MapsMapSkeleton renders ghost pins over a pale map pane", () => {
@@ -137,7 +137,7 @@ describe("page skeletons", () => {
   it("MapsMobileSkeleton renders a main card with a peeking next card", () => {
     const { container } = render(<MapsMobileSkeleton />);
     expect(screen.getAllByTestId("maps-mobile-skeleton-card")).toHaveLength(2);
-    expect(container.querySelectorAll(".h-\\[112px\\]").length).toBe(2);
+    expect(container.querySelectorAll(".h-28").length).toBe(2);
   });
 
   it("ProfileSkeleton mirrors hero card, 2 stat cards and the property card", () => {
@@ -150,17 +150,17 @@ describe("page skeletons", () => {
     expect(container.querySelector(".md\\:w-28")).not.toBeNull();
     // two stat cards at real radius
     expect(
-      container.querySelectorAll(".rounded-\\[1\\.5rem\\]").length,
+      container.querySelectorAll(".rounded-3xl").length,
     ).toBeGreaterThanOrEqual(2);
     // wide property card below
-    expect(container.querySelector(".lg\\:w-\\[380px\\]")).not.toBeNull();
-    expect(container.querySelector(".lg\\:h-\\[260px\\]")).not.toBeNull();
+    expect(container.querySelector(".lg\\:w-95")).not.toBeNull();
+    expect(container.querySelector(".lg\\:h-65")).not.toBeNull();
   });
 
   it("ProfilePropertyCardSkeleton mirrors the wide property card geometry", () => {
     const { container } = render(<ProfilePropertyCardSkeleton />);
     expect(screen.getByLabelText("Loading properties")).toBeInTheDocument();
-    expect(container.querySelector(".lg\\:w-\\[380px\\]")).not.toBeNull();
-    expect(container.querySelector(".lg\\:h-\\[260px\\]")).not.toBeNull();
+    expect(container.querySelector(".lg\\:w-95")).not.toBeNull();
+    expect(container.querySelector(".lg\\:h-65")).not.toBeNull();
   });
 });

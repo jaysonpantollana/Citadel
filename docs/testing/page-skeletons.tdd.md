@@ -45,3 +45,9 @@ and profile page" + constraint "dont make the skeleton state to dark".
   ListingCarousel, RoommateHero, PesoText, Maps search-panel edits) were left
   untouched; Home.tsx additionally picked up Prettier formatting from the
   auto-format hook.
+
+## Verification (2026-12-10)
+
+Re-verified during the documentation refresh: `pageSkeletons.test.tsx` and
+the skeleton components still exist, and the full suite passes
+(`npm test` — 179/179 across 25 files, including the skeleton tests).

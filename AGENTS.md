@@ -4,6 +4,33 @@
 
 ## Project Context
 
+> Factual project snapshot (added 2026-12-10; the Spartan workflow content
+> below is generic toolkit instruction, not this project's stack — where
+> they conflict, this block and the code win).
+
+- **Citadel** — accommodation & roommate finder for Iligan City. No
+  Kotlin/Micronaut backend in this repo despite the template sections
+  further down; those describe Spartan's reference stacks.
+- **Stack:** React 19 + TypeScript 5.8 + Vite 6.2 + Tailwind CSS v4
+  (CSS-first, `src/index.css`), React Router 7 (HashRouter, lazy pages),
+  Supabase (auth/Postgres/Storage; migrations in `supabase/migrations/`),
+  MapTiler SDK 4, Zod 4.4. Dev server: `npm run dev` → port 3002.
+- **Env vars:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`,
+  `VITE_MAPTILER_API_KEY` (see `.env.example`).
+- **Tests:** Vitest + Testing Library in `src/**` (179 tests passing
+  2026-12-10); Playwright configured (`playwright.config.ts`) but no
+  e2e specs in tree yet.
+- **Docs:** `README.md` (overview) + `Documentations.md` (technical
+  reference), both refreshed 2026-12-10 (tree at HEAD `8cdead1`, which
+  committed the previously uncommitted refactor). Historical specs/plans
+  in `docs/superpowers/` are dated records, not current truth.
+- **Known quirks:** dual auth implementations (legacy
+  `src/lib/AuthContext.tsx` at root vs `src/lib/auth/*` service layer);
+  no `/roommate` route; `motion`/`react-hook-form` still in
+  `package.json` but unimported.
+- **Verify before committing:** `npm run typecheck`, `npm test`,
+  `npm run build`.
+
 ## Why Spartan?
 
 Spartan commands are **pre-built, high-quality prompts** for workflows where free-form chat leads to missed steps. They don't replace Claude — they make Claude more reliable for structured work.
