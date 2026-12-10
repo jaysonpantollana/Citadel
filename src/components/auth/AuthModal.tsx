@@ -2,9 +2,9 @@
 // @purpose: One accessible surface serves every auth entry point (listing
 //           click, header, landlord routes), differing only by `account` and
 //           by the `returnTo` the caller wants restored afterwards.
-// @behavior: Tabs are local state seeded from `mode`; both react-hook-form
-//           instances are created unconditionally (hooks rule) but only the
-//           active form renders. Every rejection is funnelled through
+// @behavior: Tabs are local state seeded from `mode`; both forms are
+//           controlled useState instances, only the active one renders.
+//           Every rejection is funnelled through
 //           mapAuthError so no service message can reveal whether an email
 //           exists. On success the modal navigates to the sanitized returnTo
 //           with replace:true and always closes.
@@ -14,8 +14,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Mail, User, X } from "lucide-react";
 import { FocusTrap } from "../ui/FocusTrap";
 import {
@@ -27,13 +25,7 @@ import {
 import { useAuth } from "../../lib/auth/AuthContext";
 import { mapAuthError } from "../../lib/auth/errors";
 import { sanitizeReturnTo } from "../../lib/auth/returnTo";
-import {
-  registerSchema,
-  signInSchema,
-  type RegisterFormValues,
-  type SignInFormInput,
-  type SignInFormValues,
-} from "../../lib/auth/schemas";
+import { registerSchema, signInSchema } from "../../lib/auth/schemas";
 
 export type AuthTab = "sign_in" | "register";
 export type AuthAccount = "tenant" | "landlord";
@@ -66,6 +58,25 @@ function tabClass(active: boolean): string {
   }`;
 }
 
+type FieldErrors = Record<string, string | undefined>;
+
+/** First zod message per field path, as a render-friendly error map. */
+function firstFieldErrors(
+  issues: ReadonlyArray<{
+    path: Array<string | number | symbol>;
+    message: string;
+  }>,
+): FieldErrors {
+  const errors: FieldErrors = {};
+  for (const issue of issues) {
+    const field = issue.path[0];
+    if (typeof field === "string" && errors[field] === undefined) {
+      errors[field] = issue.message;
+    }
+  }
+  return errors;
+}
+
 export function AuthModal({
   isOpen,
   mode = "sign_in",
@@ -94,29 +105,57 @@ export function AuthModal({
   const registerPhoneId = useId();
   const registerBusinessId = useId();
 
-  const signInForm = useForm<SignInFormInput, unknown, SignInFormValues>({
-    resolver: zodResolver(signInSchema),
-    defaultValues: { email: "", password: "", remember: true },
-  });
+  const [signInEmail, setSignInEmail] = useState("");
+  const [signInPassword, setSignInPassword] = useState("");
+  const [signInRemember, setSignInRemember] = useState(true);
+  const [signInErrors, setSignInErrors] = useState<FieldErrors>({});
 
-  const registerForm = useForm<RegisterFormValues, unknown, RegisterFormValues>(
-    {
-      resolver: zodResolver(registerSchema),
-      defaultValues: {
-        email: "",
-        password: "",
-        fullName: "",
-        accountType: account,
-        phone: "",
-        businessName: "",
-      },
+  const [registerFullName, setRegisterFullName] = useState("");
+  const [registerEmail, setRegisterEmail] = useState("");
+  const [registerPassword, setRegisterPassword] = useState("");
+  const [registerPhone, setRegisterPhone] = useState("");
+  const [registerBusinessName, setRegisterBusinessName] = useState("");
+  const [registerErrors, setRegisterErrors] = useState<FieldErrors>({});
+
+  const setSignInField = useCallback(
+    (field: "email" | "password", value: string) => {
+      if (field === "email") setSignInEmail(value);
+      else setSignInPassword(value);
+      setSignInErrors((prev) =>
+        prev[field] ? { ...prev, [field]: undefined } : prev,
+      );
     },
+    [],
   );
 
-  const signInPassword = signInForm.watch("password");
-  const registerPassword = registerForm.watch("password");
-  const registerFullName = registerForm.watch("fullName");
-  const registerEmail = registerForm.watch("email");
+  const setRegisterField = useCallback(
+    (
+      field: "fullName" | "email" | "password" | "phone" | "businessName",
+      value: string,
+    ) => {
+      switch (field) {
+        case "fullName":
+          setRegisterFullName(value);
+          break;
+        case "email":
+          setRegisterEmail(value);
+          break;
+        case "password":
+          setRegisterPassword(value);
+          break;
+        case "phone":
+          setRegisterPhone(value);
+          break;
+        case "businessName":
+          setRegisterBusinessName(value);
+          break;
+      }
+      setRegisterErrors((prev) =>
+        prev[field] ? { ...prev, [field]: undefined } : prev,
+      );
+    },
+    [],
+  );
 
   // The focus trap re-arms whenever its escape handler changes identity, which
   // would steal focus on every keystroke if we handed it an inline closure.
@@ -144,14 +183,25 @@ export function AuthModal({
     handleClose();
   }, [returnTo, navigate, handleClose]);
 
-  const handleSignIn = signInForm.handleSubmit(async (values) => {
+  const handleSignIn = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const result = signInSchema.safeParse({
+      email: signInEmail,
+      password: signInPassword,
+      remember: signInRemember,
+    });
+    if (!result.success) {
+      setSignInErrors(firstFieldErrors(result.error.issues));
+      return;
+    }
+    setSignInErrors({});
     setFormError(null);
     setSubmitting(true);
     try {
       await signIn({
-        email: values.email,
-        password: values.password,
-        remember: values.remember,
+        email: result.data.email,
+        password: result.data.password,
+        remember: result.data.remember,
       });
       finish();
     } catch (err) {
@@ -159,15 +209,30 @@ export function AuthModal({
     } finally {
       setSubmitting(false);
     }
-  });
+  };
 
-  const handleRegister = registerForm.handleSubmit(async (values) => {
+  const handleRegister = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const result = registerSchema.safeParse({
+      email: registerEmail,
+      password: registerPassword,
+      fullName: registerFullName,
+      accountType: account,
+      phone: registerPhone,
+      businessName: registerBusinessName,
+    });
+    if (!result.success) {
+      setRegisterErrors(firstFieldErrors(result.error.issues));
+      return;
+    }
+    const values = result.data;
+    setRegisterErrors({});
     setFormError(null);
     setSubmitting(true);
     try {
       const phone = values.phone?.trim();
       const businessName = values.businessName?.trim();
-      const result = await signUp({
+      const signUpResult = await signUp({
         email: values.email,
         password: values.password,
         fullName: values.fullName,
@@ -175,7 +240,7 @@ export function AuthModal({
         phone: phone ? phone : undefined,
         businessName: businessName ? businessName : undefined,
       });
-      if (result.needsConfirmation) {
+      if (signUpResult.needsConfirmation) {
         setPendingConfirmation(values.email);
         return;
       }
@@ -185,17 +250,45 @@ export function AuthModal({
     } finally {
       setSubmitting(false);
     }
-  });
+  };
 
   /** Phase 1 -> 2 gate: only advance when the step-1 fields validate. */
-  const advanceRegisterStep = useCallback(async () => {
-    const step1Valid = await registerForm.trigger([
-      "fullName",
-      "email",
-      "password",
-    ]);
-    if (step1Valid) setRegisterStep(2);
-  }, [registerForm]);
+  const advanceRegisterStep = useCallback(() => {
+    const result = registerSchema.safeParse({
+      email: registerEmail,
+      password: registerPassword,
+      fullName: registerFullName,
+      accountType: account,
+      phone: registerPhone,
+      businessName: registerBusinessName,
+    });
+    const step1Fields = ["fullName", "email", "password"];
+    const step1Errors: FieldErrors = result.success
+      ? {}
+      : Object.fromEntries(
+          Object.entries(firstFieldErrors(result.error.issues)).filter(
+            ([field]) => step1Fields.includes(field),
+          ),
+        );
+    if (Object.keys(step1Errors).length > 0) {
+      setRegisterErrors((prev) => ({ ...prev, ...step1Errors }));
+      return;
+    }
+    setRegisterErrors((prev) => ({
+      ...prev,
+      fullName: undefined,
+      email: undefined,
+      password: undefined,
+    }));
+    setRegisterStep(2);
+  }, [
+    account,
+    registerEmail,
+    registerPassword,
+    registerFullName,
+    registerPhone,
+    registerBusinessName,
+  ]);
 
   if (!isOpen) return null;
 
@@ -238,25 +331,25 @@ export function AuthModal({
             autoComplete="email"
             placeholder="you@example.com"
             className={`${fieldClass} pl-10`}
-            {...signInForm.register("email")}
+            name="email"
+            value={signInEmail}
+            onChange={(e) => setSignInField("email", e.target.value)}
           />
         </div>
-        {signInForm.formState.errors.email && (
-          <span className={fieldErrorClass}>
-            {signInForm.formState.errors.email.message}
-          </span>
+        {signInErrors.email && (
+          <span className={fieldErrorClass}>{signInErrors.email}</span>
         )}
       </div>
 
       <div>
         <PasswordField
           autoComplete="current-password"
-          {...signInForm.register("password")}
+          name="password"
+          value={signInPassword}
+          onChange={(e) => setSignInField("password", e.target.value)}
         />
-        {signInForm.formState.errors.password && (
-          <span className={fieldErrorClass}>
-            {signInForm.formState.errors.password.message}
-          </span>
+        {signInErrors.password && (
+          <span className={fieldErrorClass}>{signInErrors.password}</span>
         )}
         <StrengthMeter password={signInPassword} />
       </div>
@@ -266,7 +359,9 @@ export function AuthModal({
           <input
             type="checkbox"
             className="h-4 w-4 rounded border-neutral-300 focus:ring-[#17294F]"
-            {...signInForm.register("remember")}
+            name="remember"
+            checked={signInRemember}
+            onChange={(e) => setSignInRemember(e.target.checked)}
           />
           Remember me
         </label>
@@ -309,7 +404,7 @@ export function AuthModal({
         // Enter on step 1 advances the phase instead of submitting early.
         if (registerStep === 1) {
           event.preventDefault();
-          void advanceRegisterStep();
+          advanceRegisterStep();
         } else {
           void handleRegister(event);
         }
@@ -337,13 +432,13 @@ export function AuthModal({
                 placeholder="Juan dela Cruz"
                 required
                 className={`${fieldClass} pl-10`}
-                {...registerForm.register("fullName")}
+                name="fullName"
+                value={registerFullName}
+                onChange={(e) => setRegisterField("fullName", e.target.value)}
               />
             </div>
-            {registerForm.formState.errors.fullName && (
-              <span className={fieldErrorClass}>
-                {registerForm.formState.errors.fullName.message}
-              </span>
+            {registerErrors.fullName && (
+              <span className={fieldErrorClass}>{registerErrors.fullName}</span>
             )}
           </div>
 
@@ -364,25 +459,25 @@ export function AuthModal({
                 placeholder="you@example.com"
                 required
                 className={`${fieldClass} pl-10`}
-                {...registerForm.register("email")}
+                name="email"
+                value={registerEmail}
+                onChange={(e) => setRegisterField("email", e.target.value)}
               />
             </div>
-            {registerForm.formState.errors.email && (
-              <span className={fieldErrorClass}>
-                {registerForm.formState.errors.email.message}
-              </span>
+            {registerErrors.email && (
+              <span className={fieldErrorClass}>{registerErrors.email}</span>
             )}
           </div>
 
           <div>
             <PasswordField
               autoComplete="new-password"
-              {...registerForm.register("password")}
+              name="password"
+              value={registerPassword}
+              onChange={(e) => setRegisterField("password", e.target.value)}
             />
-            {registerForm.formState.errors.password && (
-              <span className={fieldErrorClass}>
-                {registerForm.formState.errors.password.message}
-              </span>
+            {registerErrors.password && (
+              <span className={fieldErrorClass}>{registerErrors.password}</span>
             )}
             <StrengthMeter password={registerPassword} />
           </div>
@@ -390,7 +485,7 @@ export function AuthModal({
           <SubmitButton
             type="button"
             loading={false}
-            onClick={() => void advanceRegisterStep()}
+            onClick={() => advanceRegisterStep()}
           >
             Continue
             <ArrowRight size={16} aria-hidden="true" />
@@ -416,12 +511,12 @@ export function AuthModal({
               placeholder="+63 9XX XXX XXXX"
               required={account === "landlord"}
               className={fieldClass}
-              {...registerForm.register("phone")}
+              name="phone"
+              value={registerPhone}
+              onChange={(e) => setRegisterField("phone", e.target.value)}
             />
-            {registerForm.formState.errors.phone && (
-              <span className={fieldErrorClass}>
-                {registerForm.formState.errors.phone.message}
-              </span>
+            {registerErrors.phone && (
+              <span className={fieldErrorClass}>{registerErrors.phone}</span>
             )}
           </div>
 
@@ -436,11 +531,15 @@ export function AuthModal({
                 autoComplete="organization"
                 placeholder="Santos Boarding House"
                 className={fieldClass}
-                {...registerForm.register("businessName")}
+                name="businessName"
+                value={registerBusinessName}
+                onChange={(e) =>
+                  setRegisterField("businessName", e.target.value)
+                }
               />
-              {registerForm.formState.errors.businessName && (
+              {registerErrors.businessName && (
                 <span className={fieldErrorClass}>
-                  {registerForm.formState.errors.businessName.message}
+                  {registerErrors.businessName}
                 </span>
               )}
             </div>

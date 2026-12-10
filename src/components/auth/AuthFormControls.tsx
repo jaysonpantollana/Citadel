@@ -2,7 +2,7 @@
 // @purpose: One implementation of the password field, strength hint, error
 //           banner, and submit button so every auth form looks and behaves
 //           the same across modal and page surfaces.
-// @behavior: PasswordField forwards refs so react-hook-form register works;
+// @behavior: PasswordField forwards refs and spreads controlled props;
 //            SubmitButton keeps its visible label while loading (a11y: the
 //            accessible name never changes mid-submit) and reports aria-busy.
 
@@ -26,7 +26,7 @@ export interface PasswordFieldProps extends Omit<
 
 /**
  * Masked password input with a show/hide toggle.
- * Spreads remaining props so callers can pass `{...register("password")}`.
+ * Spreads remaining props so callers can pass controlled value/onChange.
  */
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   function PasswordField({ label = "Password", id, ...props }, ref) {
