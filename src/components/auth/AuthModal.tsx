@@ -396,7 +396,11 @@ export function AuthModal({
         ariaLabel={heading}
         className={`relative w-full ${tab === "register" ? "max-w-md" : "max-w-sm"} bg-neutral-100 rounded-4xl p-2 shadow-2xl z-10 z-modal`}
       >
-        <div className="bg-white rounded-3xl px-6 py-6 shadow-[0_2px_4px_0px_rgba(0,0,0,0.12)] max-h-[calc(100dvh-2.5rem)] overflow-y-auto">
+        {/* Cap reserves backdrop p-4 (2rem) + outer p-2 (1rem) + bottom prompt
+            (~2.75rem) so the taller register form scrolls within the viewport. */}
+        <div
+          className={`bg-white rounded-3xl px-6 py-6 shadow-[0_2px_4px_0px_rgba(0,0,0,0.12)] ${pendingConfirmation === null ? "max-h-[calc(100dvh-5.75rem)]" : "max-h-[calc(100dvh-3rem)]"} overflow-y-auto`}
+        >
           <h2
             className={`mb-2 ${pendingConfirmation !== null || tab === "sign_in" ? "text-center" : "text-left"} text-2xl font-bold font-display text-[#17294F]`}
           >
