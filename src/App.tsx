@@ -25,7 +25,7 @@
 // @feature-flags: SUPABASE — auth/data via VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY
 
 import { HashRouter as Router, Routes, Route } from "react-router-dom";
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { ThemeProvider } from "./lib/ThemeContext";
 import { AuthProvider } from "./lib/AuthContext";
@@ -33,6 +33,8 @@ import { LandlordProvider } from "./lib/LandlordContext";
 import { ToastProvider } from "./components/ToastProvider";
 import ErrorBoundary from "./components/errors/ErrorBoundary";
 import PageError from "./components/ui/ErrorScreen";
+import { AppLoader } from "./components/AppLoader";
+import { WelcomeSplash } from "./components/welcome/WelcomeSplash";
 
 // --- Lazy loaded pages (code-split at build time) ---
 const Home = lazy(() => import("./pages/Home"));
@@ -49,12 +51,29 @@ const LandlordReviews = lazy(() => import("./pages/LandlordReviews"));
 const ToRate = lazy(() => import("./pages/ToRate"));
 const LandlordProfile = lazy(() => import("./pages/LandlordProfile"));
 
-// --- Suspense fallback while lazy chunks load ---
-const PageLoader = () => (
-  <div className="min-h-dvh flex items-center justify-center bg-white">
-    <span className="w-8 h-8 border-4 border-neutral-200 border-t-[#17294F] rounded-full animate-spin" />
-  </div>
-);
+// Suspense fallback while lazy chunks load: branded <AppLoader /> (mirrors index.html boot splash)
+const WELCOMED_KEY = "citadel-welcomed";
+
+function preloadImage(src: string): Promise<void> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve();
+    img.onerror = () => resolve();
+    img.src = src;
+    img
+      .decode?.()
+      .then(resolve)
+      .catch(() => resolve());
+  });
+}
+
+function hasWelcomed(): boolean {
+  try {
+    return sessionStorage.getItem(WELCOMED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 function SkipLink() {
   return (
@@ -68,6 +87,39 @@ function SkipLink() {
 }
 
 export default function App() {
+  // Welcome splash: shown once per browser session while the app warms up behind it.
+  const [showSplash, setShowSplash] = useState(() => !hasWelcomed());
+  const [appReady, setAppReady] = useState(false);
+
+  useEffect(() => {
+    if (!showSplash) {
+      setAppReady(true);
+      return;
+    }
+    let alive = true;
+    // Warm up in parallel with the intro animation: Home chunk, webfonts, hero image.
+    Promise.allSettled([
+      import("./pages/Home"),
+      document.fonts?.ready ?? Promise.resolve(),
+      preloadImage("/bg_1.webp"),
+    ]).then(() => {
+      if (alive) setAppReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleWelcomeDone = () => {
+    try {
+      sessionStorage.setItem(WELCOMED_KEY, "1");
+    } catch {
+      // Private mode etc. — splash simply shows again next load.
+    }
+    setShowSplash(false);
+  };
+
   return (
     <ThemeProvider>
       <AuthProvider>
@@ -77,7 +129,7 @@ export default function App() {
               <SkipLink />
               <ScrollToTop />
               <ErrorBoundary fallback={<PageError />}>
-                <Suspense fallback={<PageLoader />}>
+                <Suspense fallback={<AppLoader />}>
                   <div id="main-content">
                     <Routes>
                       <Route path="/" element={<Home />} />
@@ -116,6 +168,9 @@ export default function App() {
                 </Suspense>
               </ErrorBoundary>
             </Router>
+            {showSplash && (
+              <WelcomeSplash ready={appReady} onDone={handleWelcomeDone} />
+            )}
           </ToastProvider>
         </LandlordProvider>
       </AuthProvider>
