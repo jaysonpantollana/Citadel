@@ -1,13 +1,12 @@
 // @context: Listing modal — landlord profile and contact
-// @purpose: Shows landlord info, social media, contact details, and "Contact Owner" button
+// @purpose: Shows landlord info (from the listing's owner profile) and "Contact Owner" button
 // @behavior: Replaces calendar with landlord profile section
 // @dependencies: lucide-react, HostInfo type
 
-import React, { useState } from 'react';
-import { X, Star, BadgeCheck, Instagram, Facebook, Twitter, Phone, Mail, MessageCircle, Copy, Check } from 'lucide-react';
+import React from 'react';
+import { X, Star, BadgeCheck, MessageCircle } from 'lucide-react';
 import { HostInfo } from '../types';
 import { FocusTrap } from './ui/FocusTrap';
-import { copyText } from '../lib/utils';
 
 interface ListingModalProps {
   isOpen: boolean;
@@ -24,17 +23,7 @@ export const ListingModal: React.FC<ListingModalProps> = ({
   onAuthRequired,
   onContactOwner,
 }) => {
-  const [copiedContact, setCopiedContact] = useState<string | null>(null);
-
   if (!isOpen) return null;
-
-  const copyToClipboard = (text: string, type: string) => {
-    void copyText(text).then((ok) => {
-      if (!ok) return;
-      setCopiedContact(type);
-      setTimeout(() => setCopiedContact(null), 1500);
-    });
-  };
 
   const handleContact = () => {
     if (onAuthRequired) {
@@ -45,18 +34,38 @@ export const ListingModal: React.FC<ListingModalProps> = ({
     onClose();
   };
 
-  const defaultHost: HostInfo = {
-    name: 'Layla M. Santos',
-    image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Layla88',
-    reviews: 35,
-    rating: 5.0,
-    hostingDuration: '2 years',
-    work: 'Property Manager',
-    location: 'Iligan City',
-    tenantCount: 12,
-  };
+  const landlord = host;
 
-  const landlord = host || defaultHost;
+  if (!landlord) {
+    return (
+      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div
+          onClick={onClose}
+          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        />
+        <FocusTrap
+          onClose={onClose}
+          ariaLabel="Landlord Profile"
+          className="relative bg-white w-full max-w-[380px] md:max-w-[460px] rounded-2xl md:rounded-[2rem] shadow-2xl overflow-hidden p-5 md:p-7"
+          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+        >
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="text-xl md:text-2xl font-extrabold text-[#17294F]">Landlord Profile</h2>
+            <button
+              onClick={onClose}
+              className="p-2 bg-neutral-100 rounded-full transition-colors"
+              aria-label="Close"
+            >
+              <X size={20} />
+            </button>
+          </div>
+          <p className="text-neutral-500 text-sm">
+            Landlord information isn&rsquo;t available for this listing yet.
+          </p>
+        </FocusTrap>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -84,6 +93,7 @@ export const ListingModal: React.FC<ListingModalProps> = ({
 
         {/* Landlord Info */}
         <div className="flex items-center gap-4 mb-5">
+          {landlord.image ? (
           <img
             src={landlord.image}
             alt={landlord.name}
@@ -91,6 +101,11 @@ export const ListingModal: React.FC<ListingModalProps> = ({
             decoding="async"
             className="w-16 h-16 rounded-full object-cover ring-4 ring-neutral-100"
           />
+          ) : (
+            <div className="w-16 h-16 rounded-full bg-neutral-100 ring-4 ring-neutral-100 flex items-center justify-center text-xl font-bold text-[#17294F]">
+              {landlord.name.charAt(0).toUpperCase()}
+            </div>
+          )}
           <div>
             <h3 className="text-lg font-bold text-[#17294F] flex items-center gap-1.5">
               {landlord.name} <BadgeCheck size={16} className="text-[#2252D6]" />
@@ -114,56 +129,6 @@ export const ListingModal: React.FC<ListingModalProps> = ({
           <div className="text-center">
             <div className="font-bold text-lg text-[#17294F]">{landlord.tenantCount || 0}</div>
             <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Tenants</span>
-          </div>
-        </div>
-
-        {/* Contact Info */}
-        <div className="mb-5">
-          <h4 className="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-3">Contact</h4>
-          <div className="flex flex-col gap-2.5">
-            <div className="flex items-center gap-3 p-2.5 bg-neutral-50 rounded-xl">
-              <div className="w-8 h-8 rounded-full bg-[#17294F]/10 flex items-center justify-center">
-                <Phone size={14} className="text-[#17294F]" />
-              </div>
-              <span className="text-sm font-bold text-[#17294F] flex-1">+63 912 345 6789</span>
-              <button
-                onClick={() => copyToClipboard('+639123456789', 'Phone')}
-                className="p-1.5 bg-neutral-200 rounded-lg transition-colors text-[#17294F]"
-              >
-                {copiedContact === 'Phone' ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
-              </button>
-            </div>
-            <div className="flex items-center gap-3 p-2.5 bg-neutral-50 rounded-xl">
-              <div className="w-8 h-8 rounded-full bg-[#17294F]/10 flex items-center justify-center">
-                <Mail size={14} className="text-[#17294F]" />
-              </div>
-              <span className="text-sm font-bold text-[#17294F] flex-1">layla@citadel.com</span>
-              <button
-                onClick={() => copyToClipboard('layla@citadel.com', 'Email')}
-                className="p-1.5 bg-neutral-200 rounded-lg transition-colors text-[#17294F]"
-              >
-                {copiedContact === 'Email' ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Social Media */}
-        <div className="mb-6">
-          <h4 className="text-xs font-bold text-neutral-500 uppercase tracking-wider mb-3">Social Media</h4>
-          <div className="flex gap-2">
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl text-xs font-bold">
-              <Instagram size={14} />
-              Instagram
-            </a>
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-3 py-2 bg-[#1877F2] text-white rounded-xl text-xs font-bold">
-              <Facebook size={14} />
-              Facebook
-            </a>
-            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-3 py-2 bg-black text-white rounded-xl text-xs font-bold">
-              <Twitter size={14} />
-              Twitter
-            </a>
           </div>
         </div>
 

@@ -7,7 +7,7 @@ import { useListing } from '../hooks/useListing';
 import { useToast } from '../components/ToastProvider';
 import { useAuth } from '../lib/AuthContext';
 import { useLandlord } from '../lib/LandlordContext';
-import { X, Star, MapPin, ArrowLeft, Utensils, Wifi, Tv, ArrowDownUp, Briefcase, Car, Fence, Refrigerator, Microwave, Cctv, Navigation, Maximize, Heart, BadgeCheck, Repeat2, FileText, Download, Users, Trash2, Instagram, Facebook, Twitter, Phone, Mail, Copy, Check } from 'lucide-react';
+import { X, Star, MapPin, ArrowLeft, Utensils, Wifi, Tv, ArrowDownUp, Briefcase, Car, Fence, Refrigerator, Microwave, Cctv, Navigation, Maximize, Heart, BadgeCheck, FileText, Download, Users, Trash2, Phone, Copy, Check } from 'lucide-react';
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { cn, copyText } from '../lib/utils';
@@ -107,36 +107,22 @@ export default function ListingDetail() {
     );
   }
 
-  const fallbackImages = [
-    'https://images.unsplash.com/photo-1555819485-99aaa4aee26b?auto=format&fit=crop&q=80&w=800',
-    'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&q=80&w=800',
-    'https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&q=80&w=800',
-    'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=800'
-  ];
-
-  const actualImages = listing.gallery?.length > 0 ? listing.gallery : [listing.image];
-  const images = actualImages.length < 5 
-    ? [...actualImages, ...fallbackImages.slice(0, 5 - actualImages.length)] 
-    : actualImages;
+  const images = (listing.gallery?.length > 0
+    ? listing.gallery
+    : listing.image
+      ? [listing.image]
+      : []
+  ).filter(Boolean);
+  const hasCoords = listing.lat != null && listing.lng != null;
 
   const openGallery = (index: number = 0) => {
+    if (images.length === 0) return;
     setInitialGalleryIndex(index);
     setIsPhotoGalleryOpen(true);
   };
 
-  const defaultHost = {
-    name: 'Layla M. Santos',
-    image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Layla88',
-    reviews: 12,
-    rating: 4.95,
-    hostingDuration: '3 months',
-    work: 'Property Management',
-    location: 'Iligan City, Philippines',
-    tenantCount: 15
-  };
-  const displayHost = listing.host || defaultHost;
-  const hasRealHost = Boolean(listing.host);
-  const handleHostProfileClick = hasRealHost
+  const displayHost = listing.host;
+  const handleHostProfileClick = displayHost
     ? () => navigate(`/landlord/profile/${encodeURIComponent(displayHost.name)}`)
     : undefined;
 
@@ -180,6 +166,11 @@ export default function ListingDetail() {
             }
           }}
         >
+          {images.length === 0 && (
+            <div className="w-full h-full flex items-center justify-center text-neutral-400 font-medium">
+              No photos
+            </div>
+          )}
           {images.map((img, idx) => (
             <div key={idx} className="w-full h-full shrink-0 snap-center relative">
               <img
@@ -197,11 +188,13 @@ export default function ListingDetail() {
         </div>
         
         {/* Mobile Image Indicator */}
+        {images.length > 0 && (
         <div className="absolute bottom-14 right-6 z-20 pointer-events-none">
           <div className="bg-black/70 backdrop-blur-md text-white px-3 py-1 rounded-md text-[10px] font-black tracking-widest uppercase shadow-sm">
             {currentIndex + 1} / {images.length}
           </div>
         </div>
+        )}
 
         {/* Save Button - Mobile */}
         <button
@@ -233,13 +226,19 @@ export default function ListingDetail() {
               onClick={() => openGallery(0)}
               className="md:col-span-2 md:row-span-2 relative overflow-hidden bg-neutral-100 cursor-zoom-in"
             >
-              <img
-                src={images[0]}
-                className="w-full h-full object-cover"
-                alt={`${listing.title} - main`}
-                decoding="async"
-                referrerPolicy="no-referrer"
-              />
+              {images[0] ? (
+                <img
+                  src={images[0]}
+                  className="w-full h-full object-cover"
+                  alt={`${listing.title} - main`}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-neutral-400 font-medium">
+                  No photos
+                </div>
+              )}
             </div>
 
             {/* Smaller Images */}
@@ -298,39 +297,50 @@ export default function ListingDetail() {
               </p>
             </div>
 
-            <div className="py-10 border-b border-gray-100">
-              <div className="flex items-center gap-2 mb-5">
-                <Users size={18} className="text-neutral-600" />
-                <h3 className="text-sm font-bold text-neutral-500 uppercase tracking-wider">Tenants</h3>
+            {listing.tenants && listing.tenants.length > 0 && (
+              <div className="py-10 border-b border-gray-100">
+                <div className="flex items-center gap-2 mb-5">
+                  <Users size={18} className="text-neutral-600" />
+                  <h3 className="text-sm font-bold text-neutral-500 uppercase tracking-wider">Tenants</h3>
+                </div>
+                <div className="flex items-center">
+                  {listing.tenants.slice(0, 4).map((t, i) => (
+                    <div
+                      key={t.id}
+                      className="w-11 h-11 rounded-full bg-[#b6e3f4] flex items-center justify-center border-2 border-white shadow-sm overflow-hidden text-sm font-bold text-[#17294F]"
+                      style={{ marginLeft: i > 0 ? '-10px' : '0', zIndex: 4 - i }}
+                      title={t.name}
+                    >
+                      {t.image ? (
+                        <img
+                          src={t.image}
+                          alt={t.name}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        t.name.charAt(0).toUpperCase()
+                      )}
+                    </div>
+                  ))}
+                  {listing.tenants.length > 4 && (
+                    <span
+                      className="w-11 h-11 rounded-full bg-[#4E4F50] text-white text-xs font-bold flex items-center justify-center border-2 border-white shadow-sm"
+                      style={{ marginLeft: '-10px', zIndex: 0 }}
+                    >
+                      +{listing.tenants.length - 4}
+                    </span>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center">
-                {[
-                  'https://api.dicebear.com/7.x/avataaars/svg?seed=MariaSantos&backgroundColor=b6e3f4',
-                  'https://api.dicebear.com/7.x/avataaars/svg?seed=JuanDelaCruz&backgroundColor=c0aede',
-                  'https://api.dicebear.com/7.x/avataaars/svg?seed=AnaReyes&backgroundColor=ffd5dc',
-                  'https://api.dicebear.com/7.x/avataaars/svg?seed=CarlosGarcia&backgroundColor=d1d4f9',
-                ].map((src, i) => (
-                  <img
-                    key={i}
-                    src={src}
-                    alt={`Tenant ${i + 1}`}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-11 h-11 rounded-full object-cover border-2 border-white shadow-sm"
-                    style={{ marginLeft: i > 0 ? '-10px' : '0', zIndex: 4 - i }}
-                  />
-                ))}
-                <span
-                  className="w-11 h-11 rounded-full bg-[#4E4F50] text-white text-xs font-bold flex items-center justify-center border-2 border-white shadow-sm"
-                  style={{ marginLeft: '-10px', zIndex: 0 }}
-                >
-                  +{(listing.host?.tenantCount || 12) - 4 > 0 ? (listing.host?.tenantCount || 12) - 4 : 8}
-                </span>
-              </div>
-            </div>
+            )}
 
             <div className="py-12 border-b border-gray-100">
               <h3 className="text-2xl font-semibold text-neutral-900 mb-8">Amenities</h3>
+              {(!listing.amenities || listing.amenities.length === 0) && (
+                <p className="text-neutral-500">No amenities listed for this property.</p>
+              )}
               {listing.amenities && listing.amenities.length > 0 && (
                 <>
                   <div className="flex flex-wrap gap-4 mb-8">
@@ -359,20 +369,21 @@ export default function ListingDetail() {
 
 
 
+            {listing.preContractualDoc && (
             <div className="py-12 border-b border-gray-100">
               <h3 className="text-2xl font-semibold text-neutral-900 mb-6">Pre-contractual Document</h3>
               <p className="text-neutral-600 mb-6 leading-relaxed">
                 Review the terms and conditions before you proceed with booking. This document outlines the house rules, payment schedules, and other important agreements.
               </p>
 
-              <div className="flex items-center justify-between p-5 border border-neutral-200 rounded-2xl bg-neutral-100 transition-colors cursor-pointer" onClick={() => requireAuth(() => window.open('#', '_blank'))}>
+              <div className="flex items-center justify-between p-5 border border-neutral-200 rounded-2xl bg-neutral-100 transition-colors cursor-pointer" onClick={() => requireAuth(() => window.open(listing.preContractualDoc, '_blank'))}>
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm border border-neutral-100 shrink-0">
                     <FileText size={24} className="text-[#17294F]" />
                   </div>
                   <div>
                     <h4 className="text-base font-semibold text-neutral-900">Standard Lease Agreement</h4>
-                    <p className="text-sm text-neutral-500 mt-0.5">PDF • 2.4 MB</p>
+                    <p className="text-sm text-neutral-500 mt-0.5">PDF</p>
                   </div>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm text-[#17294F] hover:bg-[#17294F] hover:text-white transition-colors border border-neutral-200">
@@ -380,6 +391,7 @@ export default function ListingDetail() {
                 </div>
               </div>
             </div>
+            )}
 
             <div className="py-10">
                <div className="flex items-center gap-3 mb-8">
@@ -387,7 +399,7 @@ export default function ListingDetail() {
                   <h3 className="text-2xl font-semibold text-neutral-900">{listing.rating.toFixed(2)} · {listing.reviews.length} reviews</h3>
                </div>
                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {listing.reviews.slice(0, showAllReviewsMobile ? undefined : 4).map((rev, idx) => (
+                  {listing.reviews.slice(0, showAllReviewsMobile ? undefined : 4).map((rev) => (
                     <div key={rev.id} className="bg-white border border-neutral-200 rounded-3xl p-6 flex flex-col gap-4 shadow-sm cursor-pointer" onClick={() => setSelectedReview(rev)}>
                        <div className="flex items-start justify-between">
                           <div className="flex items-center gap-3">
@@ -415,21 +427,11 @@ export default function ListingDetail() {
                           {rev.comment}
                        </p>
 
-                       <div className="flex items-center justify-between mt-auto pt-4 text-neutral-500">
-                          <div className="text-sm font-medium">
-                             {rev.date}
-                          </div>
-                       <div className="flex items-center gap-5 text-neutral-400">
-                              <button aria-label="Like review" onClick={() => requireAuth(() => {})} className="flex items-center gap-1.5 hover:text-[#2252D6] transition-colors group cursor-pointer pointer-events-auto">
-                                 <Heart size={16} className="group-ill-current transition-colors" />
-                                 <span className="text-xs font-semibold">{(idx * 7 + 12) % 40 + 10}</span>
-                              </button>
-                              <button aria-label="Repeat review" onClick={() => requireAuth(() => {})} className="flex items-center gap-1.5 hover:text-green-500 transition-colors cursor-pointer pointer-events-auto">
-                                 <Repeat2 size={16} />
-                                 <span className="text-xs font-semibold">{(idx * 3 + 4) % 10 + 1}</span>
-                              </button>
+                        <div className="mt-auto pt-4 text-neutral-500">
+                           <div className="text-sm font-medium">
+                              {rev.date}
                            </div>
-                       </div>
+                        </div>
                     </div>
                   ))}
                </div>
@@ -446,6 +448,7 @@ export default function ListingDetail() {
                )}
             </div>
 
+            {hasCoords && (
             <div className="py-12 border-t border-gray-100 flex flex-col gap-8 mt-10">
               <div className="flex items-start gap-6">
                 <div className="w-14 h-14 rounded-full bg-[#17294F] flex items-center justify-center shrink-0 shadow-lg">
@@ -453,7 +456,9 @@ export default function ListingDetail() {
                 </div>
                 <div>
                   <h3 className="text-xl font-semibold text-neutral-900">{listing.location}</h3>
-                  <p className="text-neutral-500 max-w-lg mt-1">8.2280° N, 124.2452° E</p>
+                  <p className="text-neutral-500 max-w-lg mt-1">
+                    {listing.lat?.toFixed(4)}°, {listing.lng?.toFixed(4)}°
+                  </p>
                 </div>
               </div>
 
@@ -465,8 +470,8 @@ export default function ListingDetail() {
                 <div className="absolute inset-0 z-20 group-hover:bg-black/5 transition-colors rounded-3xl" />
                 <Suspense fallback={<div className="w-full h-full bg-neutral-100 animate-pulse rounded-3xl" />}>
                   <MapTilerView
-                    lat={listing.lat || 8.2280}
-                    lng={listing.lng || 124.2452}
+                    lat={listing.lat!}
+                    lng={listing.lng!}
                     title={listing.title}
                     hideControls={isLandlordListingsOpen}
                   />
@@ -479,16 +484,19 @@ export default function ListingDetail() {
                 </div>
               </div>
             </div>
+            )}
 
+            {displayHost && (
             <HostProfile
               name={displayHost.name}
               image={displayHost.image}
               reviews={displayHost.reviews}
               rating={displayHost.rating}
               hostingDuration={displayHost.hostingDuration}
-              tenantCount={displayHost.tenantCount || defaultHost.tenantCount}
+              tenantCount={displayHost.tenantCount || 0}
               onClick={handleHostProfileClick}
             />
+            )}
 
           </div>
 
@@ -509,67 +517,75 @@ export default function ListingDetail() {
               </div>
 
               {/* Landlord Profile */}
-              <div className="bg-white rounded-[1.5rem] p-6 shadow-[0_4px_30px_rgba(0,0,0,0.04)] border border-neutral-100">
-                <div
-                  onClick={() => navigate(`/landlord/profile/${encodeURIComponent(listing.host?.name || 'Layla M. Santos')}`)}
-                  className="flex items-center gap-3 mb-5 cursor-pointer hover:bg-neutral-50 -mx-2 px-2 py-1.5 rounded-xl transition-colors"
-                >
-                  <img
-                    src={listing.host?.image || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Layla88'}
-                    alt={listing.host?.name || 'Landlord'}
-                    className="w-12 h-12 rounded-full object-cover ring-2 ring-neutral-100"
-                  />
-                  <div>
-                    <h3 className="text-sm font-bold text-[#17294F] flex items-center gap-1">
-                      {listing.host?.name || 'Layla M. Santos'}
-                      <BadgeCheck size={14} className="text-[#2252D6]" />
-                    </h3>
-                    <p className="text-[10px] text-neutral-500 font-medium">Landlord</p>
-                  </div>
-                </div>
-
-                <div className="mb-5">
-                  <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-3">Contact</p>
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2 p-2 bg-neutral-50 rounded-lg">
-                      <Phone size={16} className="text-[#17294F]" />
-                      <span className="text-sm font-bold text-[#17294F] flex-1 cursor-pointer" onClick={() => requireAuth(() => { window.location.href = 'tel:+639123456789'; })}>+63 912 345 6789</span>
-                      <button
-                        onClick={() => requireAuth(() => copyToClipboard('+639123456789', 'Phone'))}
-                        className="p-1.5 bg-neutral-200 rounded-lg transition-colors text-neutral-500 text-[#17294F]"
-                      >
-                        {copiedContact === 'Phone' ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
-                      </button>
-                    </div>
-                    <div className="flex items-center gap-2 p-2 bg-neutral-50 rounded-lg">
-                      <Mail size={16} className="text-[#17294F]" />
-                      <span className="text-sm font-bold text-[#17294F] flex-1">layla@citadel.com</span>
-                      <button
-                        onClick={() => requireAuth(() => copyToClipboard('layla@citadel.com', 'Email'))}
-                        className="p-1.5 bg-neutral-200 rounded-lg transition-colors text-[#17294F]"
-                      >
-                        {copiedContact === 'Email' ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
-                      </button>
+              {listing.host && (
+                <div className="bg-white rounded-[1.5rem] p-6 shadow-[0_4px_30px_rgba(0,0,0,0.04)] border border-neutral-100">
+                  <div
+                    onClick={() =>
+                      navigate(
+                        `/landlord/profile/${encodeURIComponent(listing.host!.name)}`,
+                      )
+                    }
+                    className="flex items-center gap-3 mb-5 cursor-pointer hover:bg-neutral-50 -mx-2 px-2 py-1.5 rounded-xl transition-colors"
+                  >
+                    {listing.host.image ? (
+                      <img
+                        src={listing.host.image}
+                        alt={listing.host.name}
+                        className="w-12 h-12 rounded-full object-cover ring-2 ring-neutral-100"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-neutral-100 ring-2 ring-neutral-100 flex items-center justify-center font-bold text-[#17294F]">
+                        {listing.host.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div>
+                      <h3 className="text-sm font-bold text-[#17294F] flex items-center gap-1">
+                        {listing.host.name}
+                        <BadgeCheck size={14} className="text-[#2252D6]" />
+                      </h3>
+                      <p className="text-[10px] text-neutral-500 font-medium">
+                        Landlord
+                      </p>
                     </div>
                   </div>
-                </div>
 
-                <div>
-                  <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-3">Social Media</p>
-                  <div className="flex gap-3">
-                    <button onClick={() => requireAuth(() => window.open('https://instagram.com', '_blank'))} className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl cursor-pointer">
-                      <Instagram size={18} />
-                    </button>
-                    <button onClick={() => requireAuth(() => window.open('https://facebook.com', '_blank'))} className="flex items-center justify-center w-10 h-10 bg-[#1877F2] text-white rounded-xl cursor-pointer">
-                      <Facebook size={18} />
-                    </button>
-                    <button onClick={() => requireAuth(() => window.open('https://twitter.com', '_blank'))} className="flex items-center justify-center w-10 h-10 bg-black text-white rounded-xl cursor-pointer">
-                      <Twitter size={18} />
-                    </button>
-                  </div>
+                  {listing.host.phone && (
+                    <div>
+                      <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-3">
+                        Contact
+                      </p>
+                      <div className="flex items-center gap-2 p-2 bg-neutral-50 rounded-lg">
+                        <Phone size={16} className="text-[#17294F]" />
+                        <span
+                          className="text-sm font-bold text-[#17294F] flex-1 cursor-pointer"
+                          onClick={() =>
+                            requireAuth(() => {
+                              window.location.href = `tel:${listing.host!.phone}`;
+                            })
+                          }
+                        >
+                          {listing.host.phone}
+                        </span>
+                        <button
+                          onClick={() =>
+                            requireAuth(() =>
+                              copyToClipboard(listing.host!.phone as string, "Phone"),
+                            )
+                          }
+                          className="p-1.5 bg-neutral-200 rounded-lg transition-colors text-[#17294F]"
+                          aria-label="Copy phone number"
+                        >
+                          {copiedContact === "Phone" ? (
+                            <Check size={14} className="text-green-500" />
+                          ) : (
+                            <Copy size={14} />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </div>
-
+              )}
 
             </div>
             </div>
@@ -588,12 +604,14 @@ export default function ListingDetail() {
         onContactOwner={() => showToast('Message sent to owner!')}
       />
 
-      <LandlordListingsModal
-        isOpen={isLandlordListingsOpen}
-        onClose={() => setIsLandlordListingsOpen(false)}
-        host={displayHost}
-        currentListingId={listing.id}
-      />
+      {displayHost && (
+        <LandlordListingsModal
+          isOpen={isLandlordListingsOpen}
+          onClose={() => setIsLandlordListingsOpen(false)}
+          host={displayHost}
+          currentListingId={listing.id}
+        />
+      )}
 
       <AuthModal
         isOpen={isAuthModalOpen}
@@ -624,8 +642,8 @@ export default function ListingDetail() {
             <div className="flex-1 w-full h-full">
               <Suspense fallback={<div className="w-full h-full bg-neutral-100 animate-pulse" />}>
                 <MapTilerView
-                  lat={listing.lat || 8.2280}
-                  lng={listing.lng || 124.2452}
+                  lat={listing.lat!}
+                  lng={listing.lng!}
                   title={listing.title}
                   loadImmediately={true}
                   hideControls={isLandlordListingsOpen}
@@ -639,8 +657,8 @@ export default function ListingDetail() {
                   <Navigation size={16} className="text-white fill-white/20" />
                 </div>
                 <div className="flex flex-col pr-2">
-                  <h4 className="text-xs font-black text-white leading-tight">Pala-o, Iligan City</h4>
-                  <p className="text-[8px] font-bold text-white/30 mt-0.5 uppercase tracking-wider">8.2280° N, 124.2452° E</p>
+                  <h4 className="text-xs font-black text-white leading-tight">{listing.location}</h4>
+                  <p className="text-[8px] font-bold text-white/30 mt-0.5 uppercase tracking-wider">{listing.lat?.toFixed(4)}°, {listing.lng?.toFixed(4)}°</p>
                 </div>
               </div>
             </div>

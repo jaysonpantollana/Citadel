@@ -1,12 +1,5 @@
-import React, { useRef, useState, useCallback } from "react";
-import {
-  Search,
-  MapPin,
-  Wallet,
-  ChevronDown,
-  ChevronUp,
-  X,
-} from "lucide-react";
+import { useRef } from "react";
+import { Search, MapPin, Wallet, ChevronDown, Check, X } from "lucide-react";
 import { Listing } from "../types";
 import SearchDropdown from "./SearchDropdown";
 import { BARANGAY_LOCATIONS, BUDGET_RANGES } from "../lib/constants";
@@ -49,26 +42,6 @@ export function StickySearchBar({
   onSearch,
 }: StickySearchBarProps) {
   const stickyDropdownRef = useRef<HTMLDivElement>(null);
-  const budgetScrollRef = React.useRef<HTMLDivElement>(null);
-  const locationScrollRef = React.useRef<HTMLDivElement>(null);
-  const [budgetAtTop, setBudgetAtTop] = useState(true);
-  const [budgetAtBottom, setBudgetAtBottom] = useState(false);
-  const [locationAtTop, setLocationAtTop] = useState(true);
-  const [locationAtBottom, setLocationAtBottom] = useState(false);
-
-  const handleBudgetScroll = useCallback(() => {
-    const el = budgetScrollRef.current;
-    if (!el) return;
-    setBudgetAtTop(el.scrollTop <= 0);
-    setBudgetAtBottom(el.scrollTop + el.clientHeight >= el.scrollHeight - 1);
-  }, []);
-
-  const handleLocationScroll = useCallback(() => {
-    const el = locationScrollRef.current;
-    if (!el) return;
-    setLocationAtTop(el.scrollTop <= 0);
-    setLocationAtBottom(el.scrollTop + el.clientHeight >= el.scrollHeight - 1);
-  }, []);
 
   return (
     <div className="apple-glass sticky top-0 z-40 border-b border-black/[0.08]">
@@ -81,49 +54,9 @@ export function StickySearchBar({
           >
             {/* Dropdown panels — rendered OUTSIDE the pill so they expand below it */}
             {!isStickySearchActive && stickyActiveDropdown === "location" && (
-              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-full max-w-[340px] sm:max-w-[480px] md:max-w-[650px] lg:max-w-[750px] bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 md:p-4 z-[100] text-left cursor-default pointer-events-auto">
-                {!locationAtTop && (
-                  <button
-                    onClick={() =>
-                      locationScrollRef.current?.scrollBy({
-                        top: -40,
-                        behavior: "smooth",
-                      })
-                    }
-                    className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center bg-neutral-200 rounded-full transition-all shadow-sm z-10"
-                    aria-label="Scroll up"
-                  >
-                    <ChevronUp
-                      size={18}
-                      strokeWidth={2.5}
-                      className="text-neutral-500"
-                    />
-                  </button>
-                )}
-                {!locationAtBottom && (
-                  <button
-                    onClick={() =>
-                      locationScrollRef.current?.scrollBy({
-                        top: 40,
-                        behavior: "smooth",
-                      })
-                    }
-                    className="absolute bottom-3 right-3 w-10 h-10 flex items-center justify-center bg-neutral-200 rounded-full transition-all shadow-sm z-10"
-                    aria-label="Scroll down"
-                  >
-                    <ChevronDown
-                      size={18}
-                      strokeWidth={2.5}
-                      className="text-neutral-500"
-                    />
-                  </button>
-                )}
-                <div
-                  ref={locationScrollRef}
-                  onScroll={handleLocationScroll}
-                  className="max-h-[200px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pr-10"
-                >
-                  <div className="grid grid-cols-1 gap-1">
+              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[min(360px,calc(100vw-2rem))] bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-[100] text-left cursor-default pointer-events-auto">
+                <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                  <div className="grid grid-cols-1 gap-0.5">
                     {BARANGAY_LOCATIONS.map((loc) => (
                       <button
                         key={loc}
@@ -131,15 +64,23 @@ export function StickySearchBar({
                           setSelectedStickyLocation(loc);
                           setStickyActiveDropdown(null);
                         }}
-                        className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-transparent bg-neutral-100 transition-all text-left w-full"
+                        className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedStickyLocation === loc ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
                       >
                         <MapPin
-                          size={12}
-                          className="text-[#0071E3] flex-shrink-0"
+                          size={16}
+                          className="text-[#FF3B30] flex-shrink-0"
                         />
-                        <span className="font-medium text-neutral-900 text-xs whitespace-nowrap">
+                        <span
+                          className={`text-[15px] text-neutral-900 truncate ${selectedStickyLocation === loc ? "font-semibold" : "font-medium"}`}
+                        >
                           {loc}
                         </span>
+                        {selectedStickyLocation === loc && (
+                          <Check
+                            size={17}
+                            className="ml-auto flex-shrink-0 text-[#0071E3]"
+                          />
+                        )}
                       </button>
                     ))}
                   </div>
@@ -148,49 +89,9 @@ export function StickySearchBar({
             )}
 
             {!isStickySearchActive && stickyActiveDropdown === "budget" && (
-              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-full max-w-[340px] sm:max-w-[480px] md:max-w-[650px] lg:max-w-[750px] bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 md:p-4 z-[100] text-left pointer-events-auto">
-                {!budgetAtTop && (
-                  <button
-                    onClick={() =>
-                      budgetScrollRef.current?.scrollBy({
-                        top: -40,
-                        behavior: "smooth",
-                      })
-                    }
-                    className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center bg-neutral-200 rounded-full transition-all shadow-sm z-10"
-                    aria-label="Scroll up"
-                  >
-                    <ChevronUp
-                      size={18}
-                      strokeWidth={2.5}
-                      className="text-neutral-500"
-                    />
-                  </button>
-                )}
-                {!budgetAtBottom && (
-                  <button
-                    onClick={() =>
-                      budgetScrollRef.current?.scrollBy({
-                        top: 40,
-                        behavior: "smooth",
-                      })
-                    }
-                    className="absolute bottom-3 right-3 w-10 h-10 flex items-center justify-center bg-neutral-200 rounded-full transition-all shadow-sm z-10"
-                    aria-label="Scroll down"
-                  >
-                    <ChevronDown
-                      size={18}
-                      strokeWidth={2.5}
-                      className="text-neutral-500"
-                    />
-                  </button>
-                )}
-                <div
-                  ref={budgetScrollRef}
-                  onScroll={handleBudgetScroll}
-                  className="max-h-[200px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pr-10"
-                >
-                  <div className="grid grid-cols-1 gap-1">
+              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[min(360px,calc(100vw-2rem))] bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-[100] text-left pointer-events-auto">
+                <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                  <div className="grid grid-cols-1 gap-0.5">
                     {BUDGET_RANGES.map((range) => (
                       <button
                         key={range.label}
@@ -198,11 +99,22 @@ export function StickySearchBar({
                           setSelectedStickyBudget(range.label);
                           setStickyActiveDropdown(null);
                         }}
-                        className="flex flex-col px-3 py-2.5 rounded-lg bg-transparent bg-neutral-100 text-left w-full"
+                        className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedStickyBudget === range.label ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
                       >
-                        <span className="font-medium text-neutral-900 text-xs whitespace-nowrap">
+                        <span
+                          className={`text-[15px] tabular-nums text-neutral-900 ${selectedStickyBudget === range.label ? "font-semibold" : "font-medium"}`}
+                        >
                           {range.label}
+                          <span className="ml-1.5 text-xs font-normal text-neutral-400">
+                            /month
+                          </span>
                         </span>
+                        {selectedStickyBudget === range.label && (
+                          <Check
+                            size={17}
+                            className="ml-auto flex-shrink-0 text-[#0071E3]"
+                          />
+                        )}
                       </button>
                     ))}
                   </div>
@@ -230,8 +142,8 @@ export function StickySearchBar({
                           setHideStickyDropdown(true);
                         }
                       }}
-                      placeholder="Search rooms, location..."
-                      className="w-full bg-transparent border-none outline-none text-base font-bold text-neutral-800 placeholder:text-neutral-400 focus:ring-0 p-0"
+                      placeholder="Search rooms, locations, amenities…"
+                      className="w-full bg-transparent border-none outline-none text-base font-medium text-neutral-800 placeholder:text-neutral-400 focus:ring-0 p-0"
                       autoFocus
                     />
                     {searchQuery && (
@@ -240,7 +152,7 @@ export function StickySearchBar({
                           setSearchQuery("");
                           setHideStickyDropdown(true);
                         }}
-                        className="p-1 bg-neutral-100 rounded-full mr-2 flex-shrink-0"
+                        className="p-2.5 bg-black/[0.04] rounded-full mr-1 flex-shrink-0 flex items-center justify-center"
                         aria-label="Clear search"
                       >
                         <X className="w-3.5 h-3.5 text-neutral-500" />
@@ -292,7 +204,8 @@ export function StickySearchBar({
                     <div
                       role="button"
                       tabIndex={0}
-                      aria-label="Location: Location"
+                      aria-label={`Location: ${selectedStickyLocation || "Anywhere"}`}
+                      aria-expanded={stickyActiveDropdown === "location"}
                       onClick={() => {
                         setStickyActiveDropdown(
                           stickyActiveDropdown === "location"
@@ -309,32 +222,44 @@ export function StickySearchBar({
                             : "location",
                         ))
                       }
-                      className={`w-full flex items-center justify-between px-1.5 sm:px-3 md:pl-5 md:pr-3 py-1.5 md:py-2 cursor-pointer group select-none focus-visible:outline-none rounded-full ${
+                      className={`w-full flex items-center justify-between px-2.5 sm:px-3 md:pl-4 md:pr-3 py-1.5 md:py-2 min-h-11 cursor-pointer group select-none focus-visible:outline-none rounded-full ${
                         stickyActiveDropdown === "location"
-                          ? "bg-neutral-100 text-[#17294F] relative z-[60] shadow-sm"
-                          : "bg-neutral-50"
+                          ? "bg-black/[0.04] text-[#17294F] relative z-[60] shadow-card"
+                          : "hover:bg-black/[0.03]"
                       }`}
                     >
-                      <div className="flex items-center gap-1 md:gap-2.5 min-w-0">
-                        <MapPin className="text-[#0071E3] flex-shrink-0 w-3 h-3 sm:w-4 sm:h-4 md:w-[15px] md:h-[15px]" />
-                        <span className="text-[11px] sm:text-sm md:text-sm font-bold truncate text-neutral-800">
-                          {selectedStickyLocation || "Location"}
-                        </span>
+                      <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
+                        <MapPin
+                          strokeWidth={2.3}
+                          className="text-[#FF3B30] flex-shrink-0 w-4 h-4 md:w-[18px] md:h-[18px]"
+                        />
+                        <div className="flex flex-col items-start min-w-0 text-left">
+                          <span className="text-[9px] md:text-[10px] leading-tight font-semibold uppercase tracking-[0.09em] text-neutral-400">
+                            Location
+                          </span>
+                          <span className="text-[13px] md:text-[15px] leading-tight font-semibold truncate text-neutral-800">
+                            {selectedStickyLocation || "Anywhere"}
+                          </span>
+                        </div>
                       </div>
                       <ChevronDown
-                        className={`flex-shrink-0 opacity-50 text-neutral-500 w-3 h-3 sm:w-4 sm:h-4 ${stickyActiveDropdown === "location" ? "rotate-180" : ""}`}
+                        className={`flex-shrink-0 opacity-50 text-neutral-500 w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 ${stickyActiveDropdown === "location" ? "rotate-180" : ""}`}
                       />
                     </div>
                   </div>
 
-                  <div className="w-[1px] h-2.5 sm:h-4 bg-neutral-200 flex-shrink-0 self-center" />
+                  <div
+                    className="w-[1px] h-8 bg-black/10 flex-shrink-0 self-center"
+                    aria-hidden="true"
+                  />
 
                   {/* Sticky Budget Section */}
                   <div className="flex-1 min-w-0">
                     <div
                       role="button"
                       tabIndex={0}
-                      aria-label="Add budget"
+                      aria-label={`Budget: ${selectedStickyBudget || "Any budget"}`}
+                      aria-expanded={stickyActiveDropdown === "budget"}
                       onClick={() => {
                         setStickyActiveDropdown(
                           stickyActiveDropdown === "budget" ? null : "budget",
@@ -347,20 +272,28 @@ export function StickySearchBar({
                           stickyActiveDropdown === "budget" ? null : "budget",
                         ))
                       }
-                      className={`w-full flex items-center justify-between px-1.5 sm:px-3 md:pl-5 md:pr-3 py-1.5 md:py-2 cursor-pointer group select-none focus-visible:outline-none rounded-full ${
+                      className={`w-full flex items-center justify-between px-2.5 sm:px-3 md:pl-4 md:pr-3 py-1.5 md:py-2 min-h-11 cursor-pointer group select-none focus-visible:outline-none rounded-full ${
                         stickyActiveDropdown === "budget"
-                          ? "bg-neutral-100 text-[#17294F] relative z-[60] shadow-sm"
-                          : "bg-neutral-50"
+                          ? "bg-black/[0.04] text-[#17294F] relative z-[60] shadow-card"
+                          : "hover:bg-black/[0.03]"
                       }`}
                     >
-                      <div className="flex items-center gap-1 md:gap-2.5 min-w-0">
-                        <Wallet className="text-[#0071E3] flex-shrink-0 w-3 h-3 sm:w-4 sm:h-4 md:w-[15px] md:h-[15px]" />
-                        <span className="text-[11px] sm:text-sm md:text-sm font-bold truncate text-neutral-800">
-                          {selectedStickyBudget || "Budget"}
-                        </span>
+                      <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
+                        <Wallet
+                          strokeWidth={2.3}
+                          className="text-[#1E9E4A] flex-shrink-0 w-4 h-4 md:w-[18px] md:h-[18px]"
+                        />
+                        <div className="flex flex-col items-start min-w-0 text-left">
+                          <span className="text-[9px] md:text-[10px] leading-tight font-semibold uppercase tracking-[0.09em] text-neutral-400">
+                            Budget
+                          </span>
+                          <span className="text-[13px] md:text-[15px] leading-tight font-semibold tabular-nums truncate text-neutral-800">
+                            {selectedStickyBudget || "Any budget"}
+                          </span>
+                        </div>
                       </div>
                       <ChevronDown
-                        className={`flex-shrink-0 opacity-50 text-neutral-500 w-3 h-3 sm:w-4 sm:h-4 ${stickyActiveDropdown === "budget" ? "rotate-180" : ""}`}
+                        className={`flex-shrink-0 opacity-50 text-neutral-500 w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 ${stickyActiveDropdown === "budget" ? "rotate-180" : ""}`}
                       />
                     </div>
                   </div>

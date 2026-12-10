@@ -1,6 +1,6 @@
 // @context: Landlord Tenants page — full-page tenant management
 // @purpose: Shows list of current tenants with room, payment status, tenancy status, contact info
-// @behavior: Static mock data with status badges (Paid/Unpaid) and tenancy status indicators
+// @behavior: Loads tenant bookings from Supabase; status badges (Paid/Unpaid) derive from booking status
 // @behavior: Each row shows client name, room number, email, payment status, and tenancy status
 // @dependencies: lucide-react, useNavigate
 

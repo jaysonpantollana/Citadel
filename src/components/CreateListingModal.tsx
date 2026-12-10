@@ -1,5 +1,5 @@
 ﻿// @context: Create listing modal â€” form for new property listing
-// @purpose: Multi-field form (title, description, price, category, image, amenities); submits to mock
+// @purpose: Multi-field form (title, description, price, category, image, amenities); uploads images to Supabase Storage and submits via API
 // @behavior: Fields include title, description, price, category select, image upload, amenity checkboxes
 // @behavior: Image upload via URL input; form validation on required fields; loading spinner during submit
 // @side-effects: Calls createListing on submit; creates portal-based modal
@@ -12,6 +12,7 @@ import { X, Upload, XCircle, Loader2 } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 import MapPicker from './MapPicker';
 import { FocusTrap } from './ui/FocusTrap';
+import { uploadPropertyImage } from '../lib/supabaseClient';
 
 const listingSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
@@ -127,10 +128,15 @@ export function CreateListingModal({ isOpen, onClose, onSuccess }: CreateListing
         throw new Error('Please upload at least one image.');
       }
 
-      const imageUrls = imagePreviewUrls.slice(0, images.length);
+      // Upload images to Supabase Storage; persist storage paths (not blob: URLs)
+      const imageUrls: string[] = [];
+      for (const file of images) {
+        imageUrls.push(await uploadPropertyImage(file, user.id));
+      }
 
-      // 2. Mock document upload
-      const docUrl = preContractualDoc ? URL.createObjectURL(preContractualDoc) : undefined;
+      // Pre-contractual documents have no DB column yet, so they are not
+      // persisted; do not fake-upload them with a blob: URL.
+      const docUrl = undefined;
 
       // 3. Save listing via API
       const location = `${street}, ${barangay}, ${city}`;

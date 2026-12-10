@@ -40,7 +40,6 @@ import { useAuth } from "../lib/AuthContext";
 import { useLandlord } from "../lib/LandlordContext";
 import { useToast } from "../components/ToastProvider";
 import { updateListing, getListings } from "../lib/api/listings";
-import { getRoommates } from "../lib/api/roommates";
 import { getSupabase } from "../lib/supabaseClient";
 import { EditListingModal } from "../components/EditListingModal";
 
@@ -110,14 +109,15 @@ export default function Profile() {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   const [profileName, setProfileName] = useState(() => {
-    return localStorage.getItem("user_profile_name") || "Micheal B. Jordan";
+    return localStorage.getItem("user_profile_name") || "";
   });
-  const [profileDetails, setProfileDetails] = useState("Female");
+  const [profileDetails, setProfileDetails] = useState("");
   const [profileLocation, setProfileLocation] = useState(
-    "Tibanga, Iligan City",
+    () => localStorage.getItem("user_profile_location") || "",
   );
+  const [profileAvatar, setProfileAvatar] = useState("");
   const [profileBio, setProfileBio] = useState(
-    '"Clean and organized. Looking for a place near the city center. I cook often and enjoy a shared meal!"',
+    () => localStorage.getItem("user_profile_bio") || "",
   );
   const [profileTags, setProfileTags] = useState<string[]>(() => {
     const saved = localStorage.getItem("user_profile_tags");
@@ -129,7 +129,7 @@ export default function Profile() {
         console.warn("Error loading tags in profile:", e);
       }
     }
-    return ["Introvert", "Pet-friendly", "Night owl", "Studious", "Non-smoker"];
+    return [];
   });
 
   const [profileOccupation, setProfileOccupation] = useState(() => {
@@ -204,8 +204,9 @@ export default function Profile() {
 
   const [tenantInfos, setTenantInfos] = useState<TenantInfo[]>([]);
   const [savedHouses, setSavedHouses] = useState<Listing[]>([]);
-  const [savedRoommates, setSavedRoommates] = useState<Roommate[]>([]);
-  const [savedLandlords, setSavedLandlords] = useState<
+  const [savedRoommates] = useState<Roommate[]>([]);
+  const [bookingListings, setBookingListings] = useState<Listing[]>([]);
+  const [savedLandlords] = useState<
     {
       id: string;
       name: string;
@@ -218,39 +219,30 @@ export default function Profile() {
   useEffect(() => {
     (async () => {
       try {
-        const { data: listings } = await getListings();
-        setSavedHouses(listings.slice(0, 12));
-      } catch {
-        /* empty */
-      }
-      try {
-        const { data: roommates } = await getRoommates();
-        setSavedRoommates(roommates.slice(0, 6));
+        const sb = getSupabase();
+        const {
+          data: { user: favUser },
+        } = await sb.auth.getUser();
+        if (favUser) {
+          const { data: listings } = await getListings();
+          const { data: favs } = await sb
+            .from("favorites")
+            .select("property_id")
+            .eq("user_id", favUser.id);
+          const favIds = new Set((favs ?? []).map((f: any) => f.property_id));
+          setSavedHouses(listings.filter((l) => favIds.has(l.id)));
+        }
       } catch {
         /* empty */
       }
       try {
         const sb = getSupabase();
-        const { data: landlords } = await sb
-          .from("public_profiles")
-          .select("*")
-          .eq("role", "landlord")
-          .limit(20);
-        setSavedLandlords(
-          (landlords ?? []).map((l) => ({
-            id: l.id,
-            name: l.full_name,
-            image: l.avatar_url ?? "",
-            listings: 0,
-            rating: 0,
-          })),
-        );
         const { data: userData } = await sb.auth.getUser();
         if (userData.user) {
           const { data: bookings } = await sb
             .from("bookings")
             .select(
-              "*, profiles:tenant_id(full_name, phone, avatar_url), rooms:room_id(name, properties:property_id(title, owner_id))",
+              "*, profiles:tenant_id(full_name, phone, avatar_url), rooms:room_id(name, properties:property_id(id, title, owner_id))",
             );
           setTenantInfos(
             (bookings ?? [])
@@ -273,8 +265,37 @@ export default function Profile() {
                       ? "active"
                       : "leaving",
                 paymentStatus: "pending" as const,
+                propertyId:
+                  b.rooms?.properties?.id ?? b.rooms?.property_id ?? undefined,
               })),
           );
+          const bookingPropertyIds = new Set(
+            (bookings ?? [])
+              .filter((b: any) => b.tenant_id === userData.user!.id)
+              .map((b: any) => b.rooms?.properties?.id ?? b.rooms?.property_id)
+              .filter(Boolean),
+          );
+          if (bookingPropertyIds.size > 0) {
+            const { data: allListings } = await getListings();
+            setBookingListings(
+              allListings.filter((l) => bookingPropertyIds.has(l.id)),
+            );
+          }
+          const { data: myProfile } = await sb
+            .from("profiles")
+            .select("full_name, avatar_url, bio")
+            .eq("id", userData.user!.id)
+            .maybeSingle();
+          if (myProfile) {
+            if (
+              myProfile.full_name &&
+              !localStorage.getItem("user_profile_name")
+            )
+              setProfileName(myProfile.full_name);
+            if (myProfile.avatar_url) setProfileAvatar(myProfile.avatar_url);
+            if (myProfile.bio && !localStorage.getItem("user_profile_bio"))
+              setProfileBio(myProfile.bio);
+          }
         }
       } catch {
         /* empty */
@@ -283,13 +304,8 @@ export default function Profile() {
   }, []);
 
   const getTenantsForListing = useCallback(
-    (listingId: string): TenantInfo[] => {
-      const hash = listingId
-        .split("")
-        .reduce((acc, c) => acc + c.charCodeAt(0), 0);
-      const count = (hash % 4) + 2;
-      return tenantInfos.slice(0, Math.min(count, tenantInfos.length));
-    },
+    (listingId: string): TenantInfo[] =>
+      tenantInfos.filter((t) => t.propertyId === listingId),
     [tenantInfos],
   );
 
@@ -297,12 +313,6 @@ export default function Profile() {
     listing: Listing | null,
     fallbackSrc: string = "",
   ) => {
-    const fallbackImages = [
-      "https://images.unsplash.com/photo-1555819485-99aaa4aee26b?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&q=80&w=800",
-      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=800",
-    ];
     let imgs: string[] = [];
     if (
       listing?.gallery &&
@@ -315,9 +325,7 @@ export default function Profile() {
     } else if (fallbackSrc) {
       imgs = [fallbackSrc];
     }
-    if (imgs.length < 4) {
-      imgs = [...imgs, ...fallbackImages.slice(0, 4 - imgs.length)];
-    }
+    if (imgs.length === 0) return;
     setGalleryImages(imgs);
     setIsPhotoGalleryOpen(true);
   };
@@ -432,15 +440,27 @@ export default function Profile() {
 
   const statCards = isLandlord
     ? [
-        { title: "Properties", count: "4", sub: "Listed" },
-        { title: "Tenants", count: "12", sub: "Active" },
+        {
+          title: "Properties",
+          count: String(myListings.length),
+          sub: "Listed",
+        },
+        {
+          title: "Tenants",
+          count: String(
+            tenantInfos.filter((t) => t.status === "active").length,
+          ),
+          sub: "Active",
+        },
       ]
     : [
-        { title: "Houses", count: "12", sub: "Saved" },
-        { title: "Landlord", count: "0", sub: "Saved" },
+        { title: "Houses", count: String(savedHouses.length), sub: "Saved" },
+        {
+          title: "Landlord",
+          count: String(savedLandlords.length),
+          sub: "Saved",
+        },
       ];
-
-  const listingVisible = listingVisibility["listing-visibility"] ?? true;
 
   const handleStatClick = (title: string) => {
     if (title === "Tenants") navigate("/landlord/tenants");
@@ -490,11 +510,20 @@ export default function Profile() {
             </button>
             <div className="relative z-10 flex items-center gap-5">
               <div className="relative shrink-0">
-                <img
-                  src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200"
-                  alt="Profile"
-                  className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full object-cover bg-white shadow-[0_10px_30px_rgba(0,0,0,0.45)] ring-2 ring-white/60"
-                />
+                {profileAvatar ? (
+                  <img
+                    src={profileAvatar}
+                    alt="Profile"
+                    className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full object-cover bg-white shadow-[0_10px_30px_rgba(0,0,0,0.45)] ring-2 ring-white/60"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full bg-white/20 flex items-center justify-center text-white text-2xl font-bold shadow-[0_10px_30px_rgba(0,0,0,0.45)] ring-2 ring-white/60"
+                  >
+                    {(profileName || "?").trim().charAt(0).toUpperCase()}
+                  </div>
+                )}
                 <div
                   aria-hidden="true"
                   className={`absolute bottom-0.5 right-0.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full border-[3px] border-[#161616] ${
@@ -524,10 +553,14 @@ export default function Profile() {
                     )}
                     {isLandlord ? "Landlord" : "Tenant"}
                   </span>
-                  <span aria-hidden="true" className="text-white/50">
-                    ·
-                  </span>
-                  <span>{profileDetails}</span>
+                  {profileDetails && (
+                    <>
+                      <span aria-hidden="true" className="text-white/50">
+                        ·
+                      </span>
+                      <span>{profileDetails}</span>
+                    </>
+                  )}
                   {occupationLabel && (
                     <>
                       <span aria-hidden="true" className="text-white/50">
@@ -547,13 +580,20 @@ export default function Profile() {
                       </span>
                     </>
                   )}
-                  <span aria-hidden="true" className="text-white/50">
-                    ·
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    {profileLocation}
-                  </span>
+                  {profileLocation && (
+                    <>
+                      <span aria-hidden="true" className="text-white/50">
+                        ·
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin
+                          className="w-4 h-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        {profileLocation}
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -624,7 +664,7 @@ export default function Profile() {
               </div>
             )}
             {/* Bio / Quote — plain text under a divider, no inner pill */}
-            {!isLandlord && (
+            {!isLandlord && profileBio && (
               <div className="relative z-10 mt-5 pt-5 border-t border-white/20">
                 <button
                   type="button"
@@ -720,212 +760,21 @@ export default function Profile() {
               ))}
             </div>
           ) : myListings.length === 0 ? (
-            <>
-              <div
-                className={`bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mx-auto max-w-[340px] md:max-w-none w-full text-left relative overflow-hidden transition-colors mb-6 ${!listingVisible ? "opacity-60" : ""}`}
+            <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-10 md:p-14 text-center border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-16">
+              <h3 className="text-xl font-bold text-neutral-900 mb-2">
+                No properties yet
+              </h3>
+              <p className="text-neutral-500 mb-6">
+                You haven&rsquo;t listed any properties. Add your first listing
+                to start receiving tenants.
+              </p>
+              <button
+                onClick={() => navigate("/landlord/properties")}
+                className="px-6 py-3 bg-[#17294F] text-white rounded-full font-bold text-sm hover:bg-[#1e3466] transition-colors"
               >
-                <img
-                  src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800"
-                  alt="Listing"
-                  className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] object-cover rounded-2xl md:rounded-[1.5rem] shrink-0"
-                />
-                <div className="flex-1 flex flex-col justify-between py-1 px-1 md:py-2 md:px-2 md:pr-4">
-                  <div>
-                    <div className="flex flex-col sm:flex-row justify-between items-start gap-2 md:gap-4 mb-2">
-                      <h3 className="text-lg md:text-2xl font-bold text-neutral-900 tracking-tight leading-tight line-clamp-1">
-                        Premium Apartment
-                      </h3>
-                      <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
-                        <span className="bg-[#4E4F50] text-white text-[9px] md:text-xs font-bold px-2.5 py-1 md:px-3 md:py-1.5 rounded-full uppercase tracking-wider whitespace-nowrap">
-                          6 Available
-                        </span>
-                      </div>
-                    </div>
-                    <p className="text-neutral-500 text-xs md:text-base mb-3 md:mb-4 flex items-center gap-1">
-                      <MapPin size={16} className="shrink-0" /> Tibanga, Iligan
-                      City
-                    </p>
-                    <div className="flex flex-wrap items-center gap-4">
-                      <div className="flex items-center gap-1 bg-white border border-neutral-100 px-3 py-1 rounded-full shadow-sm">
-                        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                        <span className="text-sm font-bold text-neutral-800">
-                          5.00
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <span className="px-4 py-1.5 border border-neutral-200 rounded-full text-xs font-bold text-neutral-700">
-                          Wifi
-                        </span>
-                        <span className="px-4 py-1.5 border border-neutral-200 rounded-full text-xs font-bold text-neutral-700">
-                          AC
-                        </span>
-                      </div>
-                    </div>
-                    <div className="mt-4 pt-3 border-t border-neutral-100">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Users size={16} className="text-neutral-600" />
-                        <span className="text-xs font-bold text-neutral-800 uppercase tracking-wider">
-                          Tenants
-                        </span>
-                      </div>
-                      <div className="flex items-center">
-                        {tenantInfos.slice(0, 4).map((t, i) => (
-                          <div
-                            key={t.id}
-                            className="w-7 h-7 rounded-full bg-[#b6e3f4] flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-[#2252D6] hover:ring-offset-1 transition-all overflow-hidden"
-                            style={{
-                              marginLeft: i > 0 ? "-6px" : "0",
-                              zIndex: tenantInfos.length - i,
-                            }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedTenants(tenantInfos);
-                            }}
-                          >
-                            <img
-                              src={t.image}
-                              alt={t.name}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                        ))}
-                        {tenantInfos.length > 4 && (
-                          <span
-                            className="w-7 h-7 rounded-full bg-[#4E4F50] text-white text-[10px] font-bold flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:bg-[#3a3b3c] transition-colors"
-                            style={{ marginLeft: "-6px", zIndex: 0 }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedTenants(tenantInfos);
-                            }}
-                          >
-                            +{tenantInfos.length - 4}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mt-8 md:mt-0 pt-4 border-t border-neutral-50 lg:border-none lg:pt-0">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-2xl md:text-[28px] font-black text-black">
-                        ₱5,000
-                      </span>
-                      <span className="text-sm md:text-base font-medium text-neutral-500">
-                        /month
-                      </span>
-                    </div>
-                    <div
-                      className="relative flex items-center"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        role="switch"
-                        aria-checked={listingVisible}
-                        aria-label="Toggle listing visibility"
-                        onClick={() =>
-                          setListingVisibility((prev) => ({
-                            ...prev,
-                            "listing-visibility": !listingVisible,
-                          }))
-                        }
-                        className={`relative w-11 h-6 rounded-full transition-colors duration-300 cursor-pointer ${listingVisible ? "bg-[#4CAF50]" : "bg-neutral-300"}`}
-                      >
-                        <div
-                          className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-all duration-300 ${listingVisible ? "left-6" : "left-1"}`}
-                        />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              {showAllProperties && (
-                <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mx-auto max-w-[340px] md:max-w-none w-full text-left relative overflow-hidden transition-colors mb-6">
-                  <img
-                    src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&q=80&w=800"
-                    alt="Listing"
-                    className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] object-cover rounded-2xl md:rounded-[1.5rem] shrink-0"
-                  />
-                  <div className="flex-1 flex flex-col justify-between py-1 px-1 md:py-2 md:px-2 md:pr-4">
-                    <div>
-                      <div className="flex flex-col sm:flex-row justify-between items-start gap-2 md:gap-4 mb-2">
-                        <h3 className="text-lg md:text-2xl font-bold text-neutral-900 tracking-tight leading-tight line-clamp-1">
-                          Sunset Boarding House
-                        </h3>
-                        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
-                          <span className="bg-[#4E4F50] text-white text-[9px] md:text-xs font-bold px-2.5 py-1 md:px-3 md:py-1.5 rounded-full uppercase tracking-wider whitespace-nowrap">
-                            3 Available
-                          </span>
-                        </div>
-                      </div>
-                      <p className="text-neutral-500 text-xs md:text-base mb-3 md:mb-4 flex items-center gap-1">
-                        <MapPin size={16} className="shrink-0" /> Pala-o, Iligan
-                        City
-                      </p>
-                      <div className="flex flex-wrap items-center gap-4">
-                        <div className="flex items-center gap-1 bg-white border border-neutral-100 px-3 py-1 rounded-full shadow-sm">
-                          <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                          <span className="text-sm font-bold text-neutral-800">
-                            4.75
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <span className="px-4 py-1.5 border border-neutral-200 rounded-full text-xs font-bold text-neutral-700">
-                            Wifi
-                          </span>
-                          <span className="px-4 py-1.5 border border-neutral-200 rounded-full text-xs font-bold text-neutral-700">
-                            Water
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mt-8 md:mt-0 pt-4 border-t border-neutral-50 lg:border-none lg:pt-0">
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-2xl md:text-[28px] font-black text-black">
-                          ₱3,500
-                        </span>
-                        <span className="text-sm md:text-base font-medium text-neutral-500">
-                          /month
-                        </span>
-                      </div>
-                      <div
-                        className="relative flex items-center"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {(() => {
-                          const listingVisible2 =
-                            listingVisibility["listing-visibility-2"] ?? false;
-                          return (
-                            <button
-                              role="switch"
-                              aria-checked={listingVisible2}
-                              aria-label="Toggle listing visibility"
-                              onClick={() =>
-                                setListingVisibility((prev) => ({
-                                  ...prev,
-                                  "listing-visibility-2": !listingVisible2,
-                                }))
-                              }
-                              className={`relative w-11 h-6 rounded-full transition-colors duration-300 cursor-pointer ${listingVisible2 ? "bg-[#4CAF50]" : "bg-neutral-300"}`}
-                            >
-                              <div
-                                className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow-sm transition-all duration-300 ${listingVisible2 ? "left-6" : "left-1"}`}
-                              />
-                            </button>
-                          );
-                        })()}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-              <div className="flex justify-center mb-8">
-                <button
-                  onClick={() => setShowAllProperties(!showAllProperties)}
-                  className="px-6 py-2.5 border-[1.5px] border-neutral-300 text-neutral-600 rounded-full font-bold bg-neutral-100 transition text-sm"
-                >
-                  {showAllProperties ? "Show Less" : "Show All"}
-                </button>
-              </div>
-            </>
+                Add a listing
+              </button>
+            </div>
           ) : (
             <div className="flex flex-col gap-6 mb-6">
               {(showAllProperties ? myListings : myListings.slice(0, 1)).map(
@@ -938,14 +787,17 @@ export default function Profile() {
                       className={`bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 mx-auto max-w-[340px] md:max-w-none w-full cursor-pointer ${!isListed ? "opacity-60" : ""}`}
                     >
                       <div className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] shrink-0 relative overflow-hidden rounded-2xl md:rounded-[1.5rem] group">
-                        <img
-                          src={
-                            listing.image ||
-                            "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800"
-                          }
-                          alt={listing.title}
-                          className="w-full h-full object-cover shrink-0"
-                        />
+                        {listing.image ? (
+                          <img
+                            src={listing.image}
+                            alt={listing.title}
+                            className="w-full h-full object-cover shrink-0"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-neutral-100 flex items-center justify-center text-neutral-400 text-sm font-medium">
+                            No photo
+                          </div>
+                        )}
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors pointer-events-none" />
                       </div>
                       <div className="flex-1 flex flex-col justify-between py-1 px-1 md:py-2 md:px-2 md:pr-4">
@@ -955,9 +807,11 @@ export default function Profile() {
                               {listing.title}
                             </h3>
                             <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
-                              <span className="bg-[#4E4F50] text-white text-[9px] md:text-xs font-bold px-2.5 py-1 md:px-3 md:py-1.5 rounded-full uppercase tracking-wider whitespace-nowrap">
-                                {listing.date || "6 Available"}
-                              </span>
+                              {listing.date && (
+                                <span className="bg-[#4E4F50] text-white text-[9px] md:text-xs font-bold px-2.5 py-1 md:px-3 md:py-1.5 rounded-full uppercase tracking-wider whitespace-nowrap">
+                                  {listing.date}
+                                </span>
+                              )}
                             </div>
                           </div>
                           <p className="text-neutral-500 text-xs md:text-base mb-3 md:mb-4 flex items-center gap-1">
@@ -1102,75 +956,95 @@ export default function Profile() {
                   );
                 },
               )}
-              <div className="flex justify-center mb-8">
-                <button
-                  onClick={() => setShowAllProperties(!showAllProperties)}
-                  className="px-6 py-2.5 border-[1.5px] border-neutral-300 text-neutral-600 rounded-full font-bold bg-neutral-100 transition text-sm"
-                >
-                  {showAllProperties ? "Show Less" : "Show All"}
-                </button>
-              </div>
+              {myListings.length > 1 && (
+                <div className="flex justify-center mb-8">
+                  <button
+                    onClick={() => setShowAllProperties(!showAllProperties)}
+                    className="px-6 py-2.5 border-[1.5px] border-neutral-300 text-neutral-600 rounded-full font-bold bg-neutral-100 transition text-sm"
+                  >
+                    {showAllProperties ? "Show Less" : "Show All"}
+                  </button>
+                </div>
+              )}
             </div>
           )
+        ) : bookingListings.length === 0 ? (
+          <div className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-10 md:p-14 text-center border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-16">
+            <h3 className="text-xl font-bold text-neutral-900 mb-2">
+              No living space yet
+            </h3>
+            <p className="text-neutral-500">
+              Properties you book will appear here.
+            </p>
+          </div>
         ) : (
-          (() => {
-            const reservationsWithTenants = savedHouses
-              .slice(0, 1)
-              .map((res) => ({ ...res, reviews: 0, tenants: tenantInfos }));
-
-            return (
-              <div className="flex flex-col gap-6 mb-6">
-                {reservationsWithTenants.slice(0, 1).map((res) => (
+          <div className="flex flex-col gap-6 mb-6">
+            {(showAllProperties
+              ? bookingListings
+              : bookingListings.slice(0, 1)
+            ).map((res) => {
+              const resTenants = getTenantsForListing(res.id);
+              return (
+                <div
+                  key={res.id}
+                  className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 mx-auto max-w-[340px] md:max-w-none w-full"
+                >
                   <div
-                    key={res.id}
-                    className="bg-white rounded-[1.5rem] md:rounded-[2rem] p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 mx-auto max-w-[340px] md:max-w-none w-full"
+                    className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] relative overflow-hidden rounded-2xl md:rounded-[1.5rem] group cursor-zoom-in shrink-0"
+                    onClick={() => handleOpenGallery(null, res.image)}
                   >
-                    <div
-                      className="w-full lg:w-[380px] aspect-[4/3] lg:aspect-auto h-auto lg:h-[260px] relative overflow-hidden rounded-2xl md:rounded-[1.5rem] group cursor-zoom-in shrink-0"
-                      onClick={() => handleOpenGallery(null, res.image)}
-                    >
+                    {res.image ? (
                       <img
                         src={res.image}
                         alt={res.title}
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors pointer-events-none" />
-                    </div>
-                    <div className="flex-1 flex flex-col justify-between py-1 px-1 md:py-2 md:px-2 md:pr-4">
-                      <div>
-                        <div className="flex flex-col sm:flex-row justify-between items-start gap-2 md:gap-4 mb-2">
-                          <h3 className="text-lg md:text-2xl font-bold text-neutral-900 tracking-tight leading-tight">
-                            {res.title}
-                          </h3>
+                    ) : (
+                      <div className="w-full h-full bg-neutral-100 flex items-center justify-center text-neutral-400 text-sm font-medium">
+                        No photo
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors pointer-events-none" />
+                  </div>
+                  <div className="flex-1 flex flex-col justify-between py-1 px-1 md:py-2 md:px-2 md:pr-4">
+                    <div>
+                      <div className="flex flex-col sm:flex-row justify-between items-start gap-2 md:gap-4 mb-2">
+                        <h3 className="text-lg md:text-2xl font-bold text-neutral-900 tracking-tight leading-tight">
+                          {res.title}
+                        </h3>
+                        {res.date && (
                           <span className="bg-[#4E4F50] text-white text-[9px] md:text-xs font-bold px-2.5 py-1 md:px-3 md:py-1.5 rounded-full uppercase tracking-wider whitespace-nowrap self-start sm:self-auto">
                             {res.date}
                           </span>
-                        </div>
-                        <p className="text-neutral-500 text-xs md:text-base mb-3 md:mb-4 flex items-center gap-1">
-                          <MapPin size={16} className="shrink-0" />{" "}
-                          {res.location}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-4">
+                        )}
+                      </div>
+                      <p className="text-neutral-500 text-xs md:text-base mb-3 md:mb-4 flex items-center gap-1">
+                        <MapPin size={16} className="shrink-0" /> {res.location}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-4">
+                        {res.rating > 0 && (
                           <div className="flex items-center gap-1 bg-white border border-neutral-100 px-3 py-1 rounded-full shadow-sm">
                             <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                             <span className="text-sm font-bold text-neutral-800">
                               {res.rating.toFixed(2)}
                             </span>
                             <span className="text-sm text-neutral-400">
-                              ({res.reviews})
+                              ({res.reviewCount ?? res.reviews.length})
                             </span>
                           </div>
-                          <div className="flex gap-2">
-                            {res.amenities.map((amenity) => (
-                              <span
-                                key={amenity}
-                                className="px-4 py-1.5 border border-neutral-200 rounded-full text-xs font-bold text-neutral-700"
-                              >
-                                {amenity}
-                              </span>
-                            ))}
-                          </div>
+                        )}
+                        <div className="flex gap-2">
+                          {res.amenities.map((amenity) => (
+                            <span
+                              key={amenity}
+                              className="px-4 py-1.5 border border-neutral-200 rounded-full text-xs font-bold text-neutral-700"
+                            >
+                              {amenity}
+                            </span>
+                          ))}
                         </div>
+                      </div>
+                      {resTenants.length > 0 && (
                         <div className="mt-4 pt-3 border-t border-neutral-100">
                           <div className="flex items-center gap-2 mb-2">
                             <Users size={16} className="text-neutral-600" />
@@ -1179,58 +1053,71 @@ export default function Profile() {
                             </span>
                           </div>
                           <div className="flex items-center">
-                            {res.tenants.slice(0, 4).map((t, i) => (
+                            {resTenants.slice(0, 4).map((t, i) => (
                               <div
                                 key={t.id}
                                 className="w-7 h-7 rounded-full bg-[#b6e3f4] flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-[#2252D6] hover:ring-offset-1 transition-all overflow-hidden"
                                 style={{
                                   marginLeft: i > 0 ? "-6px" : "0",
-                                  zIndex: res.tenants.length - i,
+                                  zIndex: resTenants.length - i,
                                 }}
                                 title={t.name}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setSelectedTenants(res.tenants);
+                                  setSelectedTenants(resTenants);
                                 }}
                               >
-                                <img
-                                  src={t.image}
-                                  alt={t.name}
-                                  className="w-full h-full object-cover"
-                                />
+                                {t.image && (
+                                  <img
+                                    src={t.image}
+                                    alt={t.name}
+                                    className="w-full h-full object-cover"
+                                  />
+                                )}
                               </div>
                             ))}
-                            {res.tenants.length > 4 && (
+                            {resTenants.length > 4 && (
                               <span
                                 className="w-7 h-7 rounded-full bg-[#4E4F50] text-white text-[10px] font-bold flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:bg-[#3a3b3c] transition-colors"
                                 style={{ marginLeft: "-6px", zIndex: 0 }}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setSelectedTenants(res.tenants);
+                                  setSelectedTenants(resTenants);
                                 }}
                               >
-                                +{res.tenants.length - 4}
+                                +{resTenants.length - 4}
                               </span>
                             )}
                           </div>
                         </div>
-                      </div>
-                      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mt-8 md:mt-0 pt-4 border-t border-neutral-50 lg:border-none lg:pt-0">
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-2xl md:text-[28px] font-black text-black">
-                            ₱{res.price.toLocaleString()}
-                          </span>
-                          <span className="text-sm md:text-base font-medium text-neutral-500">
-                            /month
-                          </span>
-                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mt-8 md:mt-0 pt-4 border-t border-neutral-50 lg:border-none lg:pt-0">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-2xl md:text-[28px] font-black text-black">
+                          ₱{res.price.toLocaleString()}
+                        </span>
+                        <span className="text-sm md:text-base font-medium text-neutral-500">
+                          /month
+                        </span>
                       </div>
                     </div>
                   </div>
-                ))}
+                </div>
+              );
+            })}
+            {bookingListings.length > 1 && (
+              <div className="flex justify-center mb-8">
+                <button
+                  onClick={() => setShowAllProperties(!showAllProperties)}
+                  className="px-6 py-2.5 border-[1.5px] border-neutral-300 text-neutral-600 rounded-full font-bold bg-neutral-100 transition text-sm"
+                  type="button"
+                >
+                  {showAllProperties ? "Show Less" : "Show All"}
+                </button>
               </div>
-            );
-          })()
+            )}
+          </div>
         )}
 
         {/* Settings & Preferences */}

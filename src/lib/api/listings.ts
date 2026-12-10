@@ -33,7 +33,22 @@ function cardToListing(c: PropertyCard): Listing {
     lng: c.lng ?? undefined,
     reviews: [],
     isActive: true,
+    reviewCount: c.review_count ?? 0,
   };
+}
+
+function hostingDuration(createdAt: string | null | undefined): string {
+  if (!createdAt) return "";
+  const months = Math.max(
+    0,
+    Math.floor(
+      (Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60 * 24 * 30),
+    ),
+  );
+  if (months < 1) return "";
+  if (months < 12) return `${months} month${months === 1 ? "" : "s"}`;
+  const years = Math.floor(months / 12);
+  return `${years} year${years === 1 ? "" : "s"}`;
 }
 
 export async function getListings(params?: {
@@ -108,6 +123,34 @@ export async function getListing(id: string) {
     const available = (roomsRes.data ?? []).filter(
       (r) => r.status === "available",
     ).length;
+    const roomIds = (roomsRes.data ?? []).map((r) => r.id);
+    const [ownerRes, bookingsRes] = await Promise.all([
+      sb
+        .from("profiles")
+        .select("full_name, avatar_url, phone, created_at")
+        .eq("id", p.owner_id)
+        .maybeSingle(),
+      roomIds.length
+        ? sb
+            .from("bookings")
+            .select(
+              "id, tenant_id, move_in_date, status, profiles:tenant_id(full_name, avatar_url, phone)",
+            )
+            .in("room_id", roomIds)
+        : Promise.resolve({ data: [] as never[] }),
+    ]);
+    const owner = ownerRes.data;
+    const tenantBookings = (bookingsRes.data ?? []) as Array<{
+      id: string;
+      tenant_id: string;
+      move_in_date: string;
+      status: string;
+      profiles?: {
+        full_name?: string;
+        avatar_url?: string | null;
+        phone?: string | null;
+      } | null;
+    }>;
     const listing: Listing = {
       id: p.id,
       title: p.title,
@@ -137,6 +180,37 @@ export async function getListing(id: string) {
         date: r.created_at,
         comment: r.comment,
         rating: r.rating_overall,
+      })),
+      ownerId: p.owner_id,
+      reviewCount: p.review_count ?? reviewsRes.data?.length ?? 0,
+      host: owner
+        ? {
+            name: owner.full_name ?? "Landlord",
+            image: owner.avatar_url ?? "",
+            reviews: p.review_count ?? reviewsRes.data?.length ?? 0,
+            rating: Number(p.rating_avg ?? 0),
+            hostingDuration: hostingDuration(owner.created_at),
+            work: "",
+            location: "",
+            tenantCount: tenantBookings.length,
+            phone: owner.phone ?? undefined,
+          }
+        : undefined,
+      tenants: tenantBookings.map((b) => ({
+        id: b.id,
+        name: b.profiles?.full_name ?? "Tenant",
+        image: b.profiles?.avatar_url ?? "",
+        email: "",
+        phone: b.profiles?.phone ?? undefined,
+        moveInDate: b.move_in_date,
+        status:
+          b.status === "cancelled"
+            ? ("moved_out" as const)
+            : b.status === "active"
+              ? ("active" as const)
+              : ("leaving" as const),
+        paymentStatus: "pending" as const,
+        propertyId: p.id,
       })),
     };
     return { data: listing, error: null };

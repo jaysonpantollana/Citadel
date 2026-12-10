@@ -41,3 +41,14 @@ export function storageUrl(path: string | null | undefined): string {
     return path;
   }
 }
+
+/** Uploads a file to the property-images bucket; returns its storage path. */
+export async function uploadPropertyImage(file: File, userId: string): Promise<string> {
+  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await getSupabase()
+    .storage.from("property-images")
+    .upload(path, file);
+  if (error) throw error;
+  return path;
+}

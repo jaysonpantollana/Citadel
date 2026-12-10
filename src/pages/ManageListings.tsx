@@ -1,6 +1,6 @@
 // @context: Manage listings page — landlord's property dashboard
 // @purpose: Shows user's listings with stats (rating, inquiries, tenants, revenue) and edit action
-// @behavior: Filters mock listings by current user; opens EditListingModal for editing; tab/page navigation
+// @behavior: Filters Supabase listings by current user; opens EditListingModal for editing; tab/page navigation
 // @dependencies: Navbar, Footer, useAuth, EditListingModal, Listing type, react-router-dom
 
 import React, { useEffect, useState } from 'react';
@@ -106,7 +106,11 @@ export default function ManageListings() {
             {listings.map(listing => (
               <div key={listing.id} className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-neutral-100 flex flex-col sm:flex-row gap-6">
                 <div className="w-full sm:w-1/3 md:w-1/4 aspect-[4/3] rounded-2xl overflow-hidden shrink-0">
-                   <img src={listing.image || 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800'} loading="lazy" decoding="async" alt={listing.title} className="w-full h-full object-cover" />
+                   {listing.image ? (
+                     <img src={listing.image} loading="lazy" decoding="async" alt={listing.title} className="w-full h-full object-cover" />
+                   ) : (
+                     <div className="w-full h-full bg-neutral-100 flex items-center justify-center text-neutral-400 text-sm font-medium">No photo</div>
+                   )}
                 </div>
                 
                 <div className="flex-1 flex flex-col justify-between">

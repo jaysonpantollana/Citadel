@@ -9,26 +9,14 @@ interface ListingDetailModalProps {
   listing: Listing;
 }
 
-const statuses = ['active', 'unlisted'];
-
 export function ListingDetailModal({ isOpen, onClose, listing }: ListingDetailModalProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   if (!isOpen) return null;
 
-  const fallbackImages = [
-    'https://images.unsplash.com/photo-1555819485-99aaa4aee26b?auto=format&fit=crop&q=80&w=800',
-    'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&q=80&w=800',
-    'https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&q=80&w=800',
-    'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=800',
-  ];
+  const images = (listing.gallery?.length > 0 ? listing.gallery : [listing.image]).filter(Boolean);
 
-  let images = listing.gallery?.length > 0 ? listing.gallery : [listing.image].filter(Boolean);
-  if (images.length < 4) {
-    images = [...images, ...fallbackImages.slice(0, 4 - images.length)];
-  }
-
-  const status = statuses[Math.abs(listing.id.charCodeAt(0)) % 2];
+  const status = listing.isActive === false ? 'unlisted' : 'active';
 
   const prevImage = () => setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
   const nextImage = () => setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
@@ -58,6 +46,7 @@ export function ListingDetailModal({ isOpen, onClose, listing }: ListingDetailMo
         <div className="flex-1 overflow-y-auto">
           {/* Image Gallery */}
           <div className="relative w-full h-[280px] md:h-[360px] bg-neutral-100 shrink-0">
+            {images[currentImageIndex] ? (
             <img
               src={images[currentImageIndex]}
               alt={listing.title}
@@ -66,6 +55,11 @@ export function ListingDetailModal({ isOpen, onClose, listing }: ListingDetailMo
               className="w-full h-full object-cover"
               referrerPolicy="no-referrer"
             />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-neutral-400 font-medium">
+                No photo
+              </div>
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
 
             {/* Image Navigation */}
