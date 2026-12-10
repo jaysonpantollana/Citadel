@@ -34,6 +34,7 @@ import {
   Check,
   Copy,
   MessageSquare,
+  ChevronDown,
   Facebook,
   Instagram,
   Twitter,
@@ -432,14 +433,24 @@ export default function ListingDetail() {
                 </div>
               </div>
 
-              <div className="py-10 border-b border-gray-100">
-                <h3 className="text-2xl font-semibold text-neutral-900 mb-6">
-                  About this place
-                </h3>
-                <p className="text-neutral-700 leading-relaxed text-lg whitespace-pre-wrap">
+              <details
+                name="listing-info"
+                open
+                className="group border-b border-gray-100"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
+                  <h3 className="text-2xl font-semibold text-neutral-900">
+                    About this place
+                  </h3>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="shrink-0 text-neutral-500 transition-transform [details[open]_&]:rotate-180"
+                  />
+                </summary>
+                <p className="text-neutral-700 leading-relaxed text-lg whitespace-pre-wrap pb-10">
                   {listing.description}
                 </p>
-              </div>
+              </details>
 
               {listing.tenants && listing.tenants.length > 0 && (
                 <div className="py-10 border-b border-gray-100">
@@ -485,10 +496,19 @@ export default function ListingDetail() {
                 </div>
               )}
 
-              <div className="py-12 border-b border-gray-100">
-                <h3 className="text-2xl font-semibold text-neutral-900 mb-8">
-                  Amenities
-                </h3>
+              <details
+                name="listing-info"
+                className="group border-b border-gray-100"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
+                  <h3 className="text-2xl font-semibold text-neutral-900">
+                    Amenities
+                  </h3>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="shrink-0 text-neutral-500 transition-transform [details[open]_&]:rotate-180"
+                  />
+                </summary>
                 {(!listing.amenities || listing.amenities.length === 0) && (
                   <p className="text-neutral-500">
                     No amenities listed for this property.
@@ -534,12 +554,22 @@ export default function ListingDetail() {
                     )}
                   </>
                 )}
-              </div>
+                <div className="pb-12" />
+              </details>
 
-              <div className="py-12 border-b border-gray-100">
-                <h3 className="text-2xl font-semibold text-neutral-900 mb-6">
-                  Pre-contractual Document
-                </h3>
+              <details
+                name="listing-info"
+                className="group border-b border-gray-100"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
+                  <h3 className="text-2xl font-semibold text-neutral-900">
+                    Pre-contractual Document
+                  </h3>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="shrink-0 text-neutral-500 transition-transform [details[open]_&]:rotate-180"
+                  />
+                </summary>
                 {listing.preContractualDoc ? (
                   <>
                     <p className="text-neutral-600 mb-6 leading-relaxed">
@@ -577,16 +607,23 @@ export default function ListingDetail() {
                     No pre-contractual document provided for this property.
                   </p>
                 )}
-              </div>
+                <div className="pb-12" />
+              </details>
 
-              <div className="py-10">
-                <div className="flex items-center gap-3 mb-8">
-                  <Star size={24} className="fill-amber-400 text-amber-400" />
-                  <h3 className="text-2xl font-semibold text-neutral-900">
-                    {listing.rating.toFixed(2)} · {listing.reviews.length}{" "}
-                    reviews
-                  </h3>
-                </div>
+              <details name="listing-info" className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 pt-10 pb-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-center gap-3">
+                    <Star size={24} className="fill-amber-400 text-amber-400" />
+                    <h3 className="text-2xl font-semibold text-neutral-900">
+                      {listing.rating.toFixed(2)} · {listing.reviews.length}{" "}
+                      reviews
+                    </h3>
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="shrink-0 text-neutral-500 transition-transform [details[open]_&]:rotate-180"
+                  />
+                </summary>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {listing.reviews
                     .slice(0, showAllReviewsMobile ? undefined : 4)
@@ -659,7 +696,8 @@ export default function ListingDetail() {
                     </button>
                   </div>
                 )}
-              </div>
+                <div className="pb-10" />
+              </details>
 
               {hasCoords && (
                 <div className="py-12 border-t border-black/[0.06] flex flex-col gap-6 mt-10">
@@ -722,77 +760,77 @@ export default function ListingDetail() {
               <div className="sticky top-14 lg:top-20 flex flex-col gap-4 max-h-[calc(100dvh-120px)]">
                 <div
                   data-testid="landlord-card"
-                  className="rounded-[28px] p-[26px] border border-slate-900/[0.07] shadow-[0_1px_2px_rgba(15,23,42,0.05),0_2px_6px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.09)] flex flex-col gap-[22px] bg-white overflow-y-auto min-h-0"
+                  className="rounded-[24px] p-5 border border-black/[0.06] shadow-[0_1px_2px_rgba(15,23,42,0.05),0_2px_6px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.09)] flex flex-col gap-5 bg-white overflow-y-auto min-h-0"
                 >
-                  <div className="flex items-baseline justify-between gap-3 shrink-0">
-                    <div className="flex items-baseline gap-[5px] min-w-0">
-                      <span className="text-[32px] leading-none font-bold tracking-[-0.03em] text-slate-900 tabular-nums">
+                  <div className="flex items-center justify-between gap-3 shrink-0">
+                    <div className="flex items-baseline gap-1 min-w-0">
+                      <span className="text-[28px] leading-none font-bold tracking-[-0.02em] text-[#1d1d1f] tabular-nums">
                         ₱{listing.price.toLocaleString()}
                       </span>
-                      <span className="text-sm font-medium text-slate-500">
+                      <span className="text-[13px] font-medium text-[#6e6e73]">
                         / month
                       </span>
                     </div>
                     <span
-                      className="inline-flex items-center gap-[5px] text-sm font-semibold text-slate-900 tabular-nums whitespace-nowrap"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] px-2.5 py-1 text-[13px] font-semibold text-[#1d1d1f] tabular-nums whitespace-nowrap"
                       title={`${listing.rating.toFixed(2)} out of 5 stars`}
                     >
                       <Star
-                        size={15}
-                        className="fill-[#FACC15] text-[#EAB308]"
+                        size={13}
+                        className="fill-[#ff9500] text-[#ff9500]"
                         aria-hidden="true"
                       />
                       {listing.rating.toFixed(2)}
                     </span>
                   </div>
 
-                  <div className="h-px bg-slate-900/[0.06] w-full shrink-0" />
+                  <div className="h-px bg-black/[0.06] w-full shrink-0" />
 
                   {/* Landlord profile, contact details & actions */}
                   {listing.host && (
-                    <div className="flex flex-col gap-[22px] shrink-0">
-                      <div className="flex items-center gap-[14px]">
+                    <div className="flex flex-col gap-5 shrink-0">
+                      <div className="flex items-center gap-3.5">
                         <button
                           type="button"
                           onClick={handleHostProfileClick}
                           aria-label={`View landlord profile for ${listing.host.name}`}
-                          className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+                          className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                         >
                           {listing.host.image && !brokenHostAvatar ? (
                             <img
                               src={listing.host.image}
                               alt={listing.host.name}
-                              className="w-[52px] h-[52px] rounded-full object-cover shrink-0"
+                              className="w-14 h-14 rounded-full object-cover ring-1 ring-black/[0.06] shrink-0"
                               onError={() => setBrokenHostAvatar(true)}
                             />
                           ) : (
                             <span
-                              className="flex w-[52px] h-[52px] rounded-full bg-[#0F172A] text-white text-[17px] font-semibold tracking-[0.02em] items-center justify-center shrink-0"
+                              className="flex w-14 h-14 rounded-full bg-[#1d1d1f] text-white text-[17px] font-semibold tracking-[0.01em] items-center justify-center shrink-0"
                               aria-hidden="true"
                             >
                               {getInitials(listing.host.name)}
                             </span>
                           )}
                         </button>
-                        <div className="flex flex-col gap-1 min-w-0">
+                        <div className="flex flex-col gap-0.5 min-w-0">
                           <button
                             type="button"
                             onClick={handleHostProfileClick}
                             aria-label={`View landlord profile for ${listing.host.name}`}
-                            className="flex items-center gap-[5px] min-w-0 text-left rounded-md outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+                            className="flex items-center gap-1.5 min-w-0 text-left rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                           >
-                            <span className="text-[17px] leading-[1.2] font-semibold tracking-[-0.015em] text-slate-900 truncate">
+                            <span className="text-[17px] leading-snug font-semibold tracking-[-0.02em] text-[#1d1d1f] truncate">
                               {listing.host.name}
                             </span>
                             <BadgeCheck
-                              size={17}
-                              className="fill-[#2563EB] text-white shrink-0"
+                              size={16}
+                              className="fill-[#0071e3] text-white shrink-0"
                               aria-hidden="true"
                             />
                           </button>
                           {listing.host.phone ? (
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[13.5px] font-medium text-slate-500 tabular-nums tracking-[0.01em] truncate">
+                            <div className="flex items-center gap-1">
+                              <span className="text-[13px] font-medium text-[#6e6e73] tabular-nums truncate">
                                 {listing.host.phone}
                               </span>
                               <button
@@ -806,8 +844,8 @@ export default function ListingDetail() {
                                 title="Copy phone number"
                                 className={
                                   copiedContact === "Phone"
-                                    ? "flex w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 items-center justify-center shrink-0 transition outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
-                                    : "flex w-6 h-6 rounded-md text-slate-400 items-center justify-center shrink-0 transition hover:text-slate-900 hover:bg-slate-100 outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+                                    ? "flex w-6 h-6 rounded-full bg-[#248a3d]/10 text-[#248a3d] items-center justify-center shrink-0 transition outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                                    : "flex w-6 h-6 rounded-full text-[#86868b] items-center justify-center shrink-0 transition hover:text-[#1d1d1f] hover:bg-[#f5f5f7] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                                 }
                               >
                                 {copiedContact === "Phone" ? (
@@ -818,14 +856,14 @@ export default function ListingDetail() {
                               </button>
                             </div>
                           ) : (
-                            <p className="text-[13.5px] font-medium text-slate-500">
+                            <p className="text-[13px] font-medium text-[#86868b]">
                               No contact number provided
                             </p>
                           )}
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2.5">
+                      <div className="grid grid-cols-2 gap-3">
                         {listing.host.phone ? (
                           <>
                             <a
@@ -837,7 +875,7 @@ export default function ListingDetail() {
                                 )
                               }
                               aria-label={`Call landlord ${listing.host.name} at ${listing.host.phone}`}
-                              className="inline-flex items-center justify-center gap-[7px] h-11 rounded-full bg-slate-900 text-white text-sm font-semibold transition hover:bg-slate-800 hover:-translate-y-px outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border-[1.5px] border-[#17294F] text-[#17294F] text-[15px] font-semibold transition hover:bg-[#17294F]/5 active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
                             >
                               <Phone size={15} aria-hidden="true" />
                               Call
@@ -846,7 +884,7 @@ export default function ListingDetail() {
                               href={`sms:${listing.host.phone.replace(/[^\d+]/g, "")}`}
                               onClick={handleMessageClick}
                               aria-label={`Message landlord ${listing.host.name}`}
-                              className="inline-flex items-center justify-center gap-[7px] h-11 rounded-full bg-slate-100 text-slate-900 text-sm font-semibold transition hover:bg-slate-200 hover:-translate-y-px outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white text-[#17294F] text-[15px] font-semibold shadow-[0_0_10px_rgba(23,41,79,0.12)] transition hover:shadow-[0_0_16px_rgba(23,41,79,0.16)] hover:-translate-y-px active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
                             >
                               <MessageSquare size={15} aria-hidden="true" />
                               Message
@@ -858,7 +896,7 @@ export default function ListingDetail() {
                               type="button"
                               disabled
                               aria-label="Call unavailable — no contact number provided"
-                              className="inline-flex items-center justify-center gap-[7px] h-11 rounded-full bg-slate-900 text-white text-sm font-semibold opacity-50 cursor-not-allowed"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border-[1.5px] border-[#17294F] text-[#17294F] text-[15px] font-semibold opacity-40 cursor-not-allowed"
                             >
                               <Phone size={15} aria-hidden="true" />
                               Call
@@ -867,7 +905,7 @@ export default function ListingDetail() {
                               type="button"
                               disabled
                               aria-label="Message unavailable — no contact number provided"
-                              className="inline-flex items-center justify-center gap-[7px] h-11 rounded-full bg-slate-100 text-slate-900 text-sm font-semibold opacity-50 cursor-not-allowed"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white text-[#17294F] text-[15px] font-semibold shadow-[0_0_10px_rgba(23,41,79,0.12)] opacity-40 cursor-not-allowed"
                             >
                               <MessageSquare size={15} aria-hidden="true" />
                               Message
@@ -876,7 +914,7 @@ export default function ListingDetail() {
                         )}
                       </div>
 
-                      <div className="flex items-center justify-center gap-[22px] pt-0.5">
+                      <div className="flex items-center justify-center gap-1">
                         {hostSocials.map(({ label, href, Icon, iconClass }) => {
                           const safeHref =
                             href && isSafeSocialUrl(href) ? href : null;
@@ -888,7 +926,7 @@ export default function ListingDetail() {
                               rel="noopener noreferrer"
                               aria-label={`Landlord on ${label}`}
                               title={label}
-                              className="inline-flex items-center justify-center transition hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded-full"
+                              className="flex w-10 h-10 items-center justify-center rounded-full transition hover:bg-[#f5f5f7] hover:-translate-y-0.5 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                             >
                               <Icon
                                 size={24}
@@ -902,7 +940,7 @@ export default function ListingDetail() {
                               aria-label={`${label} not provided`}
                               aria-disabled="true"
                               title={`${label} not provided by landlord`}
-                              className="inline-flex items-center justify-center cursor-not-allowed"
+                              className="flex w-10 h-10 items-center justify-center cursor-not-allowed"
                             >
                               <Icon
                                 size={24}

@@ -104,7 +104,7 @@ export const MOCK_LISTINGS: Listing[] = [
     category: "Apartment",
     price: 9500,
     image: "/bg_2.webp",
-    location: "Pala-o, Iligan City",
+    location: "Palao, Iligan City",
     lat: 8.2341,
     lng: 124.2567,
   }),

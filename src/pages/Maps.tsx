@@ -664,7 +664,7 @@ export default function Maps() {
                   <div
                     key={listing.id}
                     id={`listing-${listing.id}`}
-                    className={`rounded-xl cursor-pointer ${selectedListing === listing.id ? "ring-2 ring-[#17294F] ring-offset-2" : ""}`}
+                    className={`rounded-[20px] cursor-pointer transition-shadow ${selectedListing === listing.id ? "ring-2 ring-[#17294F]/30" : ""}`}
                     onClick={() => handleListingClick(listing)}
                   >
                     <ListingCard
@@ -689,7 +689,7 @@ export default function Maps() {
                     onClick={() => {
                       setSearchQuery("");
                     }}
-                    className="px-6 py-3 bg-black text-white rounded-full font-bold bg-neutral-800 text-sm"
+                    className="h-11 px-5 bg-[#17294F] text-white rounded-full text-[15px] font-semibold transition hover:bg-[#2252D6] active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
                   >
                     Clear all filters
                   </button>
@@ -745,21 +745,23 @@ export default function Maps() {
           <div ref={mapContainer} className="w-full h-full" />
           {loading && apiKey && <MapsMapSkeleton />}
 
-          <div className="hidden md:flex absolute bottom-10 right-10 flex-col gap-2 z-10">
-            <div className="bg-white rounded-2xl shadow-xl border border-neutral-100 overflow-hidden divide-y divide-neutral-100 flex flex-col">
+          <div className="hidden md:flex absolute bottom-8 right-8 z-10">
+            <div className="apple-glass flex flex-col rounded-[14px] shadow-[0_1px_3px_rgb(0_0_0/0.08),0_8px_24px_rgb(0_0_0/0.10)] ring-1 ring-black/[0.06] overflow-hidden divide-y divide-black/[0.06]">
               <button
+                type="button"
                 aria-label="Zoom in"
-                className="p-3 bg-neutral-50 text-neutral-600 flex items-center justify-center"
+                className="w-9 h-9 flex items-center justify-center text-[#1d1d1f] transition hover:bg-black/[0.04] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
                 onClick={() => map.current?.zoomIn()}
               >
-                <Plus size={18} />
+                <Plus size={16} />
               </button>
               <button
+                type="button"
                 aria-label="Zoom out"
-                className="p-3 bg-neutral-50 text-neutral-600 flex items-center justify-center"
+                className="w-9 h-9 flex items-center justify-center text-[#1d1d1f] transition hover:bg-black/[0.04] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
                 onClick={() => map.current?.zoomOut()}
               >
-                <Minus size={18} />
+                <Minus size={16} />
               </button>
             </div>
           </div>
@@ -787,7 +789,7 @@ export default function Maps() {
                   }}
                 >
                   <div
-                    className={`w-full [@media(max-height:600px)_and_(orientation:landscape)]:max-w-85 rounded-3xl bg-white shadow-2xl ${selectedListing === listing.id ? "ring-2 ring-[#17294F] scale-[1.02]" : "scale-100"}`}
+                    className={`w-full [@media(max-height:600px)_and_(orientation:landscape)]:max-w-85 rounded-[20px] transition-transform ${selectedListing === listing.id ? "ring-2 ring-[#17294F]/30 scale-[1.01]" : "scale-100"}`}
                   >
                     <ListingCard
                       listing={listing}

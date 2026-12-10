@@ -32,9 +32,9 @@ export default React.memo(function ListingCard({
         }}
         tabIndex={0}
         role="button"
-        className="col-span-1 cursor-pointer bg-white rounded-2xl p-2 sm:p-2.5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 border border-black/6 group outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] flex flex-row gap-3 h-28 sm:h-30"
+        className="col-span-1 cursor-pointer bg-white rounded-[20px] p-2.5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 ring-1 ring-black/[0.06] group outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] flex flex-row gap-3 h-28 sm:h-30"
       >
-        <div className="aspect-4/3 h-full relative overflow-hidden rounded-xl shrink-0">
+        <div className="aspect-4/3 h-full relative overflow-hidden rounded-[14px] bg-[#f5f5f7] shrink-0">
           {listing.image ? (
             <img
               src={listing.image}
@@ -47,14 +47,14 @@ export default React.memo(function ListingCard({
               className="object-cover h-full w-full"
             />
           ) : (
-            <div className="w-full h-full bg-neutral-100 flex items-center justify-center text-neutral-400">
+            <div className="w-full h-full flex items-center justify-center text-[#86868b]">
               <Building size={22} />
             </div>
           )}
           {listing.date && (
             <div
               aria-hidden="true"
-              className="absolute bottom-1.5 left-1.5 z-10 px-2 py-0.5 bg-[#4E4F50] text-white text-[7px] font-bold rounded-full uppercase tracking-wider"
+              className="absolute bottom-1.5 left-1.5 z-10 px-2 py-1 bg-black/55 backdrop-blur-sm text-white text-[10px] font-semibold leading-none rounded-full"
             >
               {listing.date}
             </div>
@@ -63,29 +63,34 @@ export default React.memo(function ListingCard({
 
         <div className="flex-1 min-w-0 py-0.5 flex flex-col justify-between">
           <div>
-            <h3 className="font-display font-bold text-[14px] sm:text-[15px] leading-tight truncate text-[#1a1a1a] mb-0.5">
+            <h3 className="font-display font-semibold text-[15px] sm:text-base leading-snug tracking-[-0.01em] truncate text-[#1d1d1f] mb-0.5">
               {listing.title}
             </h3>
-            <div className="text-[11px] text-gray-500 font-medium truncate">
+            <div className="text-[12px] sm:text-[13px] text-[#6e6e73] truncate">
               {listing.location}
             </div>
           </div>
 
-          <div className="flex items-center justify-between mt-auto">
-            <div className="flex flex-col">
-              <div className="font-display font-bold text-[#17294F] text-[14px]">
-                P{listing.price}
-              </div>
+          <div className="flex items-center justify-between gap-2 mt-auto">
+            <div className="flex items-baseline gap-1 min-w-0">
+              <span className="font-display font-bold text-[#17294F] text-[15px] tabular-nums">
+                ₱{listing.price.toLocaleString()}
+              </span>
+              <span className="text-[11px] font-medium text-[#86868b]">
+                /month
+              </span>
             </div>
 
-            <div className="flex flex-col items-end gap-1">
-              <div className="flex items-center gap-1 bg-amber-50 px-1 py-0.5 rounded-md text-amber-700">
-                <Star size={8} className="fill-amber-400 text-amber-400" />
-                <span className="text-[9px] font-bold">
-                  {listing.rating.toFixed(2)}
-                </span>
-              </div>
-            </div>
+            <span className="flex items-center gap-1 rounded-full bg-[#f5f5f7] px-2 py-1 text-[#1d1d1f] shrink-0">
+              <Star
+                size={11}
+                className="fill-[#ff9500] text-[#ff9500]"
+                aria-hidden="true"
+              />
+              <span className="text-[11px] leading-none font-semibold tabular-nums">
+                {listing.rating.toFixed(2)}
+              </span>
+            </span>
           </div>
         </div>
       </div>

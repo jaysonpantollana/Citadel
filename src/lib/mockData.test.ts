@@ -6,7 +6,7 @@ import {
   MOCK_PROFILE,
   MOCK_TENANTS,
 } from "./mockData";
-import { CATEGORIES } from "./constants";
+import { BARANGAY_LOCATIONS, CATEGORIES } from "./constants";
 
 describe("resolveMockFlag", () => {
   it("enables on ?mock=1 and ?mock=profile (search or hash)", () => {
@@ -39,6 +39,21 @@ describe("mock dataset", () => {
     expect(new Set(MOCK_LISTINGS.map((l) => l.id)).size).toBe(
       MOCK_LISTINGS.length,
     );
+  });
+
+  it("every mock listing address is an Iligan City barangay with Iligan coords", () => {
+    // Iligan City bounding box (approx. city proper extent).
+    const ILIGAN = { latMin: 8.0, latMax: 8.4, lngMin: 124.1, lngMax: 124.4 };
+    for (const l of MOCK_LISTINGS) {
+      const [barangay, city] = l.location.split(",").map((s) => s.trim());
+      expect(city).toBe("Iligan City");
+      expect(BARANGAY_LOCATIONS).toContain(barangay);
+      expect(l.lat).toBeGreaterThanOrEqual(ILIGAN.latMin);
+      expect(l.lat).toBeLessThanOrEqual(ILIGAN.latMax);
+      expect(l.lng).toBeGreaterThanOrEqual(ILIGAN.lngMin);
+      expect(l.lng).toBeLessThanOrEqual(ILIGAN.lngMax);
+      expect(l.host?.location.endsWith(", Iligan City")).toBe(true);
+    }
   });
 
   it("profile mock fills every header field + tags + bio", () => {

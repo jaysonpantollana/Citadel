@@ -306,6 +306,63 @@ describe("ListingDetail landlord contact in price section", () => {
     ).toBeNull();
   });
 
+  it("renders About, Amenities, and Pre-contractual Document as an accordion", () => {
+    renderPage();
+
+    const about = screen
+      .getByRole("heading", { name: /about this place/i })
+      .closest("details");
+    const amenities = screen
+      .getByRole("heading", { name: /^amenities$/i })
+      .closest("details");
+    const preContractual = screen
+      .getByRole("heading", { name: /pre-contractual document/i })
+      .closest("details");
+
+    // One exclusive accordion group; all sections are closed by default.
+    expect(about).not.toBeNull();
+    expect(amenities).not.toBeNull();
+    expect(preContractual).not.toBeNull();
+    expect(about).not.toHaveAttribute("open");
+    expect(amenities).not.toHaveAttribute("open");
+    expect(preContractual).not.toHaveAttribute("open");
+    expect(about).toHaveAttribute("name", "listing-info");
+    expect(amenities).toHaveAttribute("name", "listing-info");
+    expect(preContractual).toHaveAttribute("name", "listing-info");
+    // Headings stay inside the clickable summary of each section.
+    expect(about!.querySelector("summary")).not.toBeNull();
+    expect(amenities!.querySelector("summary")).not.toBeNull();
+    expect(preContractual!.querySelector("summary")).not.toBeNull();
+    expect(screen.getByText("Nice place")).toBeInTheDocument();
+  });
+
+  it("renders the reviews section as a closed-by-default accordion", () => {
+    hoisted.listing = {
+      ...listing,
+      reviews: [
+        {
+          id: "r1",
+          userName: "Ana Reyes",
+          userImage: "https://example.com/ana.jpg",
+          comment: "Great stay",
+          date: "Dec 2026",
+          rating: 5,
+        },
+      ],
+    };
+    renderPage();
+
+    const reviews = screen
+      .getByRole("heading", { name: /\d+\.\d+ · 1 reviews/i })
+      .closest("details");
+
+    expect(reviews).not.toBeNull();
+    expect(reviews).not.toHaveAttribute("open");
+    expect(reviews).toHaveAttribute("name", "listing-info");
+    expect(reviews!.querySelector("summary")).not.toBeNull();
+    expect(screen.getByText("Great stay")).toBeInTheDocument();
+  });
+
   it("requires auth before dialling or copying when signed out", () => {
     hoisted.user = null;
     renderPage();
