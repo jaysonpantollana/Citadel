@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { X, GraduationCap, Briefcase, Clock } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { OnboardingData } from './OnboardingFlow';
@@ -91,15 +90,13 @@ export function OccupationStep({ data, onBack, onClose, onContinue }: Occupation
               const isSelected = selected === occ.id;
               const Icon = occ.icon;
               return (
-                <motion.button
+                <button
                   key={occ.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.08 * i, duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+                  style={{ animationDelay: `${0.08 * i}s` }}
                   type="button"
                   onClick={() => setSelected(occ.id)}
                   className={cn(
-                    'w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 cursor-pointer text-left',
+                    'animate-fade-rise w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 cursor-pointer text-left',
                     isSelected
                       ? 'border-[#2252D6]/60 bg-[#2252D6]/5 shadow-sm shadow-[#2252D6]/10'
                       : 'border-neutral-300 bg-neutral-50'
@@ -138,19 +135,14 @@ export function OccupationStep({ data, onBack, onClose, onContinue }: Occupation
                       isSelected ? 'border-[#2252D6]' : 'border-neutral-300'
                     )}
                   >
-                    <AnimatePresence>
-                      {isSelected && (
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          exit={{ scale: 0 }}
-                          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                          className="w-2.5 h-2.5 rounded-full bg-[#2252D6]"
-                        />
+                    <div
+                      className={cn(
+                        'w-2.5 h-2.5 rounded-full bg-[#2252D6] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]',
+                        isSelected ? 'scale-100' : 'scale-0'
                       )}
-                    </AnimatePresence>
+                    />
                   </div>
-                </motion.button>
+                </button>
               );
             })}
           </div>
