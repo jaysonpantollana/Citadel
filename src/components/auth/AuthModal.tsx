@@ -214,7 +214,7 @@ export function AuthModal({
           <Mail
             size={16}
             aria-hidden="true"
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
           />
           <input
             id={signInEmailId}
@@ -276,7 +276,7 @@ export function AuthModal({
           <User
             size={16}
             aria-hidden="true"
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
           />
           <input
             id={registerNameId}
@@ -303,7 +303,7 @@ export function AuthModal({
           <Mail
             size={16}
             aria-hidden="true"
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
           />
           <input
             id={registerEmailId}

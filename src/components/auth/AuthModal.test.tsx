@@ -291,6 +291,34 @@ describe("AuthModal", () => {
     expect(document.querySelector(".lucide-arrow-right")).not.toBeNull();
   });
 
+  it("leading icons do not intercept clicks", async () => {
+    const user = userEvent.setup();
+    renderModal();
+    expect(
+      document
+        .querySelector(".lucide-mail")
+        ?.classList.contains("pointer-events-none"),
+    ).toBe(true);
+    await user.click(screen.getByRole("tab", { name: "Create account" }));
+    expect(
+      document
+        .querySelector(".lucide-user")
+        ?.classList.contains("pointer-events-none"),
+    ).toBe(true);
+    expect(
+      document
+        .querySelector(".lucide-mail")
+        ?.classList.contains("pointer-events-none"),
+    ).toBe(true);
+  });
+
+  it("inner card scroll cap accounts for prompt and frame paddings", () => {
+    renderModal();
+    expect(document.querySelector(".overflow-y-auto")?.className).toContain(
+      "max-h-[calc(100dvh-5.75rem)]",
+    );
+  });
+
   it("register tab widens the dialog and left-aligns the heading", async () => {
     const user = userEvent.setup();
     renderModal();

@@ -46,7 +46,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           <Lock
             size={16}
             aria-hidden="true"
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none"
           />
           <input
             {...props}

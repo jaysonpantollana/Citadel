@@ -19,6 +19,11 @@ describe("PasswordField", () => {
   it("renders a decorative lock icon", () => {
     const { container } = render(<PasswordField />);
     expect(container.querySelector(".lucide-lock")).not.toBeNull();
+    expect(
+      container
+        .querySelector(".lucide-lock")
+        ?.classList.contains("pointer-events-none"),
+    ).toBe(true);
   });
 
   it("reveals the password when the toggle is pressed", async () => {
