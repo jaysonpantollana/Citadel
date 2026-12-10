@@ -141,15 +141,8 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({ lat, lng, title, loadImmedi
       )}
       {(!apiKey || !shouldLoadMap) && (
         <>
-          {/* Fallback Map Background (Visible if live map fails to load or no key or not loaded yet) */}
-          <div 
-            className="absolute inset-0 z-0 opacity-40 grayscale-[0.5]"
-            style={{ 
-              backgroundImage: 'url("https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=2000")',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}
-          />
+          {/* Preview placeholder shown when the live map is unavailable */}
+          <div className="absolute inset-0 z-0 bg-neutral-100" />
           
           {/* Floating Badge */}
           <div className="absolute top-6 left-6 z-50">

@@ -3,21 +3,21 @@
 // @behavior: Pure type exports — no runtime code; includes amenity label/icon mapping
 // @dependencies: None
 //
-// @typeflow: UI (string input) → Validation (none) → Hook params → API layer → Mock data → Component state → Render
+// @typeflow: UI (string input) → Validation (none) → Hook params → API layer → Supabase → Component state → Render
 // @typeflow: SearchDropdown string → useSearchHistory.storeSearch() → localStorage (JSON.stringify)
-// @typeflow: URL param ":id" → useListing(id) → mockListings.find() → Listing | null → ListingCard
+// @typeflow: URL param ":id" → useListing(id) → getListing(id) → Listing | null → ListingCard
 // @typeflow: API response (JSON) → ApiResponse<Listing> → {data, error} → component listings state → ListingCard[]
 //
-// @error-codes: ERR_LISTING_NOT_FOUND — listing ID not found in mock data (useListing returns null)
+// @error-codes: ERR_LISTING_NOT_FOUND — listing ID not found in Supabase (useListing returns null)
 // @error-codes: ERR_API_GENERIC — any API call failure (returned as error string in ApiResponse)
-// @error-codes: ERR_AUTH_CREDENTIALS — invalid email/password in mock auth (api/auth.ts)
-// @error-codes: ERR_AUTH_DUPLICATE — email already registered (api/auth.ts signUp)
+// @error-codes: ERR_AUTH_CREDENTIALS — invalid auth credentials
+// @error-codes: ERR_AUTH_DUPLICATE — email already registered
 // @error-codes: ERR_MAP_MISSING_KEY — MAPTILER_API_KEY not set (MapTilerView console.warn)
-// @error-codes: ERR_MEMORY_LEAK — URL.createObjectURL not revoked (messages.ts known issue)
+// @error-codes: ERR_MEMORY_LEAK — object URLs not revoked
 // @error-codes: ERR_UPDATE_NOT_FOUND — listing to update not found (listings.ts returns 'Listing not found')
-// @error-codes: ERR_RENDER_PURITY — Math.random() called during render (known issue)
+// @error-codes: ERR_RENDER_PURITY — non-deterministic render output
 //
-// @migration-history: v0.0.0 — Initial scaffold (Staybnb → CITADEL rename, mock data, React 19, Vite 6)
+// @migration-history: v0.0.0 — Initial scaffold (Staybnb → CITADEL rename, Supabase, React 19, Vite 6)
 
 export interface Listing {
   id: string;
@@ -39,6 +39,8 @@ export interface Listing {
   host?: HostInfo;
   tenants?: TenantInfo[];
   isActive?: boolean;
+  ownerId?: string;
+  reviewCount?: number;
 }
 
 export interface Review {
@@ -59,6 +61,7 @@ export interface HostInfo {
   work: string;
   location: string;
   tenantCount?: number;
+  phone?: string;
 }
 
 export interface TenantInfo {
@@ -70,6 +73,7 @@ export interface TenantInfo {
   moveInDate: string;
   status: "active" | "leaving" | "moved_out";
   paymentStatus: "paid" | "pending" | "overdue";
+  propertyId?: string;
 }
 
 // @context: Listing category

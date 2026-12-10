@@ -3,7 +3,7 @@
 // @behavior: Tab-based filtering (All/Unread/Replied); status badges with color coding
 // @behavior: "Reply via CITADEL" button placeholder; "View Property" link to navigate
 // @dependencies: motion, lucide-react, react-router-dom (useNavigate)
-// @known-issues: All data is static mock; reply button has no actual action
+// @known-issues: Data comes from viewing_requests; reply button has no actual action
 
 import React, { useEffect, useState } from 'react';
 import { getSupabase } from '../lib/supabaseClient';

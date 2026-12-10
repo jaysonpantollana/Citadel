@@ -1,6 +1,6 @@
 // @context: Landlord Properties page — full-page property management
-// @purpose: Shows property statistics with seeded random status/occupancy data for each listing
-// @behavior: Uses seededRandom for deterministic pseudo-random values per listing ID
+// @purpose: Shows property statistics (status/occupancy) from Supabase rooms data for each listing
+// @behavior: Occupancy is summed from rooms.capacity and rooms.occupied_count
 // @behavior: Shows listing status badge (active/unlisted) and occupancy info
 // @performance: useMemo ensures stats are computed only when listings change
 // @dependencies: Listing type, lucide-react, useAuth, useNavigate
@@ -152,6 +152,13 @@ export default function LandlordProperties() {
                   </tr>
                 </thead>
                 <tbody>
+                  {myListings.length === 0 && (
+                    <tr>
+                      <td colSpan={10} className="p-8 text-center text-neutral-400 font-medium">
+                        No properties yet. Use &ldquo;Add Listing&rdquo; to create one.
+                      </td>
+                    </tr>
+                  )}
                   {myListings.map((listing, index) => {
                     const { status, occupied, total } = propertyStats[index];
 

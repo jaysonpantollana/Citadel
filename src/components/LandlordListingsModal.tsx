@@ -3,6 +3,7 @@ import { X, Star, BadgeCheck } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { HostInfo, Listing } from '../types';
 import { getListings } from '../lib/api/listings';
+import { getSupabase } from '../lib/supabaseClient';
 import { useNavigate } from 'react-router-dom';
 
 interface LandlordListingsModalProps {
@@ -25,13 +26,24 @@ export const LandlordListingsModal: React.FC<LandlordListingsModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setLoading(true);
-    getListings().then(({ data }) => {
-      const filtered = (data || []).filter(
-        (l) => l.host?.name === host.name
-      );
-      setListings(filtered);
+    (async () => {
+      const sb = getSupabase();
+      const { data: profile } = await sb
+        .from('public_profiles')
+        .select('id')
+        .eq('full_name', host.name)
+        .maybeSingle();
+      if (!profile) {
+        setListings([]);
+        setLoading(false);
+        return;
+      }
+      const { data: myProps } = await sb.from('properties').select('id').eq('owner_id', profile.id);
+      const myIds = new Set((myProps ?? []).map((x: any) => x.id));
+      const { data } = await getListings();
+      setListings((data || []).filter((l) => myIds.has(l.id)));
       setLoading(false);
-    });
+    })();
   }, [isOpen, host.name, currentListingId]);
 
   const handleListingClick = (id: string) => {
@@ -49,13 +61,19 @@ export const LandlordListingsModal: React.FC<LandlordListingsModalProps> = ({
     >
       {/* Landlord Info */}
       <div className="flex items-center gap-4 px-6 py-5 border-b border-neutral-100">
-        <img
-          src={host.image}
-          alt={host.name}
-          loading="lazy"
-          decoding="async"
-          className="w-14 h-14 rounded-full object-cover ring-3 ring-neutral-100"
-        />
+        {host.image ? (
+          <img
+            src={host.image}
+            alt={host.name}
+            loading="lazy"
+            decoding="async"
+            className="w-14 h-14 rounded-full object-cover ring-3 ring-neutral-100"
+          />
+        ) : (
+          <span className="w-14 h-14 rounded-full bg-neutral-100 ring-3 ring-neutral-100 flex items-center justify-center text-lg font-bold text-[#17294F] shrink-0">
+            {host.name.charAt(0).toUpperCase()}
+          </span>
+        )}
         <div className="flex-1">
           <h3 className="text-base font-bold text-[#17294F] flex items-center gap-1.5">
             {host.name} <BadgeCheck size={16} className="text-[#2252D6]" />
@@ -94,12 +112,18 @@ export const LandlordListingsModal: React.FC<LandlordListingsModalProps> = ({
                 className="cursor-pointer bg-white rounded-xl border border-neutral-100 overflow-hidden group"
               >
                 <div className="aspect-[4/3] relative overflow-hidden">
-                  <img
-                    src={listing.image}
-                    alt={listing.title}
-                    loading="lazy"
-                    className="object-cover w-full h-full"
-                  />
+                  {listing.image ? (
+                    <img
+                      src={listing.image}
+                      alt={listing.title}
+                      loading="lazy"
+                      className="object-cover w-full h-full"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-neutral-100 flex items-center justify-center text-neutral-400 text-sm">
+                      No photo
+                    </div>
+                  )}
                   <div className="absolute top-2 right-2 px-2 py-0.5 bg-black/60 backdrop-blur-sm rounded-full text-white text-[10px] font-bold">
                     {listing.date}
                   </div>

@@ -5,7 +5,7 @@
 
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Star, MapPin, Send, Users, ChevronDown } from 'lucide-react';
+import { ArrowLeft, Star, MapPin, Send, Users, ChevronDown, User } from 'lucide-react';
 
 import { useToast } from '../components/ToastProvider';
 const PhotoCarouselOverlay = lazy(() => import('../components/PhotoCarouselOverlay').then(m => ({ default: m.PhotoCarouselOverlay })));
@@ -24,54 +24,8 @@ interface RatingData {
   isAnonymous: boolean;
 }
 
-const ANONYMOUS_NAMES = [
-  'Anonymous member',
-  'Anonymous participant',
-  'Group member',
-  'Anonymous member 2',
-  'Anonymous participant 2',
-  'Group member 2',
-  'Anonymous member 3',
-  'Anonymous participant 3',
-  'Group member 3',
-  'Anonymous member 4',
-  'Anonymous participant 4',
-  'Group member 4',
-  'Anonymous member 5',
-  'Anonymous participant 5',
-  'Group member 5',
-];
-
-function getAnonymousName(propertyId: string): string {
-  let hash = 0;
-  for (let i = 0; i < propertyId.length; i++) {
-    hash = ((hash << 5) - hash + propertyId.charCodeAt(i)) | 0;
-  }
-  return ANONYMOUS_NAMES[Math.abs(hash) % ANONYMOUS_NAMES.length];
-}
-
-const ANONYMOUS_AVATARS = [
-  'Aneka',
-  'Felix',
-  'Jasmine',
-  'Leo',
-  'Mia',
-  'Oscar',
-  'Zoe',
-  'Hugo',
-  'Luna',
-  'Max',
-  'Nora',
-  'Sam',
-];
-
-function getAnonymousAvatar(propertyId: string): string {
-  let hash = 0;
-  for (let i = 0; i < propertyId.length; i++) {
-    hash = ((hash << 5) - hash + propertyId.charCodeAt(i)) | 0;
-  }
-  const seed = ANONYMOUS_AVATARS[Math.abs(hash) % ANONYMOUS_AVATARS.length];
-  return `https://api.dicebear.com/7.x/adventurer/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc&radius=50`;
+function getAnonymousName(_propertyId: string): string {
+  return 'Anonymous member';
 }
 
 export default function ToRate() {
@@ -85,7 +39,8 @@ export default function ToRate() {
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [galleryIndex, setGalleryIndex] = useState(0);
 
-  const realUserName = localStorage.getItem('user_profile_name') || 'Micheal B. Jordan';
+  const realUserName = localStorage.getItem('user_profile_name') || 'You';
+  const [realAvatarUrl, setRealAvatarUrl] = useState('');
   const [reservations, setReservations] = useState<Reservation[]>([]);
 
   useEffect(() => {
@@ -94,6 +49,8 @@ export default function ToRate() {
         const sb = getSupabase();
         const { data: userData } = await sb.auth.getUser();
         if (!userData.user) return;
+        const { data: myProfile } = await sb.from('profiles').select('avatar_url').eq('id', userData.user.id).maybeSingle();
+        if (myProfile?.avatar_url) setRealAvatarUrl(myProfile.avatar_url);
         const { data: bookings } = await sb.from('bookings').select('*, rooms:room_id(monthly_price, property_id, properties:property_id(title, address, barangay, city, rating_avg, review_count))').eq('tenant_id', userData.user.id);
         const mapped: Reservation[] = [];
         for (const b of bookings ?? []) {
@@ -128,8 +85,6 @@ export default function ToRate() {
       } catch { /* signed out / not configured */ }
     })();
   }, []);
-
-  const realAvatarUrl = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200';
 
   useEffect(() => {
     document.title = 'To Rate | CITADEL';
@@ -276,11 +231,13 @@ export default function ToRate() {
                             style={{ marginLeft: i > 0 ? '-8px' : '0', zIndex: res.tenants.length - i }}
                             title={t.name}
                           >
-                            <img
-                              src={t.image}
-                              alt={t.name}
-                              className="w-full h-full object-cover"
-                            />
+                            {t.image && (
+                              <img
+                                src={t.image}
+                                alt={t.name}
+                                className="w-full h-full object-cover"
+                              />
+                            )}
                           </div>
                         ))}
                         {res.tenants.length > 4 && (
@@ -345,9 +302,15 @@ export default function ToRate() {
                     >
                       <div className="flex items-center gap-2.5">
                         {anon ? (
-                           <img src={getAnonymousAvatar(res.id)} alt={displayName} loading="lazy" decoding="async" className="w-8 h-8 rounded-full object-cover shrink-0" />
-                        ) : (
+                           <span className="w-8 h-8 rounded-full bg-neutral-200 flex items-center justify-center shrink-0" aria-hidden="true">
+                             <User size={16} className="text-neutral-500" />
+                           </span>
+                        ) : realAvatarUrl ? (
                            <img src={realAvatarUrl} alt={realUserName} loading="lazy" decoding="async" className="w-8 h-8 rounded-full object-cover shrink-0" />
+                        ) : (
+                           <span className="w-8 h-8 rounded-full bg-neutral-200 flex items-center justify-center font-bold text-[#17294F] shrink-0" aria-hidden="true">
+                             {realUserName.charAt(0).toUpperCase()}
+                           </span>
                         )}
                         <span className="text-sm font-semibold text-neutral-800">{displayName}</span>
                         <button

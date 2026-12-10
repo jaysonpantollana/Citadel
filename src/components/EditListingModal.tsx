@@ -1,5 +1,5 @@
 ﻿// @context: Edit listing modal â€” update existing property listing
-// @purpose: Pre-filled form with existing listing data; updates mock on submit
+// @purpose: Pre-filled form with existing listing data; uploads new images to Supabase Storage and updates via API
 // @behavior: Pre-populates all fields from listing prop; same field set as CreateListingModal
 // @behavior: Image shows current URL with preview; loading state during submit
 // @side-effects: Calls updateListing on submit; calls onSuccess on completion
@@ -12,6 +12,7 @@ import { useAuth } from '../lib/AuthContext';
 import { Listing } from '../types';
 import MapPicker from './MapPicker';
 import { FocusTrap } from './ui/FocusTrap';
+import { uploadPropertyImage } from '../lib/supabaseClient';
 
 interface EditListingModalProps {
   isOpen: boolean;
@@ -120,9 +121,9 @@ export function EditListingModal({ isOpen, onClose, onSuccess, listing }: EditLi
 
       const newlyUploadedUrls: string[] = [];
 
-      // 1. Mock image upload
+      // Upload new images to Supabase Storage; persist storage paths (not blob: URLs)
       for (const file of newImages) {
-        newlyUploadedUrls.push(URL.createObjectURL(file));
+        newlyUploadedUrls.push(await uploadPropertyImage(file, user.id));
       }
 
       const finalGallery = [...existingImages, ...newlyUploadedUrls];

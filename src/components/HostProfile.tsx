@@ -37,7 +37,13 @@ const HostProfile: React.FC<HostProfileProps> = ({
             onClick={onClick}
             className={`flex items-center gap-5 mb-8 ${onClick ? 'cursor-pointer hover:bg-neutral-50 -mx-3 px-3 py-2 rounded-xl transition-colors' : ''}`}
           >
-              <img src={image} loading="lazy" decoding="async" alt={name} className="w-16 h-16 rounded-full object-cover bg-neutral-100 ring-4 ring-neutral-50 shadow-sm" />
+              {image ? (
+                <img src={image} loading="lazy" decoding="async" alt={name} className="w-16 h-16 rounded-full object-cover bg-neutral-100 ring-4 ring-neutral-50 shadow-sm" />
+              ) : (
+                <span className="w-16 h-16 rounded-full bg-neutral-100 ring-4 ring-neutral-50 shadow-sm flex items-center justify-center text-2xl font-bold text-[#17294F] shrink-0" aria-hidden="true">
+                  {name.charAt(0).toUpperCase()}
+                </span>
+              )}
              <div>
                 <h3 className="text-xl font-bold text-[#17294F] flex items-center gap-1.5 font-display">
                   {name} <BadgeCheck size={18} className="text-[#2252D6]" />
@@ -51,16 +57,20 @@ const HostProfile: React.FC<HostProfileProps> = ({
                 <span className="font-bold text-xl text-[#17294F]">{reviews}</span>
                 <span className="text-xs font-semibold text-neutral-400 mt-1 uppercase tracking-wider">Reviews</span>
              </div>
+             {rating > 0 && (
              <div className="flex flex-col border-l border-neutral-100 pl-4 sm:pl-6">
                 <span className="font-bold text-xl text-[#17294F] flex items-center gap-1">{rating} <Star size={14} className="fill-[#17294F] text-[#17294F] pb-0.5" /></span>
                 <span className="text-xs font-semibold text-neutral-400 mt-1 uppercase tracking-wider">Rating</span>
              </div>
+             )}
+             {hostingDuration && (
              <div className="flex flex-col sm:border-l border-neutral-100 sm:pl-6 pt-4 sm:pt-0">
                 <span className="font-bold text-xl text-[#17294F]">{hostingDuration.split(' ')[0]}</span>
                 <span className="text-xs font-semibold text-neutral-400 mt-1 uppercase tracking-wider">
                   {hostingDuration.split(' ').slice(1).join(' ')} hosting
                 </span>
              </div>
+             )}
              <div className="flex flex-col border-l border-neutral-100 pl-4 sm:pl-6 pt-4 sm:pt-0">
                 <span className="font-bold text-xl text-[#17294F]">{tenantCount}</span>
                 <span className="text-xs font-semibold text-neutral-400 mt-1 uppercase tracking-wider">Tenants</span>

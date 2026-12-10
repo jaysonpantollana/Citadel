@@ -11,6 +11,7 @@ import React, { useState } from 'react';
 import { X, Phone, Mail, Instagram, Twitter, Facebook } from 'lucide-react';
 import { Roommate } from '../types';
 import { FocusTrap } from './ui/FocusTrap';
+import { useAuth } from '../lib/AuthContext';
 
 interface CreatePostModalProps {
   isOpen: boolean;
@@ -20,6 +21,8 @@ interface CreatePostModalProps {
 }
 
 export default function CreatePostModal({ isOpen, onClose, postMode, onPostCreated }: CreatePostModalProps) {
+  const { user } = useAuth();
+  const [displayName, setDisplayName] = useState('');
   const [content, setContent] = useState('');
   const [selectedTraits, setSelectedTraits] = useState<string[]>([]);
   const [isAddingTag, setIsAddingTag] = useState(false);
@@ -40,14 +43,14 @@ export default function CreatePostModal({ isOpen, onClose, postMode, onPostCreat
         if (Array.isArray(parsed) && parsed.length > 0) {
           setSelectedTraits(parsed.slice(0, 5));
         } else {
-          setSelectedTraits(['Introvert', 'Pet-friendly', 'Night owl', 'Studious', 'Non-smoker'].slice(0, 5));
+          setSelectedTraits([]);
         }
       } catch (e) {
         console.warn('Error reading profile tags:', e);
-        setSelectedTraits(['Introvert', 'Pet-friendly', 'Night owl', 'Studious', 'Non-smoker'].slice(0, 5));
+        setSelectedTraits([]);
       }
     } else {
-      setSelectedTraits(['Introvert', 'Pet-friendly', 'Night owl', 'Studious', 'Non-smoker'].slice(0, 5));
+      setSelectedTraits([]);
     }
 
     // Load contact info from profile
@@ -55,8 +58,11 @@ export default function CreatePostModal({ isOpen, onClose, postMode, onPostCreat
     const savedEmail = localStorage.getItem('user_profile_email');
     const savedSocial = localStorage.getItem('user_profile_social_links');
     
-    setPhoneNumber(savedPhone || '+63 912 345 6789');
-    setEmailAddress(savedEmail || 'micheal.doe@email.com');
+    setPhoneNumber(savedPhone || '');
+    setEmailAddress(savedEmail || user?.email || '');
+    setDisplayName(
+      localStorage.getItem('user_profile_name') || user?.email?.split('@')[0] || ''
+    );
     
     if (savedSocial) {
       try {
@@ -64,25 +70,13 @@ export default function CreatePostModal({ isOpen, onClose, postMode, onPostCreat
         if (Array.isArray(parsed)) {
           setSocialLinks(parsed);
         } else {
-          setSocialLinks([
-            { platform: 'Instagram', url: 'https://instagram.com/micheal' },
-            { platform: 'X', url: 'https://x.com/micheal' },
-            { platform: 'Facebook', url: 'https://facebook.com/micheal' }
-          ]);
+          setSocialLinks([]);
         }
       } catch (e) {
-        setSocialLinks([
-          { platform: 'Instagram', url: 'https://instagram.com/micheal' },
-          { platform: 'X', url: 'https://x.com/micheal' },
-          { platform: 'Facebook', url: 'https://facebook.com/micheal' }
-        ]);
+        setSocialLinks([]);
       }
     } else {
-      setSocialLinks([
-        { platform: 'Instagram', url: 'https://instagram.com/micheal' },
-        { platform: 'X', url: 'https://x.com/micheal' },
-        { platform: 'Facebook', url: 'https://facebook.com/micheal' }
-      ]);
+      setSocialLinks([]);
     }
   };
 
@@ -96,18 +90,19 @@ export default function CreatePostModal({ isOpen, onClose, postMode, onPostCreat
     if (!content.trim()) return;
 
     if (onPostCreated) {
+      const savedGender = localStorage.getItem('user_profile_gender');
       const newPost: Roommate = {
         id: `rm-${Date.now()}`,
-        name: 'Micheal Doe',
-        age: 20,
-        gender: 'Male',
-        university: 'MSU-IIT',
-        location: 'Tibanga, Iligan City',
+        name: displayName || 'You',
+        age: Number(localStorage.getItem('user_profile_age')) || 0,
+        gender: savedGender === 'Male' || savedGender === 'Female' ? savedGender : 'Other',
+        university: localStorage.getItem('user_profile_university') || '',
+        location: localStorage.getItem('user_profile_location') || '',
         bio: content.trim(),
-        image: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200',
-        tags: selectedTraits.length > 0 ? selectedTraits : ['Clean', 'Quiet'],
-        budgetRange: 'P2500-P3000',
-        preferredPlace: postMode === 'finding' ? "Nathan's Female Boarders" : "Tibanga Boardhouse",
+        image: localStorage.getItem('user_profile_avatar_url') || '',
+        tags: selectedTraits,
+        budgetRange: localStorage.getItem('user_profile_budget') || '',
+        preferredPlace: localStorage.getItem('user_profile_preferred_place') || '',
         hidePhone,
         hideEmail,
         hideSocialLinks
@@ -155,13 +150,11 @@ export default function CreatePostModal({ isOpen, onClose, postMode, onPostCreat
           <div className="p-4 flex flex-col gap-4 overflow-y-auto">
             {/* User Info */}
             <div className="flex items-center gap-3 shrink-0">
-              <img
-                src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200"
-                alt="Profile"
-                className="w-10 h-10 rounded-full object-cover shrink-0"
-              />
+              <div className="w-10 h-10 rounded-full bg-neutral-200 flex items-center justify-center font-bold text-[#17294F] shrink-0">
+                {(displayName || 'Y').charAt(0).toUpperCase()}
+              </div>
               <div className="flex flex-col justify-center">
-                <span className="font-semibold text-neutral-900 text-[15px]">Micheal Doe</span>
+                <span className="font-semibold text-neutral-900 text-[15px]">{displayName || 'You'}</span>
               </div>
             </div>
 
@@ -170,7 +163,7 @@ export default function CreatePostModal({ isOpen, onClose, postMode, onPostCreat
               <textarea
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                placeholder={postMode === 'finding' ? 'What kind of roommate are you looking for, Micheal?' : "What's on your mind, Micheal?"}
+                placeholder={postMode === 'finding' ? `What kind of roommate are you looking for${displayName ? `, ${displayName.split(' ')[0]}` : ''}?` : `What's on your mind${displayName ? `, ${displayName.split(' ')[0]}` : ''}?`}
                 className="w-full bg-transparent text-lg md:text-xl text-neutral-900 placeholder-neutral-500 resize-none outline-none overflow-y-auto max-h-[160px]"
                 rows={3}
                 autoFocus
@@ -269,7 +262,7 @@ export default function CreatePostModal({ isOpen, onClose, postMode, onPostCreat
                 <label className="flex items-center justify-between cursor-pointer group py-1">
                   <div className="flex items-center gap-2.5">
                     <Phone size={16} className="text-neutral-400" />
-                    <span className="text-sm text-neutral-700 group-hover:text-neutral-900 transition-colors font-medium">{phoneNumber}</span>
+                    <span className="text-sm text-neutral-700 group-hover:text-neutral-900 transition-colors font-medium">{phoneNumber || 'Not set'}</span>
                   </div>
                   <div className="relative">
                     <input
@@ -287,7 +280,7 @@ export default function CreatePostModal({ isOpen, onClose, postMode, onPostCreat
                 <label className="flex items-center justify-between cursor-pointer group py-1">
                   <div className="flex items-center gap-2.5">
                     <Mail size={16} className="text-neutral-400" />
-                    <span className="text-sm text-neutral-700 group-hover:text-neutral-900 transition-colors font-medium">{emailAddress}</span>
+                    <span className="text-sm text-neutral-700 group-hover:text-neutral-900 transition-colors font-medium">{emailAddress || 'Not set'}</span>
                   </div>
                   <div className="relative">
                     <input

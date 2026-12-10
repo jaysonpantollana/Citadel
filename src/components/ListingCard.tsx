@@ -6,7 +6,7 @@
 // @code-template: Pattern for listing display items: forward onClick + keyboard handlers
 
 import React from "react";
-import { Star } from "lucide-react";
+import { Building, Star } from "lucide-react";
 import { Listing } from "../types";
 
 interface ListingCardProps {
@@ -35,18 +35,22 @@ export default React.memo(function ListingCard({
         className="col-span-1 cursor-pointer bg-white rounded-2xl p-2 sm:p-2.5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 border border-black/[0.06] group outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] flex flex-row gap-3 h-[112px] sm:h-[120px]"
       >
         <div className="aspect-[4/3] h-full relative overflow-hidden rounded-xl flex-shrink-0">
-          <img
-            src={listing.image}
-            alt={listing.title}
-            loading="lazy"
-            decoding="async"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              target.src =
-                "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&q=80&w=800";
-            }}
-            className="object-cover h-full w-full"
-          />
+          {listing.image ? (
+            <img
+              src={listing.image}
+              alt={listing.title}
+              loading="lazy"
+              decoding="async"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = "none";
+              }}
+              className="object-cover h-full w-full"
+            />
+          ) : (
+            <div className="w-full h-full bg-neutral-100 flex items-center justify-center text-neutral-400">
+              <Building size={22} />
+            </div>
+          )}
           {listing.date && (
             <div
               aria-hidden="true"
@@ -104,18 +108,22 @@ export default React.memo(function ListingCard({
     >
       <div className="flex flex-col gap-2 sm:gap-2.5 w-full">
         <div className="aspect-[4/3] relative overflow-hidden rounded-[14px]">
-          <img
-            src={listing.image}
-            alt={listing.title}
-            loading="lazy"
-            decoding="async"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              target.src =
-                "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&q=80&w=800";
-            }}
-            className="object-cover h-full w-full"
-          />
+          {listing.image ? (
+            <img
+              src={listing.image}
+              alt={listing.title}
+              loading="lazy"
+              decoding="async"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = "none";
+              }}
+              className="object-cover h-full w-full"
+            />
+          ) : (
+            <div className="w-full h-full bg-neutral-100 flex items-center justify-center text-neutral-400">
+              <Building size={22} />
+            </div>
+          )}
           <div
             aria-hidden="true"
             className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 px-2 py-0.5 sm:px-2.5 sm:py-1 bg-black/60 backdrop-blur-sm rounded-full text-white text-[8px] sm:text-[10px] font-bold"

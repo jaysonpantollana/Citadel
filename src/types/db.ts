@@ -101,7 +101,7 @@ export interface Property {
   /** Maintained by recalc_property_rating(); never write from the client. */
   rating_avg: number;
   review_count: number;
-  /** Generated tsvector column — returned by PostgREST, absent on mock rows. */
+  /** Generated tsvector column — returned by PostgREST, absent on view rows without the column. */
   search_tsv?: string;
   deleted_at: string | null;
   created_at: string;

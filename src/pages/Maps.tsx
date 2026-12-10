@@ -17,8 +17,7 @@ import {
   X,
   Wallet,
   ChevronDown,
-  ChevronUp,
-
+  Check,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Listing } from "../types";
@@ -37,12 +36,14 @@ export default function Maps() {
   const [activeDropdown, setActiveDropdown] = useState<
     "location" | "budget" | "general" | null
   >(null);
-  const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [dropdownPosition, setDropdownPosition] = useState<{
+    top: number;
+    left: number;
+    width: number;
+  } | null>(null);
 
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
   const [selectedBudget, setSelectedBudget] = useState<string | null>(null);
-  const budgetScrollRef = useRef<HTMLDivElement>(null);
-  const locationScrollRef = useRef<HTMLDivElement>(null);
   const locationTriggerRef = useRef<HTMLDivElement>(null);
   const budgetTriggerRef = useRef<HTMLDivElement>(null);
 
@@ -90,24 +91,27 @@ export default function Maps() {
       }
     }
     document.addEventListener("pointerdown", handleClickOutside);
-    return () => document.removeEventListener("pointerdown", handleClickOutside);
+    return () =>
+      document.removeEventListener("pointerdown", handleClickOutside);
   }, []);
 
-  const toggleDropdown = (
-    dropdown: "location" | "budget" | "general",
-  ) => {
+  const toggleDropdown = (dropdown: "location" | "budget" | "general") => {
     if (activeDropdown === dropdown) {
       setActiveDropdown(null);
       setDropdownPosition(null);
     } else {
-      const triggerRef = dropdown === "location" ? locationTriggerRef : budgetTriggerRef;
+      const triggerRef =
+        dropdown === "location" ? locationTriggerRef : budgetTriggerRef;
       if (triggerRef.current && dropdownRef.current) {
         const triggerRect = triggerRef.current.getBoundingClientRect();
-        const barRect = dropdownRef.current.getBoundingClientRect();
+        const panelWidth = Math.min(340, window.innerWidth - 24);
         setDropdownPosition({
           top: triggerRect.bottom + 8,
-          left: barRect.left,
-          width: barRect.width,
+          left: Math.min(
+            Math.max(triggerRect.left, 12),
+            window.innerWidth - panelWidth - 12,
+          ),
+          width: panelWidth,
         });
       }
       setActiveDropdown(dropdown);
@@ -151,7 +155,7 @@ export default function Maps() {
       const containerHeight = container.clientHeight;
       container.scrollTo({
         top: offsetTop - containerHeight / 2 + elHeight / 2,
-        behavior: 'smooth',
+        behavior: "smooth",
       });
     }
   };
@@ -173,9 +177,12 @@ export default function Maps() {
       if (listing.lat && listing.lng) {
         const el = document.createElement("div");
         el.className = "custom-marker";
-        el.setAttribute('tabindex', '0');
-        el.setAttribute('role', 'button');
-        el.setAttribute('aria-label', `${listing.title} - ₱${listing.price.toLocaleString()}/month`);
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "button");
+        el.setAttribute(
+          "aria-label",
+          `${listing.title} - ₱${listing.price.toLocaleString()}/month`,
+        );
         el.innerHTML = `
           <div class="marker-pin" style="cursor: pointer; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); display: flex; align-items: center; justify-content: center;">
             <svg width="26" height="34" viewBox="0 0 26 34" fill="none">
@@ -185,16 +192,19 @@ export default function Maps() {
           </div>
         `;
 
-        const marker = new sdkRef.current.Marker({ element: el, anchor: 'bottom' })
+        const marker = new sdkRef.current.Marker({
+          element: el,
+          anchor: "bottom",
+        })
           .setLngLat([listing.lng, listing.lat])
           .addTo(map.current!);
 
         const popup = new sdkRef.current.Popup({
           closeButton: false,
           closeOnClick: false,
-          anchor: 'bottom',
+          anchor: "bottom",
           offset: 36,
-          className: 'listing-thumbnail-popup',
+          className: "listing-thumbnail-popup",
         }).setHTML(`
           <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.25); width: 160px;">
             <img src="${listing.image}" alt="${listing.title}" style="width: 100%; height: 100px; object-fit: cover;" />
@@ -207,7 +217,7 @@ export default function Maps() {
 
         mapPopups.current[listing.id] = popup;
 
-        popup.getElement()?.addEventListener('click', (e: PointerEvent) => {
+        popup.getElement()?.addEventListener("click", (e: PointerEvent) => {
           e.stopPropagation();
           if (selectedListingRef.current === listing.id) {
             setSelectedListing(null);
@@ -296,7 +306,7 @@ export default function Maps() {
     });
 
     map.current.on("click", (e: any) => {
-      if (!e.originalEvent?.target?.closest?.('.custom-marker')) {
+      if (!e.originalEvent?.target?.closest?.(".custom-marker")) {
         setSelectedListing(null);
       }
     });
@@ -308,8 +318,7 @@ export default function Maps() {
         setSelectedListing(null);
       }
     };
-    container?.addEventListener('wheel', handleWheel, { passive: true });
-
+    container?.addEventListener("wheel", handleWheel, { passive: true });
   }, [apiKey]);
 
   useEffect(() => {
@@ -353,8 +362,6 @@ export default function Maps() {
     };
   }, []);
 
-
-
   const handleListingClick = (listing: Listing) => {
     setSelectedListing(listing.id);
     scrollToListing(listing.id);
@@ -378,7 +385,7 @@ export default function Maps() {
       </button>
 
       {/* Search Header */}
-      <div className="flex items-center justify-center md:justify-between px-3 md:px-8 py-2.5 border-b border-neutral-100/50 bg-white/80 backdrop-blur-xl sticky top-0 z-40 shadow-sm gap-2 sm:gap-3">
+      <div className="flex items-center justify-center md:justify-between px-3 md:px-8 py-2.5 apple-glass border-b border-black/[0.08] sticky top-0 z-40 gap-2 sm:gap-3">
         {/* Back Button */}
         <div className="hidden md:flex flex-1 justify-start">
           <button
@@ -394,7 +401,7 @@ export default function Maps() {
         <div className="flex-[3] flex justify-center min-w-0 w-full">
           <div
             ref={dropdownRef}
-            className="bg-white border border-neutral-200 p-1.5 sm:p-2 md:p-2 rounded-full flex items-center h-[46px] sm:h-[52px] md:h-[56px] text-neutral-800 shadow-lg w-full sm:max-w-[480px] md:max-w-[650px] lg:max-w-[750px] relative z-40 pointer-events-auto cursor-default self-center"
+            className="bg-white border border-black/[0.08] p-1.5 sm:p-2 rounded-full flex items-center min-h-[54px] md:min-h-[60px] text-neutral-800 shadow-card w-full sm:max-w-[480px] md:max-w-[650px] lg:max-w-[750px] relative z-40 pointer-events-auto cursor-default self-center"
           >
             {isSearchActive ? (
               <>
@@ -403,14 +410,14 @@ export default function Maps() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search rooms, location..."
-                    className="w-full bg-transparent border-none outline-none text-base font-bold text-neutral-800 placeholder:text-neutral-400 focus:ring-0 p-0"
+                    placeholder="Search rooms, locations, amenities…"
+                    className="w-full bg-transparent border-none outline-none text-base font-medium text-neutral-800 placeholder:text-neutral-400 focus:ring-0 p-0"
                     autoFocus
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery("")}
-                      className="p-1 bg-neutral-100 rounded-full flex-shrink-0 mr-2"
+                      className="p-2.5 bg-black/[0.04] rounded-full flex-shrink-0 mr-1 flex items-center justify-center"
                       aria-label="Clear search"
                     >
                       <X className="w-3.5 h-3.5 text-neutral-500" />
@@ -421,7 +428,7 @@ export default function Maps() {
                   onClick={() => {
                     setIsSearchActive(false);
                   }}
-                  className="bg-[#17294F] p-2 sm:p-3 md:p-3 rounded-full shadow-md ml-1 sm:ml-2 md:ml-2 group flex-shrink-0 flex items-center justify-center cursor-pointer relative z-[70]"
+                  className="bg-[#17294F] min-h-11 min-w-11 p-2.5 rounded-full shadow-card active:scale-95 ml-1 sm:ml-2 md:ml-2 group flex-shrink-0 flex items-center justify-center cursor-pointer relative z-[70]"
                   aria-label="Search"
                 >
                   <Search className="w-4 h-4 sm:w-[18px] sm:h-[18px] md:w-[18px] md:h-[18px] text-white" />
@@ -430,7 +437,14 @@ export default function Maps() {
                   searchQuery={searchQuery}
                   setSearchQuery={setSearchQuery}
                   onClose={() => setIsSearchActive(false)}
-                  trendingTags={['Near MSU-IIT', 'Solo Room', 'All Female', 'Affordable', 'With Aircon', 'WiFi Included']}
+                  trendingTags={[
+                    "Near MSU-IIT",
+                    "Solo Room",
+                    "All Female",
+                    "Affordable",
+                    "With Aircon",
+                    "WiFi Included",
+                  ]}
                   scrollAnchorId="search-results-anchor"
                   trendingTitle="Trending Searches"
                 />
@@ -441,130 +455,128 @@ export default function Maps() {
                 <div className="flex-1 min-w-0">
                   <div
                     ref={locationTriggerRef}
+                    aria-expanded={activeDropdown === "location"}
                     role="button"
                     onClick={() => toggleDropdown("location")}
-                    className={`w-full min-w-0 flex items-center justify-between px-1.5 sm:px-3 md:pl-5 md:pr-3 py-1.5 md:py-2 cursor-pointer group text-black focus-visible:outline-none ${
+                    className={`w-full min-w-0 flex items-center justify-between px-2.5 sm:px-3 md:pl-4 md:pr-3 py-1.5 md:py-2 min-h-11 cursor-pointer group text-black focus-visible:outline-none ${
                       activeDropdown === "location"
-                        ? "bg-neutral-100 rounded-full text-[#17294F] shadow-sm relative z-[60]"
-                        : "bg-neutral-50 rounded-full"
+                        ? "bg-black/[0.04] rounded-full text-[#17294F] shadow-card relative z-[60]"
+                        : "rounded-full hover:bg-black/[0.03]"
                     }`}
                   >
-                    <div className="flex items-center gap-1 md:gap-3 min-w-0">
-                      <MapPin className="w-3.5 h-3.5 md:w-5 md:h-5 text-[#2252D6] flex-shrink-0" />
-                      <span className="text-[10px] sm:text-sm md:text-base font-semibold truncate">
-                        {selectedLocation ? selectedLocation : "Location"}
-                      </span>
+                    <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
+                      <MapPin
+                        strokeWidth={2.3}
+                        className="w-4 h-4 md:w-5 md:h-5 text-[#FF3B30] flex-shrink-0"
+                      />
+                      <div className="flex flex-col items-start min-w-0 text-left">
+                        <span className="text-[9px] md:text-[10px] leading-tight font-semibold uppercase tracking-[0.09em] text-neutral-400">
+                          Location
+                        </span>
+                        <span className="text-[13px] md:text-[15px] leading-tight font-semibold truncate text-neutral-900">
+                          {selectedLocation || "Anywhere"}
+                        </span>
+                      </div>
                     </div>
                     <ChevronDown
-                      className={`w-3 h-3 md:w-3.5 md:h-3.5 opacity-40 flex-shrink-0 ml-0.5 md:ml-1 ${activeDropdown === "location" ? "rotate-180 opacity-100" : ""}`}
+                      className={`w-3.5 h-3.5 md:w-4 md:h-4 opacity-50 transition-transform duration-200 flex-shrink-0 ml-0.5 md:ml-1 ${activeDropdown === "location" ? "rotate-180 opacity-100" : ""}`}
                     />
                   </div>
 
                   {activeDropdown === "location" && dropdownPosition && (
                     <div
-                      className="fixed bg-white rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.2)] border border-neutral-100 p-4 z-50 text-left"
+                      className="fixed bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-50 text-left"
                       style={{
                         top: dropdownPosition.top,
                         left: dropdownPosition.left,
                         width: dropdownPosition.width,
                       }}
                     >
-                       <div className="space-y-4">
-                          <button
-                           onClick={() => locationScrollRef.current?.scrollBy({ top: -40, behavior: "smooth" })}
-                           className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white border border-neutral-200 flex items-center justify-center transition-all z-10 shadow-sm hover:bg-neutral-50"
-                           aria-label="Scroll up"
-                         >
-                           <ChevronUp className="w-5 h-5 text-neutral-600" />
-                         </button>
-                         <button
-                           onClick={() => locationScrollRef.current?.scrollBy({ top: 40, behavior: "smooth" })}
-                           className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-white border border-neutral-200 flex items-center justify-center transition-all z-10 shadow-sm hover:bg-neutral-50"
-                           aria-label="Scroll down"
-                         >
-                           <ChevronDown className="w-5 h-5 text-neutral-600" />
-                         </button>
-                         <div
-                           ref={locationScrollRef}
-                           className="max-h-[200px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pr-10"
-                         >
-                           <div className="grid gap-1">
-                             {BARANGAY_LOCATIONS.map((loc) => (
-                               <button
-                                 key={loc}
-                                 onClick={() => {
-                                   setSelectedLocation(loc);
-                                   setActiveDropdown(null);
-                                   setDropdownPosition(null);
-                                 }}
-                                 className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-transparent bg-neutral-100 transition-all text-left w-full"
-                               >
-                                  <MapPin size={14} className="text-[#2252D6] flex-shrink-0" />
-                                 <span className="font-medium text-neutral-900 text-sm">
-                                   {loc}
-                                 </span>
-                               </button>
-                             ))}
-                           </div>
-                         </div>
-                       </div>
+                      <div className="space-y-4">
+                        <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                          <div className="grid gap-0.5">
+                            {BARANGAY_LOCATIONS.map((loc) => (
+                              <button
+                                key={loc}
+                                onClick={() => {
+                                  setSelectedLocation(loc);
+                                  setActiveDropdown(null);
+                                  setDropdownPosition(null);
+                                }}
+                                className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedLocation === loc ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
+                              >
+                                <MapPin
+                                  size={14}
+                                  className="text-[#FF3B30] flex-shrink-0"
+                                />
+                                <span
+                                  className={`text-[15px] text-neutral-900 truncate ${selectedLocation === loc ? "font-semibold" : "font-medium"}`}
+                                >
+                                  {loc}
+                                </span>
+                                {selectedLocation === loc && (
+                                  <Check
+                                    size={17}
+                                    className="ml-auto flex-shrink-0 text-[#0071E3]"
+                                  />
+                                )}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
 
-                <div className="w-[1px] h-5 md:h-6 bg-neutral-300" />
+                <div
+                  className="w-[1px] h-8 bg-black/10 flex-shrink-0"
+                  aria-hidden="true"
+                />
 
                 {/* Budget Section */}
                 <div className="flex-1 min-w-0">
                   <div
                     ref={budgetTriggerRef}
+                    aria-expanded={activeDropdown === "budget"}
                     role="button"
                     onClick={() => toggleDropdown("budget")}
-                    className={`w-full min-w-0 flex items-center justify-between px-1.5 sm:px-3 md:pl-5 md:pr-3 py-1.5 md:py-2 cursor-pointer group text-black focus-visible:outline-none ${
+                    className={`w-full min-w-0 flex items-center justify-between px-2.5 sm:px-3 md:pl-4 md:pr-3 py-1.5 md:py-2 min-h-11 cursor-pointer group text-black focus-visible:outline-none ${
                       activeDropdown === "budget"
-                        ? "bg-neutral-100 rounded-full text-[#17294F] shadow-sm relative z-[60]"
-                        : "bg-neutral-50 rounded-full"
+                        ? "bg-black/[0.04] rounded-full text-[#17294F] shadow-card relative z-[60]"
+                        : "rounded-full hover:bg-black/[0.03]"
                     }`}
                   >
-                    <div className="flex items-center gap-1 md:gap-3 min-w-0">
-                      <Wallet className="w-3.5 h-3.5 md:w-5 md:h-5 text-[#2252D6] flex-shrink-0" />
-                      <span className="text-[10px] sm:text-sm md:text-base font-semibold truncate">
-                        {selectedBudget ? selectedBudget : "Budget"}
-                      </span>
+                    <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
+                      <Wallet
+                        strokeWidth={2.3}
+                        className="w-4 h-4 md:w-5 md:h-5 text-[#1E9E4A] flex-shrink-0"
+                      />
+                      <div className="flex flex-col items-start min-w-0 text-left">
+                        <span className="text-[9px] md:text-[10px] leading-tight font-semibold uppercase tracking-[0.09em] text-neutral-400">
+                          Budget
+                        </span>
+                        <span className="text-[13px] md:text-[15px] leading-tight font-semibold tabular-nums truncate text-neutral-900">
+                          {selectedBudget || "Any budget"}
+                        </span>
+                      </div>
                     </div>
                     <ChevronDown
-                      className={`w-3 h-3 md:w-3.5 md:h-3.5 opacity-40 flex-shrink-0 ml-0.5 md:ml-1 ${activeDropdown === "budget" ? "rotate-180 opacity-100" : ""}`}
+                      className={`w-3.5 h-3.5 md:w-4 md:h-4 opacity-50 transition-transform duration-200 flex-shrink-0 ml-0.5 md:ml-1 ${activeDropdown === "budget" ? "rotate-180 opacity-100" : ""}`}
                     />
                   </div>
 
                   {activeDropdown === "budget" && dropdownPosition && (
                     <div
-                      className="fixed bg-white rounded-2xl shadow-[0_20px_40px_rgba(0,0,0,0.2)] border border-neutral-100 p-4 z-50 text-left"
+                      className="fixed bg-white rounded-[20px] shadow-modal ring-1 ring-black/[0.06] p-2 z-50 text-left"
                       style={{
                         top: dropdownPosition.top,
                         left: dropdownPosition.left,
                         width: dropdownPosition.width,
                       }}
                     >
-                      <button
-                        onClick={() => budgetScrollRef.current?.scrollBy({ top: -40, behavior: "smooth" })}
-                        className="absolute top-3 right-3 w-10 h-10 rounded-full bg-white border border-neutral-200 flex items-center justify-center transition-all z-10 shadow-sm hover:bg-neutral-50"
-                        aria-label="Scroll up"
-                      >
-                        <ChevronUp className="w-5 h-5 text-neutral-600" />
-                      </button>
-                      <button
-                        onClick={() => budgetScrollRef.current?.scrollBy({ top: 40, behavior: "smooth" })}
-                        className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-white border border-neutral-200 flex items-center justify-center transition-all z-10 shadow-sm hover:bg-neutral-50"
-                        aria-label="Scroll down"
-                      >
-                        <ChevronDown className="w-5 h-5 text-neutral-600" />
-                      </button>
-                      <div
-                        ref={budgetScrollRef}
-                        className="max-h-[200px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pr-10"
-                      >
-                        <div className="grid grid-cols-1 gap-1">
+                      <div className="max-h-[276px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                        <div className="grid grid-cols-1 gap-0.5">
                           {budgetRanges.map((range) => (
                             <button
                               key={range.label}
@@ -573,11 +585,22 @@ export default function Maps() {
                                 setActiveDropdown(null);
                                 setDropdownPosition(null);
                               }}
-                              className="flex flex-col px-3 py-2.5 rounded-lg bg-transparent bg-neutral-100 text-left w-full"
+                              className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedBudget === range.label ? "bg-[#0071E3]/[0.08]" : "hover:bg-black/[0.04]"}`}
                             >
-                              <span className="font-bold text-neutral-900 text-sm">
+                              <span
+                                className={`text-[15px] tabular-nums text-neutral-900 ${selectedBudget === range.label ? "font-semibold" : "font-medium"}`}
+                              >
                                 {range.label}
+                                <span className="ml-1.5 text-xs font-normal text-neutral-400">
+                                  /month
+                                </span>
                               </span>
+                              {selectedBudget === range.label && (
+                                <Check
+                                  size={17}
+                                  className="ml-auto flex-shrink-0 text-[#0071E3]"
+                                />
+                              )}
                             </button>
                           ))}
                         </div>
@@ -603,7 +626,7 @@ export default function Maps() {
                       setDropdownPosition(null);
                     }
                   }}
-                  className="bg-[#17294F] p-2 sm:p-3 md:p-3 rounded-full shadow-md ml-1 sm:ml-2 md:ml-2 group flex-shrink-0 flex items-center justify-center cursor-pointer relative z-[70]"
+                  className="bg-[#17294F] min-h-11 min-w-11 p-2.5 rounded-full shadow-card active:scale-95 ml-1 sm:ml-2 md:ml-2 group flex-shrink-0 flex items-center justify-center cursor-pointer relative z-[70]"
                   aria-label="Search"
                 >
                   <Search className="w-4 h-4 sm:w-[18px] sm:h-[18px] md:w-[18px] md:h-[18px] text-white" />
@@ -622,14 +645,14 @@ export default function Maps() {
         <div
           className={`hidden md:block h-full overflow-hidden border-r border-neutral-100 bg-white z-20 flex-shrink-0 ${isSidebarCollapsed ? "w-0" : "md:portrait:w-[330px] md:landscape:w-[420px] lg:w-[480px]"}`}
         >
-          <div ref={sidebarRef} className="w-full md:portrait:w-[330px] md:landscape:w-[420px] lg:w-[480px] h-full overflow-y-auto p-4 flex flex-col gap-6">
+          <div
+            ref={sidebarRef}
+            className="w-full md:portrait:w-[330px] md:landscape:w-[420px] lg:w-[480px] h-full overflow-y-auto p-4 flex flex-col gap-6"
+          >
             <div className="flex flex-col gap-3">
               {loading ? (
                 Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={`skeleton-map-${i}`}
-                    className="rounded-xl"
-                  >
+                  <div key={`skeleton-map-${i}`} className="rounded-xl">
                     <ListingCardSkeleton compact={true} />
                   </div>
                 ))
@@ -695,9 +718,15 @@ export default function Maps() {
                 <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center">
                   <MapPin size={32} className="text-amber-600" />
                 </div>
-                <h3 className="text-lg font-bold text-neutral-800">Map unavailable</h3>
+                <h3 className="text-lg font-bold text-neutral-800">
+                  Map unavailable
+                </h3>
                 <p className="text-sm text-neutral-500 max-w-xs">
-                  Add your MapTiler API key to <code className="bg-neutral-200 px-1.5 py-0.5 rounded text-xs font-mono">.env</code> to enable the live map.
+                  Add your MapTiler API key to{" "}
+                  <code className="bg-neutral-200 px-1.5 py-0.5 rounded text-xs font-mono">
+                    .env
+                  </code>{" "}
+                  to enable the live map.
                 </p>
                 <a
                   href="https://cloud.maptiler.com/account/keys/"
