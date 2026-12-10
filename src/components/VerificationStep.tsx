@@ -1,5 +1,4 @@
 import { useState, useRef } from 'react';
-import { motion } from 'motion/react';
 import { X, AlertCircle, CloudUpload, FileText, Trash2, CheckCircle } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { FocusTrap } from './ui/FocusTrap';
@@ -121,32 +120,26 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
             {idTypes.map((type, i) => {
               const isSelected = selected === type;
               return (
-                <motion.button
+                <button
                   key={type}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.06 * i, duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+                  style={{ animationDelay: `${0.06 * i}s` }}
                   type="button"
                   onClick={() => { setSelected(type); if (type !== selected) { setFile(null); setPreview(null); } }}
                   className={cn(
-                    'w-full py-4 px-4 rounded-xl border-2 transition-all duration-200 cursor-pointer text-center relative',
+                    'animate-fade-rise w-full py-4 px-4 rounded-xl border-2 transition-all duration-200 cursor-pointer text-center relative',
                     isSelected
                       ? 'border-[#2252D6] bg-[#2252D6]/5 shadow-sm shadow-[#2252D6]/10'
                       : 'border-neutral-200 bg-white border-neutral-300 bg-neutral-50'
                   )}
                 >
                   {isSelected && (
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      className="absolute top-2 right-2"
-                    >
+                    <div className="animate-scale-pop absolute top-2 right-2">
                       <img
                         src="/citadel Logo.png"
                         alt="CITADEL"
                         className="w-5 h-5 object-contain"
                       />
-                    </motion.div>
+                    </div>
                   )}
                   <span
                     className={cn(
@@ -156,18 +149,14 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
                   >
                     {type}
                   </span>
-                </motion.button>
+                </button>
               );
             })}
           </div>
 
           {selected && (
-            <motion.div
-              initial={{ opacity: 0, y: 8, height: 0 }}
-              animate={{ opacity: 1, y: 0, height: 'auto' }}
-              transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-              className="mt-5 mb-6 overflow-hidden"
-            >
+            <div className="animate-expand mt-5 mb-6">
+              <div className="overflow-hidden min-h-0">
               <p className="text-xs font-bold text-neutral-400 tracking-[0.15em] uppercase mb-3">
                 UPLOAD YOUR {selected.toUpperCase()}
               </p>
@@ -256,7 +245,8 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
                   </div>
                 </div>
               )}
-            </motion.div>
+              </div>
+            </div>
           )}
 
           <p className="text-xs text-neutral-400 text-center mt-2">
