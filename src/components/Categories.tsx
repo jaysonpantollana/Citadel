@@ -1,12 +1,13 @@
 // @context: Horizontal scrollable category selector
-// @purpose: Displays category icons in a horizontal scroll list; tracks click counts for popularity-based reordering
-// @behavior: Categories randomize on mount (except "ALL" which stays first); click tracking stored in localStorage
+// @purpose: Displays category chips in a horizontal scroll list with a sliding selected pill
+// @behavior: Categories randomize once on mount (except "ALL" which stays first) and never reorder on click —
+//            reordering teleported chips (selected and neighbours) and broke the pill animation target
 // @behavior: Clicking a category sets it as selected; scrollable with dot indicators
-// @side-effects: localStorage read/write for click counts; Math.random during render for shuffle
-// @dependencies: lucide-react (dynamic icon), CATEGORIES taxonomy, cn utility
+// @side-effects: Math.random during mount shuffle
+// @dependencies: framer-motion (shared pill), lucide-react (dynamic icon), CATEGORIES taxonomy, cn utility
 // @known-issues: Math.random() during render (seed not stable — will re-randomize on re-render)
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { CATEGORIES } from "../lib/constants";
@@ -29,14 +30,6 @@ export default function Categories({
     ? { duration: 0 }
     : ({ type: "spring", stiffness: 380, damping: 30, mass: 0.9 } as const);
 
-  const [clickCounts, setClickCounts] = useState<Record<string, number>>(() => {
-    try {
-      return JSON.parse(localStorage.getItem("categoryClickCounts") || "{}");
-    } catch {
-      return {};
-    }
-  });
-
   const [randomOrder, setRandomOrder] = useState<Category[]>([]);
 
   useEffect(() => {
@@ -48,39 +41,14 @@ export default function Categories({
 
   const handleChipClick = (label: string) => {
     onSelect(label);
-    if (label === "ALL") return;
-    setClickCounts((prev) => {
-      const next = { ...prev, [label]: (prev[label] || 0) + 1 };
-      localStorage.setItem("categoryClickCounts", JSON.stringify(next));
-      return next;
-    });
   };
 
-  const displayedCategories = useMemo(() => {
-    if (randomOrder.length === 0) return CATEGORIES;
-    const allCat = randomOrder[0];
-    const restCats = [...randomOrder.slice(1)];
-    restCats.sort((a, b) => {
-      const act = clickCounts[a.label] || 0;
-      const bct = clickCounts[b.label] || 0;
-      return bct - act; // Sort descending by clicks
-    });
-    // Pin the selected chip at its pre-sort position: reordering it in the
-    // same render that selects it teleports it away from where the user
-    // clicked (often off-screen in the scrolled strip), so the sliding
-    // pill animates to an invisible target. It re-sorts once deselected.
-    const pinnedIndex = randomOrder
-      .slice(1)
-      .findIndex((c) => c.label === selectedCategory);
-    if (pinnedIndex >= 0) {
-      const [pinned] = restCats.splice(
-        restCats.findIndex((c) => c.label === selectedCategory),
-        1,
-      );
-      restCats.splice(pinnedIndex, 0, pinned);
-    }
-    return [allCat, ...restCats];
-  }, [randomOrder, clickCounts, selectedCategory]);
+  // Stable for the whole session: ALL first, rest in mount-shuffled order.
+  // Never re-sorted on click — any reorder teleports chips (the clicked
+  // one and, on deselect, the previously selected one), which makes
+  // neighbouring chips appear to switch and sends the pill off-screen.
+  const displayedCategories =
+    randomOrder.length === 0 ? CATEGORIES : randomOrder;
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
@@ -99,7 +67,7 @@ export default function Categories({
 
       <button
         onClick={() => scroll("left")}
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 size-9 items-center justify-center rounded-xl border border-black/25 bg-white text-black shadow-sm transition-all hover:border-black/40 hover:bg-neutral-50 active:scale-95 hidden md:flex"
+        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 size-11 items-center justify-center rounded-xl border border-black/25 bg-white text-black shadow-sm transition-[background-color,border-color,transform] duration-150 hover:border-black/40 hover:bg-neutral-50 active:scale-95 hidden md:flex"
         aria-label="Scroll left"
       >
         <Icons.ChevronLeft className="size-5 text-black" />
@@ -107,7 +75,7 @@ export default function Categories({
 
       <button
         onClick={() => scroll("right")}
-        className="absolute right-0 top-1/2 -translate-y-1/2 z-20 size-9 items-center justify-center rounded-xl border border-black/25 bg-white text-black shadow-sm transition-all hover:border-black/40 hover:bg-neutral-50 active:scale-95 hidden md:flex"
+        className="absolute right-0 top-1/2 -translate-y-1/2 z-20 size-11 items-center justify-center rounded-xl border border-black/25 bg-white text-black shadow-sm transition-[background-color,border-color,transform] duration-150 hover:border-black/40 hover:bg-neutral-50 active:scale-95 hidden md:flex"
         aria-label="Scroll right"
       >
         <Icons.ChevronRight className="size-5 text-black" />
@@ -127,7 +95,7 @@ export default function Categories({
                 aria-pressed={isSelected}
                 onClick={() => handleChipClick(category.label)}
                 className={cn(
-                  "relative h-9 px-4 inline-flex items-center justify-center rounded-xl border-none text-[13px] font-semibold transition-[background-color,color,box-shadow,transform] duration-200 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400",
+                  "relative min-h-11 h-11 px-4 inline-flex items-center justify-center rounded-xl border-none text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-200 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400",
                   // Selected chip sits above neighbours so the shared pill
                   // slides over them instead of hiding behind their white bg.
                   isSelected ? "z-10 text-white" : "z-0",

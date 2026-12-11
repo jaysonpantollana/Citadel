@@ -20,7 +20,7 @@ describe("Categories chips", () => {
     expect(container.innerHTML).not.toContain("dark:bg-neutral-900");
     expect(container.innerHTML).not.toContain("dark:text-white");
     const chip = screen.getByRole("button", { name: "Boarding House" });
-    expect(chip).toHaveClass("rounded-xl", "border-none", "h-9");
+    expect(chip).toHaveClass("rounded-xl", "border-none", "h-11", "min-h-11");
     expect(chip).not.toHaveClass("rounded-full");
     expect(chip).toHaveClass(
       "bg-white",
@@ -67,26 +67,29 @@ describe("Categories chips", () => {
     expect(chip).not.toContainElement(pill);
   });
 
-  it("keeps the selected chip at its clicked position instead of reordering it away", () => {
+  it("never reorders chips for any click combination (far, re-click, adjacent, ALL)", () => {
     const onSelect = vi.fn();
     const { rerender } = render(
       <Categories selectedCategory="ALL" onSelect={onSelect} />,
     );
-    const labelsBefore = screen
-      .getAllByRole("button")
-      .filter((b) => b.hasAttribute("aria-pressed"))
-      .map((b) => b.textContent?.trim());
-    const farLabel = labelsBefore[labelsBefore.length - 1]!;
-    fireEvent.click(screen.getByRole("button", { name: farLabel }));
-    // Parent echoes the new selection back in the same batch as the
-    // click-count bump: the clicked chip must not teleport to the front,
-    // or the pill would animate to a chip the user is no longer looking at.
-    rerender(<Categories selectedCategory={farLabel} onSelect={onSelect} />);
-    const labelsAfter = screen
-      .getAllByRole("button")
-      .filter((b) => b.hasAttribute("aria-pressed"))
-      .map((b) => b.textContent?.trim());
-    expect(labelsAfter).toEqual(labelsBefore);
+    const labels = () =>
+      screen
+        .getAllByRole("button")
+        .filter((b) => b.hasAttribute("aria-pressed"))
+        .map((b) => b.textContent?.trim());
+    const initial = labels();
+    const far = initial[initial.length - 1]!;
+    const second = initial[1]!;
+    const third = initial[2]!;
+    // Every combination class: far jump, re-click same chip, adjacent,
+    // skip-adjacent, back to ALL, far again. Order must never change —
+    // no chip (selected or deselected) may teleport, or neighbours
+    // appear to "switch" and the pill targets move mid-animation.
+    for (const label of [far, far, second, third, "ALL", far]) {
+      fireEvent.click(screen.getByRole("button", { name: label }));
+      rerender(<Categories selectedCategory={label} onSelect={onSelect} />);
+      expect(labels(), `order after clicking ${label}`).toEqual(initial);
+    }
   });
 
   it("moves the single sliding pill into the newly selected chip on click", () => {
@@ -113,7 +116,7 @@ describe("Categories chips", () => {
     for (const name of ["Scroll left", "Scroll right"]) {
       const btn = screen.getByRole("button", { name });
       expect(btn).toHaveClass(
-        "size-9",
+        "size-11",
         "rounded-xl",
         "border",
         "border-black/25",
