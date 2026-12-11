@@ -114,9 +114,6 @@ export default function Hero({
                 CITADEL
               </span>
             </h1>
-            <p className="mt-3 sm:mt-4 max-w-205 text-[15px] sm:text-base leading-snug text-white/85 font-medium">
-              Rooms and roommates near MSU-IIT, in Iligan City.
-            </p>
 
             {/* Search bar wrapper — fluid margin, capped float offset */}
             <div

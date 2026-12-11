@@ -153,9 +153,7 @@ export default React.memo(function ListingCard({
               <div className="font-display font-bold text-[#17294F] text-[14px] sm:text-[17px]">
                 P{listing.price}
               </div>
-              <div className="text-[9px] sm:text-[11px] text-gray-500 font-medium">
-                /month
-              </div>
+              <div className="text-[11px] text-label-2 font-medium">/month</div>
             </div>
             <div className="flex items-center gap-1">
               <Star size={14} className="fill-amber-400 text-amber-400" />
@@ -179,7 +177,7 @@ export default React.memo(function ListingCard({
                 </span>
               ))}
               {listing.amenities.length > 2 && (
-                <span className="px-1.5 py-0.5 sm:px-2 bg-black/4 rounded-full text-[7px] sm:text-[9px] text-gray-500 border border-gray-100 font-medium">
+                <span className="px-2 py-0.5 bg-black/4 rounded-full text-[11px] text-label-2 border border-black/6 font-medium">
                   +{listing.amenities.length - 2}
                 </span>
               )}

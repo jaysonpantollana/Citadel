@@ -79,23 +79,23 @@ export default function Categories({
 
       <button
         onClick={() => scroll("left")}
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 items-center justify-center bg-white border border-neutral-200 rounded-full text-neutral-500 shadow-sm hover:text-neutral-800 hover:border-neutral-300 transition-all hidden md:flex"
+        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 size-9 items-center justify-center rounded-xl border-none bg-neutral-50 transition-all hover:bg-neutral-100 active:scale-95 dark:bg-neutral-900/50 dark:hover:bg-neutral-800 hidden md:flex"
         aria-label="Scroll left"
       >
-        <Icons.ChevronLeft size={16} strokeWidth={2} />
+        <Icons.ChevronLeft className="size-5 text-neutral-600 dark:text-neutral-400" />
       </button>
 
       <button
         onClick={() => scroll("right")}
-        className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-8 h-8 items-center justify-center bg-white border border-neutral-200 rounded-full text-neutral-500 shadow-sm hover:text-neutral-800 hover:border-neutral-300 transition-all hidden md:flex"
+        className="absolute right-0 top-1/2 -translate-y-1/2 z-20 size-9 items-center justify-center rounded-xl border-none bg-neutral-50 transition-all hover:bg-neutral-100 active:scale-95 dark:bg-neutral-900/50 dark:hover:bg-neutral-800 hidden md:flex"
         aria-label="Scroll right"
       >
-        <Icons.ChevronRight size={16} strokeWidth={2} />
+        <Icons.ChevronRight className="size-5 text-neutral-600 dark:text-neutral-400" />
       </button>
 
       <div
         ref={scrollRef}
-        className="flex flex-row items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scroll-smooth pl-4 md:pl-12 pr-4 md:pr-12 py-1 w-full touch-pan-x"
+        className="flex flex-row items-center gap-4 overflow-x-auto no-scrollbar scroll-smooth pl-4 md:pl-12 pr-4 md:pr-12 py-1 w-full touch-pan-x"
       >
         {displayedCategories.map((category) => {
           const isSelected = selectedCategory === category.label;
@@ -106,10 +106,10 @@ export default function Categories({
               aria-pressed={isSelected}
               onClick={() => handleChipClick(category.label)}
               className={cn(
-                "px-4 py-2 rounded-full border text-[13px] font-semibold transition-[background-color,color,border-color,transform] duration-200 whitespace-nowrap shrink-0 cursor-pointer min-h-11",
+                "h-9 px-4 inline-flex items-center justify-center rounded-xl border-none text-[13px] font-semibold transition-[background-color,color,box-shadow,transform] duration-200 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400",
                 isSelected
-                  ? "bg-[#17294F] text-white border-transparent shadow-card"
-                  : "bg-white text-[#1d1d1f] border-black/8 hover:border-black/20 active:scale-[0.97]",
+                  ? "bg-white text-black shadow-sm shadow-neutral-400/40 dark:bg-neutral-900 dark:text-white dark:shadow-neutral-700"
+                  : "text-neutral-600 hover:bg-neutral-50 dark:text-neutral-400 dark:hover:bg-neutral-900",
               )}
             >
               {category.label}

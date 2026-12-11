@@ -364,6 +364,31 @@ describe("ListingDetail landlord contact in price section", () => {
     expect(screen.getByText("Great stay")).toBeInTheDocument();
   });
 
+  it("uses an Apple-style type hierarchy (size-specific tracking, tight display leading)", () => {
+    renderPage();
+
+    // Display: large title, bold, negative tracking, tight leading.
+    const title = screen.getByRole("heading", { name: "Cozy Room" });
+    expect(title.className).toContain("text-[34px]");
+    expect(title.className).toContain("font-bold");
+    expect(title.className).toContain("tracking-[-0.02em]");
+    expect(title.className).toContain("leading-[1.1]");
+
+    // Section headings: Title2-scale, bold, tight leading/tracking.
+    const aboutHeading = screen.getByRole("heading", {
+      name: /about this place/i,
+    });
+    expect(aboutHeading.className).toContain("text-[22px]");
+    expect(aboutHeading.className).toContain("font-bold");
+    expect(aboutHeading.className).toContain("tracking-[-0.015em]");
+    expect(aboutHeading.className).toContain("leading-[1.15]");
+
+    // Body: SF body size with comfortable (not loose) leading.
+    const description = screen.getByText("Nice place");
+    expect(description.className).toContain("text-[17px]");
+    expect(description.className).toContain("leading-[1.45]");
+  });
+
   it("requires auth before dialling or copying when signed out", () => {
     hoisted.user = null;
     renderPage();

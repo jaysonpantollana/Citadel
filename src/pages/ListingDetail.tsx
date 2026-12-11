@@ -184,7 +184,7 @@ export default function ListingDetail() {
     return (
       <div className="min-h-dvh flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold">Listing not found</h1>
+          <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.02em]">Listing not found</h1>
           <button
             onClick={() => navigate("/")}
             className="mt-4 text-[#17294F] font-semibold underline"
@@ -258,7 +258,7 @@ export default function ListingDetail() {
             className="flex items-center gap-2 bg-neutral-100 p-2 pr-4 -ml-2 rounded-full transition text-neutral-900 cursor-pointer pointer-events-auto"
           >
             <ArrowLeft size={24} />
-            <span className="font-semibold text-sm hidden sm:block">Back</span>
+            <span className="text-[15px] font-semibold leading-none hidden sm:block">Back</span>
           </button>
           <div className="flex items-center gap-4"></div>
         </div>
@@ -336,7 +336,7 @@ export default function ListingDetail() {
               isSaved ? "fill-[#FF385C] text-[#FF385C]" : "text-neutral-900",
             )}
           />
-          <span className="text-base font-semibold">
+          <span className="text-[15px] font-semibold leading-none">
             {isSaved ? "Saved" : "Save"}
           </span>
         </button>
@@ -409,7 +409,7 @@ export default function ListingDetail() {
                     : "text-neutral-900",
                 )}
               />
-              <span className="text-base font-semibold">
+              <span className="text-[15px] font-semibold leading-none">
                 {isSaved ? "Saved" : "Save"}
               </span>
             </button>
@@ -417,7 +417,7 @@ export default function ListingDetail() {
 
           {/* Desktop Title Bar - Now below images */}
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-2 pt-4">
-            <h1 className="text-2xl md:text-3xl lg:text-4xl font-semibold text-neutral-900 tracking-tight leading-tight">
+            <h1 className="text-[28px] md:text-[34px] font-bold text-neutral-900 tracking-[-0.02em] leading-[1.1]">
               {listing.title}
             </h1>
           </div>
@@ -427,7 +427,7 @@ export default function ListingDetail() {
             <div className="lg:col-span-2">
               <div className="flex justify-between items-center pb-8 border-b border-gray-100">
                 <div>
-                  <h2 className="text-lg font-medium text-neutral-500 mb-0 px-0.5">
+                  <h2 className="text-[15px] font-normal leading-snug text-neutral-500 mb-0 px-0.5">
                     Entire home in {listing.location}
                   </h2>
                 </div>
@@ -438,7 +438,7 @@ export default function ListingDetail() {
                 className="group border-b border-gray-100"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
-                  <h3 className="text-2xl font-semibold text-neutral-900">
+                  <h3 className="text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-neutral-900">
                     About this place
                   </h3>
                   <ChevronDown
@@ -446,7 +446,7 @@ export default function ListingDetail() {
                     className="shrink-0 text-neutral-500 transition-transform [details[open]_&]:rotate-180"
                   />
                 </summary>
-                <p className="text-neutral-700 leading-relaxed text-lg whitespace-pre-wrap pb-10">
+                <p className="text-neutral-700 text-[17px] leading-[1.45] whitespace-pre-wrap pb-10">
                   {listing.description}
                 </p>
               </details>
@@ -455,7 +455,7 @@ export default function ListingDetail() {
                 <div className="py-10 border-b border-gray-100">
                   <div className="flex items-center gap-2 mb-5">
                     <Users size={18} className="text-neutral-600" />
-                    <h3 className="text-sm font-bold text-neutral-500 uppercase tracking-wider">
+                    <h3 className="text-[13px] font-semibold leading-[1.3] text-neutral-500 uppercase tracking-[0.06em]">
                       Tenants
                     </h3>
                   </div>
@@ -500,7 +500,7 @@ export default function ListingDetail() {
                 className="group border-b border-gray-100"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
-                  <h3 className="text-2xl font-semibold text-neutral-900">
+                  <h3 className="text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-neutral-900">
                     Amenities
                   </h3>
                   <ChevronDown
@@ -509,7 +509,7 @@ export default function ListingDetail() {
                   />
                 </summary>
                 {(!listing.amenities || listing.amenities.length === 0) && (
-                  <p className="text-neutral-500">
+                  <p className="text-[15px] leading-[1.4] text-neutral-500">
                     No amenities listed for this property.
                   </p>
                 )}
@@ -526,14 +526,14 @@ export default function ListingDetail() {
                             key={idx}
                             className="px-5 py-3.5 border border-neutral-200 rounded-xl"
                           >
-                            <span className="text-base text-neutral-800 font-medium">
+                            <span className="text-[15px] font-medium leading-[1.3] text-neutral-800">
                               {amenity}
                             </span>
                           </div>
                         ))}
                       {!showAllAmenities && listing.amenities.length > 3 && (
                         <div className="px-5 py-3.5 border border-dashed border-neutral-300 rounded-xl">
-                          <span className="text-base text-neutral-800 font-medium">
+                          <span className="text-[15px] font-medium leading-[1.3] text-neutral-800">
                             +{listing.amenities.length - 3}
                           </span>
                         </div>
@@ -546,7 +546,7 @@ export default function ListingDetail() {
                             setShowAllAmenities(!showAllAmenities),
                           )
                         }
-                        className="px-6 py-3 border-2 border-[#17294F] text-[#17294F] rounded-xl font-bold hover:bg-[#17294F]/5 transition inline-block"
+                        className="px-6 py-3 border-2 border-[#17294F] text-[#17294F] rounded-xl text-[15px] font-semibold leading-none hover:bg-[#17294F]/5 transition inline-block"
                       >
                         {showAllAmenities ? "Show less" : "Show more"}
                       </button>
@@ -561,7 +561,7 @@ export default function ListingDetail() {
                 className="group border-b border-gray-100"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
-                  <h3 className="text-2xl font-semibold text-neutral-900">
+                  <h3 className="text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-neutral-900">
                     Pre-contractual Document
                   </h3>
                   <ChevronDown
@@ -571,7 +571,7 @@ export default function ListingDetail() {
                 </summary>
                 {listing.preContractualDoc ? (
                   <>
-                    <p className="text-neutral-600 mb-6 leading-relaxed">
+                    <p className="text-[15px] leading-[1.45] text-neutral-600 mb-6">
                       Review the terms and conditions before you proceed with
                       booking. This document outlines the house rules, payment
                       schedules, and other important agreements.
@@ -590,10 +590,10 @@ export default function ListingDetail() {
                           <FileText size={24} className="text-[#17294F]" />
                         </div>
                         <div>
-                          <h4 className="text-base font-semibold text-neutral-900">
+                          <h4 className="text-[17px] font-semibold leading-[1.25] tracking-[-0.01em] text-neutral-900">
                             Standard Lease Agreement
                           </h4>
-                          <p className="text-sm text-neutral-500 mt-0.5">PDF</p>
+                          <p className="text-[13px] leading-[1.3] text-neutral-500 mt-0.5">PDF</p>
                         </div>
                       </div>
                       <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm text-[#17294F] hover:bg-[#17294F] hover:text-white transition-colors border border-neutral-200">
@@ -602,7 +602,7 @@ export default function ListingDetail() {
                     </div>
                   </>
                 ) : (
-                  <p className="text-neutral-500">
+                  <p className="text-[15px] leading-[1.4] text-neutral-500">
                     No pre-contractual document provided for this property.
                   </p>
                 )}
@@ -613,7 +613,7 @@ export default function ListingDetail() {
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 pt-10 pb-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
                   <span className="flex items-center gap-3">
                     <Star size={24} className="fill-amber-400 text-amber-400" />
-                    <h3 className="text-2xl font-semibold text-neutral-900">
+                    <h3 className="text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-neutral-900">
                       {listing.rating.toFixed(2)} · {listing.reviews.length}{" "}
                       reviews
                     </h3>
@@ -642,7 +642,7 @@ export default function ListingDetail() {
                             />
                             <div className="flex flex-col">
                               <div className="flex items-center gap-1.5">
-                                <span className="font-bold text-neutral-900 text-base leading-tight">
+                                <span className="text-[17px] font-semibold leading-[1.2] tracking-[-0.01em] text-neutral-900">
                                   {rev.userName}
                                 </span>
                                 <BadgeCheck
@@ -650,7 +650,7 @@ export default function ListingDetail() {
                                   className="text-[#2252D6]"
                                 />
                               </div>
-                              <span className="text-neutral-500 text-sm font-medium leading-tight mt-0.5">
+                              <span className="text-[13px] font-normal leading-[1.3] text-neutral-500 mt-0.5">
                                 @
                                 {rev.userName
                                   .toLowerCase()
@@ -672,12 +672,12 @@ export default function ListingDetail() {
                           )}
                         </div>
 
-                        <p className="text-neutral-800 leading-relaxed text-base pt-1">
+                        <p className="text-[15px] leading-[1.45] text-neutral-800 pt-1">
                           {rev.comment}
                         </p>
 
                         <div className="mt-auto pt-4 text-neutral-500">
-                          <div className="text-sm font-medium">{rev.date}</div>
+                          <div className="text-[13px] font-normal">{rev.date}</div>
                         </div>
                       </div>
                     ))}
@@ -689,7 +689,7 @@ export default function ListingDetail() {
                       onClick={() =>
                         setShowAllReviewsMobile(!showAllReviewsMobile)
                       }
-                      className="px-6 py-3 border-2 border-[#17294F] text-[#17294F] rounded-xl font-bold hover:bg-[#17294F]/5 transition flex items-center justify-center"
+                      className="px-6 py-3 border-2 border-[#17294F] text-[#17294F] rounded-xl text-[15px] font-semibold leading-none hover:bg-[#17294F]/5 transition flex items-center justify-center"
                     >
                       {showAllReviewsMobile ? "Show less" : "Show all"}
                     </button>
@@ -707,7 +707,7 @@ export default function ListingDetail() {
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <h3 className="text-[19px] leading-snug font-semibold tracking-[-0.02em] text-[#1d1d1f]">
+                      <h3 className="text-[20px] leading-[1.2] font-semibold tracking-[-0.015em] text-[#1d1d1f]">
                         {listing.location}
                       </h3>
                       <p className="text-[13px] text-[#6e6e73] mt-0.5 tabular-nums">
@@ -1135,12 +1135,12 @@ export default function ListingDetail() {
                 />
                 <div className="flex flex-col">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-bold text-neutral-900 text-base leading-tight">
+                    <span className="text-[17px] font-semibold leading-[1.2] tracking-[-0.01em] text-neutral-900">
                       {selectedReview.userName}
                     </span>
                     <BadgeCheck size={18} className="text-[#2252D6]" />
                   </div>
-                  <span className="text-neutral-500 text-sm font-medium leading-tight mt-0.5">
+                  <span className="text-[13px] font-normal leading-[1.3] text-neutral-500 mt-0.5">
                     @
                     {selectedReview.userName.toLowerCase().replace(/\s+/g, "_")}
                   </span>
@@ -1171,11 +1171,11 @@ export default function ListingDetail() {
               </div>
             </div>
 
-            <p className="text-neutral-800 leading-relaxed text-base md:text-lg">
+            <p className="text-[17px] leading-[1.45] text-neutral-800">
               {selectedReview.comment}
             </p>
 
-            <div className="mt-8 text-neutral-500 text-sm font-medium">
+            <div className="mt-8 text-[13px] font-normal text-neutral-500">
               {selectedReview.date}
             </div>
           </div>
@@ -1191,10 +1191,10 @@ export default function ListingDetail() {
             className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-lg font-bold text-neutral-900 mb-2">
+            <h3 className="text-[17px] font-semibold leading-[1.25] tracking-[-0.01em] text-neutral-900 mb-2">
               Delete review?
             </h3>
-            <p className="text-neutral-500 text-sm mb-6">
+            <p className="text-[15px] leading-[1.45] text-neutral-500 mb-6">
               This action cannot be undone.
             </p>
             <div className="flex gap-3">
