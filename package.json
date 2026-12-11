@@ -6,6 +6,9 @@
   "description": "Accommodation & roommate finder platform (Iligan City). React 19 + TypeScript 5.8 + Vite 6.2. Migration history: v0.0.0 = initial scaffold from AI Studio (Staybnb rename). Dependencies: react (UI), react-router-dom (routing), @maptiler/sdk (maps), lucide-react (icons), clsx+tailwind-merge (styling). DevDeps: vite, tailwindcss, typescript, eslint, prettier, autoprefixer.",
   "scripts": {
     "dev": "vite --port=3002 --host=0.0.0.0 --strictPort",
+    "dev:detached": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 -Action Start",
+    "dev:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 -Action Stop",
+    "dev:status": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 -Action Status",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
