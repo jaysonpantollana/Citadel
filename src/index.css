@@ -40,11 +40,20 @@
   --radius-input: 0.75rem;
   --radius-dropdown: 1rem;
 
-  /* Layered Apple-style shadows: ambient + direct, tinted toward neutral */
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
-  --shadow-card-hover:
-    0 2px 4px rgb(0 0 0 / 0.05), 0 16px 40px rgb(0 0 0 / 0.1);
-  --shadow-modal: 0 4px 8px rgb(0 0 0 / 0.06), 0 24px 64px rgb(0 0 0 / 0.16);
+  /* Layered shadows: ambient (tight, faint) + direct (wide, stronger),
+     all at 0 offset — no x/y shift on any shadow in the app. The default
+     size scale is redefined too so shadow-sm/md/lg/xl/2xl follow suit. */
+  --shadow-xs: 0 0 1px rgb(0 0 0 / 0.04), 0 0 6px rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 0 1px rgb(0 0 0 / 0.05), 0 0 12px rgb(0 0 0 / 0.07);
+  --shadow-md: 0 0 2px rgb(0 0 0 / 0.05), 0 0 20px rgb(0 0 0 / 0.09);
+  --shadow-lg: 0 0 2px rgb(0 0 0 / 0.06), 0 0 32px rgb(0 0 0 / 0.11);
+  --shadow-xl: 0 0 3px rgb(0 0 0 / 0.06), 0 0 44px rgb(0 0 0 / 0.13);
+  --shadow-2xl: 0 0 4px rgb(0 0 0 / 0.07), 0 0 64px rgb(0 0 0 / 0.16);
+  --shadow-inner:
+    inset 0 0 2px rgb(0 0 0 / 0.05), inset 0 0 10px rgb(0 0 0 / 0.06);
+  --shadow-card: 0 0 1px rgb(0 0 0 / 0.05), 0 0 24px rgb(0 0 0 / 0.07);
+  --shadow-card-hover: 0 0 1px rgb(0 0 0 / 0.06), 0 0 36px rgb(0 0 0 / 0.11);
+  --shadow-modal: 0 0 3px rgb(0 0 0 / 0.07), 0 0 56px rgb(0 0 0 / 0.15);
 
   --bottom-nav-height: 5rem;
 }
@@ -118,8 +127,9 @@
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     backdrop-filter: blur(20px) saturate(180%);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.16),
-      0 12px 32px rgb(0 0 0 / 0.28);
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      0 0 2px rgb(0 0 0 / 0.18),
+      0 0 32px rgb(0 0 0 / 0.28);
   }
   @media (prefers-reduced-transparency: reduce) {
     .apple-glass {

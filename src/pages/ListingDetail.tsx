@@ -184,7 +184,9 @@ export default function ListingDetail() {
     return (
       <div className="min-h-dvh flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.02em]">Listing not found</h1>
+          <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.02em]">
+            Listing not found
+          </h1>
           <button
             onClick={() => navigate("/")}
             className="mt-4 text-[#17294F] font-semibold underline"
@@ -258,7 +260,9 @@ export default function ListingDetail() {
             className="flex items-center gap-2 bg-neutral-100 p-2 pr-4 -ml-2 rounded-full transition text-neutral-900 cursor-pointer pointer-events-auto"
           >
             <ArrowLeft size={24} />
-            <span className="text-[15px] font-semibold leading-none hidden sm:block">Back</span>
+            <span className="text-[15px] font-semibold leading-none hidden sm:block">
+              Back
+            </span>
           </button>
           <div className="flex items-center gap-4"></div>
         </div>
@@ -593,7 +597,9 @@ export default function ListingDetail() {
                           <h4 className="text-[17px] font-semibold leading-[1.25] tracking-[-0.01em] text-neutral-900">
                             Standard Lease Agreement
                           </h4>
-                          <p className="text-[13px] leading-[1.3] text-neutral-500 mt-0.5">PDF</p>
+                          <p className="text-[13px] leading-[1.3] text-neutral-500 mt-0.5">
+                            PDF
+                          </p>
                         </div>
                       </div>
                       <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm text-[#17294F] hover:bg-[#17294F] hover:text-white transition-colors border border-neutral-200">
@@ -677,7 +683,9 @@ export default function ListingDetail() {
                         </p>
 
                         <div className="mt-auto pt-4 text-neutral-500">
-                          <div className="text-[13px] font-normal">{rev.date}</div>
+                          <div className="text-[13px] font-normal">
+                            {rev.date}
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -759,7 +767,7 @@ export default function ListingDetail() {
               <div className="sticky top-14 lg:top-20 flex flex-col gap-4 max-h-[calc(100dvh-120px)]">
                 <div
                   data-testid="landlord-card"
-                  className="rounded-[24px] p-5 border border-black/[0.06] shadow-[0_1px_2px_rgba(15,23,42,0.05),0_2px_6px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.09)] flex flex-col gap-5 bg-white overflow-y-auto min-h-0"
+                  className="rounded-[24px] p-5 border border-black/[0.06] shadow-[0_0_2px_rgba(15,23,42,0.05),0_0_6px_rgba(15,23,42,0.04),0_0_32px_rgba(15,23,42,0.09)] flex flex-col gap-5 bg-white overflow-y-auto min-h-0"
                 >
                   <div className="flex items-center justify-between gap-3 shrink-0">
                     <div className="flex items-baseline gap-1 min-w-0">
@@ -883,7 +891,7 @@ export default function ListingDetail() {
                               href={`sms:${listing.host.phone.replace(/[^\d+]/g, "")}`}
                               onClick={handleMessageClick}
                               aria-label={`Message landlord ${listing.host.name}`}
-                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white text-[#17294F] text-[15px] font-semibold shadow-[0_0_10px_rgba(23,41,79,0.12)] transition hover:shadow-[0_0_16px_rgba(23,41,79,0.16)] hover:-translate-y-px active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white text-[#17294F] text-[15px] font-semibold shadow-[0_0_6px_rgba(15,23,42,0.10),0_0_40px_rgba(23,41,79,0.22)] transition hover:shadow-[0_0_8px_rgba(15,23,42,0.12),0_0_56px_rgba(23,41,79,0.28)] hover:-translate-y-px active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
                             >
                               <MessageSquare size={15} aria-hidden="true" />
                               Message
@@ -904,7 +912,7 @@ export default function ListingDetail() {
                               type="button"
                               disabled
                               aria-label="Message unavailable — no contact number provided"
-                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white text-[#17294F] text-[15px] font-semibold shadow-[0_0_10px_rgba(23,41,79,0.12)] opacity-40 cursor-not-allowed"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white text-[#17294F] text-[15px] font-semibold shadow-[0_0_2px_rgba(23,41,79,0.10),0_0_10px_rgba(23,41,79,0.12)] opacity-40 cursor-not-allowed"
                             >
                               <MessageSquare size={15} aria-hidden="true" />
                               Message
@@ -1054,7 +1062,7 @@ export default function ListingDetail() {
             onClick={() => setIsMapModalOpen(false)}
             className="absolute inset-0 bg-black/90 backdrop-blur-xl"
           />
-          <div className="relative w-full h-full md:max-w-6xl md:max-h-[85vh] bg-white md:rounded-[3rem] overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.5)] flex flex-col">
+          <div className="relative w-full h-full md:max-w-6xl md:max-h-[85vh] bg-white md:rounded-[3rem] overflow-hidden shadow-[0_0_4px_rgba(0,0,0,0.3),0_0_100px_rgba(0,0,0,0.5)] flex flex-col">
             <div className="absolute top-6 left-6 z-600">
               <button
                 onClick={() => setIsMapModalOpen(false)}
@@ -1081,7 +1089,7 @@ export default function ListingDetail() {
             </div>
 
             <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-600 w-full px-6 flex justify-center">
-              <div className="bg-neutral-900/60 backdrop-blur-xl rounded-2xl p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.3)] border border-white/5 w-fit flex items-center gap-3.5 cursor-default">
+              <div className="bg-neutral-900/60 backdrop-blur-xl rounded-2xl p-2.5 shadow-[0_0_3px_rgba(0,0,0,0.18),0_0_50px_rgba(0,0,0,0.3)] border border-white/5 w-fit flex items-center gap-3.5 cursor-default">
                 <div className="w-8 h-8 bg-[#2252D6] rounded-xl flex items-center justify-center shadow-lg shrink-0">
                   <Navigation size={16} className="text-white fill-white/20" />
                 </div>

@@ -148,7 +148,7 @@ export default function RoommateHero({
           >
             {/* Dropdown panels — rendered OUTSIDE the pill so they expand below it */}
             {!isSearchActive && activeDropdown === "location" && (
-              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[98%] max-w-112.5 md:max-w-175 lg:max-w-205 bg-white rounded-2xl md:rounded-3xl shadow-[0_20px_40px_rgba(0,0,0,0.2)] md:shadow-xl border border-neutral-100 p-4 z-100 text-left pointer-events-auto">
+              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[98%] max-w-112.5 md:max-w-175 lg:max-w-205 bg-white rounded-2xl md:rounded-3xl shadow-[0_0_3px_rgba(0,0,0,0.12),0_0_40px_rgba(0,0,0,0.2)] md:shadow-xl border border-neutral-100 p-4 z-100 text-left pointer-events-auto">
                 <button
                   onClick={() =>
                     locationScrollRef.current?.scrollBy({
@@ -209,7 +209,7 @@ export default function RoommateHero({
               </div>
             )}
             {!isSearchActive && activeDropdown === "budget" && (
-              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[98%] max-w-112.5 md:max-w-175 lg:max-w-205 bg-white rounded-2xl md:rounded-3xl shadow-[0_20px_40px_rgba(0,0,0,0.2)] md:shadow-xl border border-neutral-100 p-4 z-100 text-left pointer-events-auto">
+              <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[98%] max-w-112.5 md:max-w-175 lg:max-w-205 bg-white rounded-2xl md:rounded-3xl shadow-[0_0_3px_rgba(0,0,0,0.12),0_0_40px_rgba(0,0,0,0.2)] md:shadow-xl border border-neutral-100 p-4 z-100 text-left pointer-events-auto">
                 <button
                   onClick={() =>
                     budgetScrollRef.current?.scrollBy({
@@ -365,7 +365,7 @@ export default function RoommateHero({
                       }
                       className={`w-full flex items-center justify-between px-1 sm:px-1.5 md:pl-6 md:pr-4 py-1.5 md:py-3.5 transition-all cursor-pointer group focus-visible:outline-none ${
                         activeDropdown === "location"
-                          ? "bg-white rounded-full text-[#17294F] relative z-60 shadow-[0_-5px_10px_rgba(0,0,0,0.05)] md:shadow-md"
+                          ? "bg-white rounded-full text-[#17294F] relative z-60 shadow-[0_0_2px_rgba(0,0,0,0.05),0_0_10px_rgba(0,0,0,0.05)] md:shadow-md"
                           : "bg-white/5 rounded-full"
                       }`}
                     >
@@ -397,7 +397,7 @@ export default function RoommateHero({
                       }
                       className={`w-full flex items-center justify-between px-1 sm:px-1.5 md:pl-6 md:pr-4 py-1.5 md:py-3.5 transition-all cursor-pointer group focus-visible:outline-none ${
                         activeDropdown === "budget"
-                          ? "bg-white rounded-full text-[#17294F] relative z-60 shadow-[0_-5px_10px_rgba(0,0,0,0.05)] md:shadow-md"
+                          ? "bg-white rounded-full text-[#17294F] relative z-60 shadow-[0_0_2px_rgba(0,0,0,0.05),0_0_10px_rgba(0,0,0,0.05)] md:shadow-md"
                           : "bg-white/5 rounded-full"
                       }`}
                     >

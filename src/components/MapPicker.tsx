@@ -37,7 +37,7 @@ const MapPicker: React.FC<MapPickerProps> = ({ lat, lng, onLocationSelect }) => 
       <div style="
         transition: transform 0.15s ease-out;
         transform-origin: center bottom;
-        filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        filter: drop-shadow(0 0 2px rgba(0,0,0,0.2)) drop-shadow(0 0 8px rgba(0,0,0,0.3));
         display: flex;
         align-items: center;
         justify-content: center;

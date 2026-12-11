@@ -207,7 +207,7 @@ export default function Maps() {
           `${listing.title} - ₱${listing.price.toLocaleString()}/month`,
         );
         el.innerHTML = `
-          <div class="marker-pin" style="cursor: pointer; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35)); display: flex; align-items: center; justify-content: center;">
+          <div class="marker-pin" style="cursor: pointer; filter: drop-shadow(0 0 2px rgba(0,0,0,0.25)) drop-shadow(0 0 10px rgba(0,0,0,0.35)); display: flex; align-items: center; justify-content: center;">
             <svg width="30" height="39" viewBox="0 0 26 34" fill="none" aria-hidden="true">
               <path d="M13 0C5.8 0 0 5.8 0 13c0 2.5 1 4.8 2.6 6.5L13 34l10.4-14.5C24 17.8 25 15.5 25 13 25 5.8 20.2 0 13 0z" fill="#ff3b30" stroke="rgba(255,255,255,0.9)" stroke-width="1.2"/>
               <circle cx="13" cy="11.5" r="4.25" fill="#fff"/>
@@ -244,7 +244,7 @@ export default function Maps() {
           offset: 40,
           className: "listing-thumbnail-popup",
         }).setHTML(`
-          <div role="button" tabindex="0" aria-label="View details for ${esc(listing.title)}" style="background: white; border-radius: 18px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.18); width: 220px; cursor: pointer; font-family: inherit;">
+          <div role="button" tabindex="0" aria-label="View details for ${esc(listing.title)}" style="background: white; border-radius: 18px; overflow: hidden; box-shadow: 0 0 2px rgba(0,0,0,0.08), 0 0 32px rgba(0,0,0,0.18); width: 220px; cursor: pointer; font-family: inherit;">
             ${popupImage}
             <div style="padding: 10px 12px 12px;">
               <div style="font-size: 13px; font-weight: 600; letter-spacing: -0.01em; color: #1d1d1f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.title)}</div>
@@ -747,7 +747,7 @@ export default function Maps() {
           {loading && apiKey && <MapsMapSkeleton />}
 
           <div className="hidden md:flex absolute bottom-8 right-8 z-10">
-            <div className="apple-glass flex flex-col rounded-[14px] shadow-[0_1px_3px_rgb(0_0_0/0.08),0_8px_24px_rgb(0_0_0/0.10)] ring-1 ring-black/[0.06] overflow-hidden divide-y divide-black/[0.06]">
+            <div className="apple-glass flex flex-col rounded-[14px] shadow-[0_0_2px_rgb(0_0_0/0.08),0_0_24px_rgb(0_0_0/0.10)] ring-1 ring-black/[0.06] overflow-hidden divide-y divide-black/[0.06]">
               <button
                 type="button"
                 aria-label="Zoom in"

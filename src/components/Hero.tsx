@@ -57,8 +57,8 @@ export default function Hero({
       style={{ backgroundImage: "url('/bg_1.webp')" }}
     >
       {/* ponytail: no overflow-hidden on this root — it clipped the open dropdown at the hero's bottom edge */}
-      {/* Citadel navy scrim: keeps white headline/search text legible over the photo */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#17294F]/55 via-black/35 to-black/45 z-0" />
+      {/* Neutral black scrim (no blue hue): keeps white headline/search text legible over the photo */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-black/45 z-0" />
 
       <div className="relative flex flex-col min-h-70 sm:min-h-90 md:min-h-105 lg:min-h-120">
         {/* Top bar — logo and announcements */}
@@ -122,7 +122,7 @@ export default function Hero({
               ref={dropdownRef}
             >
               {/* Search bar — vertical on mobile, horizontal on md+ (glassmorphism) */}
-              <div className="bg-white/15 backdrop-blur-2xl backdrop-saturate-150 border border-white/25 p-[7px] sm:p-3 md:p-2 rounded-full flex items-center text-white [box-shadow:inset_0_1px_0_rgba(255,255,255,0.25),0_24px_64px_rgba(0,0,0,0.35)] w-full max-w-205 relative z-95 pointer-events-auto cursor-default">
+              <div className="bg-white/15 backdrop-blur-2xl backdrop-saturate-150 border border-white/25 p-[7px] sm:p-3 md:p-2 rounded-full flex items-center text-white [box-shadow:inset_0_0_0_1px_rgba(255,255,255,0.25),0_0_4px_rgba(0,0,0,0.2),0_0_64px_rgba(0,0,0,0.35)] w-full max-w-205 relative z-95 pointer-events-auto cursor-default">
                 {isSearchActive ? (
                   <>
                     <div className="flex-1 flex flex-col md:flex-row items-stretch md:items-center pl-3 sm:pl-6 pr-0 py-0 w-full min-w-0 gap-2 md:gap-0">
@@ -202,7 +202,7 @@ export default function Hero({
                         <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
                           <MapPin
                             strokeWidth={2.3}
-                            className={`shrink-0 w-4 h-4 md:w-5 md:h-5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)] ${activeDropdown === "location" ? "text-[#FF3B30]" : "text-[#FF6961]"}`}
+                            className={`shrink-0 w-4 h-4 md:w-5 md:h-5 drop-shadow-[0_0_2px_rgba(0,0,0,0.4)] ${activeDropdown === "location" ? "text-[#FF3B30]" : "text-[#FF6961]"}`}
                           />
                           <div className="flex flex-col items-start min-w-0 text-left">
                             <span
@@ -290,7 +290,7 @@ export default function Hero({
                         <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
                           <Wallet
                             strokeWidth={2.3}
-                            className={`shrink-0 w-4 h-4 md:w-5 md:h-5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)] ${activeDropdown === "budget" ? "text-[#1E9E4A]" : "text-[#30D158]"}`}
+                            className={`shrink-0 w-4 h-4 md:w-5 md:h-5 drop-shadow-[0_0_2px_rgba(0,0,0,0.4)] ${activeDropdown === "budget" ? "text-[#1E9E4A]" : "text-[#30D158]"}`}
                           />
                           <div className="flex flex-col items-start min-w-0 text-left">
                             <span

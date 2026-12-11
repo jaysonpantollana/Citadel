@@ -39,7 +39,7 @@ export function ProfileSkeleton() {
         </div>
 
         <div className="relative w-full px-4 sm:px-6 lg:px-12 flex flex-col md:flex-row items-center z-10 pt-16 pb-2 md:pt-24 md:pb-12 gap-4 md:gap-0">
-          <div className="relative w-full overflow-hidden rounded-4xl border border-white/25 bg-black/35 p-6 md:p-8 shadow-[0_25px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/10">
+          <div className="relative w-full overflow-hidden rounded-4xl border border-white/25 bg-black/35 p-6 md:p-8 shadow-[0_0_4px_rgba(0,0,0,0.35),0_0_60px_rgba(0,0,0,0.5)] backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/10">
             <div className="relative z-10 flex items-center gap-5">
               <SkeletonCircle className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 shrink-0 bg-white/15 ring-2 ring-white/50" />
               <div className="flex-1 min-w-0">
@@ -80,7 +80,7 @@ export function ProfileSkeleton() {
           {[0, 1].map((i) => (
             <div
               key={i}
-              className="bg-(--skeleton-surface) rounded-3xl p-5 md:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-black/6 flex flex-col"
+              className="bg-(--skeleton-surface) rounded-3xl p-5 md:p-6 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] border border-black/6 flex flex-col"
             >
               <SkeletonBox className="h-5 md:h-6 rounded-md w-24 mb-2 md:mb-4" />
               <div className="flex items-baseline gap-2 mt-auto">

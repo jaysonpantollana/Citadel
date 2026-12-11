@@ -10,7 +10,7 @@ import {
 
 export default function RoommateCardSkeleton() {
   return (
-    <div className="animate-pulse bg-(--skeleton-surface) rounded-2xl p-6 md:p-7 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-black/6 flex flex-col h-full text-left">
+    <div className="animate-pulse bg-(--skeleton-surface) rounded-2xl p-6 md:p-7 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] border border-black/6 flex flex-col h-full text-left">
       <div className="flex flex-row items-start gap-4 mb-5">
         <SkeletonCircle className="w-16 h-16 shrink-0 border-4 border-neutral-100" />
         <div className="flex-1 min-w-0 pt-1">

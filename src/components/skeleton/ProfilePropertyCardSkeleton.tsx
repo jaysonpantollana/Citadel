@@ -22,7 +22,7 @@ export function ProfilePropertyCardSkeleton({
 }) {
   const card = (
     <div className="flex flex-col gap-6 mb-6">
-      <div className="bg-(--skeleton-surface) rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 border border-black/6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mx-auto max-w-85 md:max-w-none w-full">
+      <div className="bg-(--skeleton-surface) rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 border border-black/6 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] mx-auto max-w-85 md:max-w-none w-full">
         <SkeletonBox className="w-full lg:w-95 aspect-4/3 lg:aspect-auto h-auto lg:h-65 rounded-2xl md:rounded-3xl shrink-0" />
         <div className="flex-1 flex flex-col justify-between py-1 px-1 md:py-2 md:px-2 md:pr-4">
           <div>

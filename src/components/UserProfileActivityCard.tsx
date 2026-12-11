@@ -63,7 +63,7 @@ export function UserProfileActivityCard({
     <article
       data-testid="upa-card"
       aria-busy={isLoading || undefined}
-      className="bg-white rounded-3xl border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-5 md:p-6 flex flex-col gap-4"
+      className="bg-white rounded-3xl border border-neutral-100 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] p-5 md:p-6 flex flex-col gap-4"
     >
       {/* Header: avatar + name/meta — identical geometry in both states */}
       <div className="flex items-center gap-4">

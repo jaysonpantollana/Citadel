@@ -11,7 +11,7 @@ export function LandlordReviewsSkeleton() {
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="bg-(--skeleton-surface) rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col border border-black/6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden"
+            className="bg-(--skeleton-surface) rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col border border-black/6 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] overflow-hidden"
           >
             <div className="w-full flex flex-col lg:flex-row gap-4 md:gap-6">
               <SkeletonBox className="w-full lg:w-95 aspect-4/3 lg:aspect-auto h-auto lg:h-65 rounded-2xl md:rounded-3xl shrink-0" />

@@ -79,18 +79,18 @@ export default function Categories({
 
       <button
         onClick={() => scroll("left")}
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 size-9 items-center justify-center rounded-xl border-none bg-neutral-50 transition-all hover:bg-neutral-100 active:scale-95 dark:bg-neutral-900/50 dark:hover:bg-neutral-800 hidden md:flex"
+        className="absolute left-0 top-1/2 -translate-y-1/2 z-20 size-9 items-center justify-center rounded-xl border border-black/25 bg-white text-black shadow-sm transition-all hover:border-black/40 hover:bg-neutral-50 active:scale-95 dark:bg-neutral-900 dark:text-white dark:border-white/25 dark:hover:bg-neutral-800 hidden md:flex"
         aria-label="Scroll left"
       >
-        <Icons.ChevronLeft className="size-5 text-neutral-600 dark:text-neutral-400" />
+        <Icons.ChevronLeft className="size-5 text-black dark:text-white" />
       </button>
 
       <button
         onClick={() => scroll("right")}
-        className="absolute right-0 top-1/2 -translate-y-1/2 z-20 size-9 items-center justify-center rounded-xl border-none bg-neutral-50 transition-all hover:bg-neutral-100 active:scale-95 dark:bg-neutral-900/50 dark:hover:bg-neutral-800 hidden md:flex"
+        className="absolute right-0 top-1/2 -translate-y-1/2 z-20 size-9 items-center justify-center rounded-xl border border-black/25 bg-white text-black shadow-sm transition-all hover:border-black/40 hover:bg-neutral-50 active:scale-95 dark:bg-neutral-900 dark:text-white dark:border-white/25 dark:hover:bg-neutral-800 hidden md:flex"
         aria-label="Scroll right"
       >
-        <Icons.ChevronRight className="size-5 text-neutral-600 dark:text-neutral-400" />
+        <Icons.ChevronRight className="size-5 text-black dark:text-white" />
       </button>
 
       <div
@@ -108,8 +108,10 @@ export default function Categories({
               className={cn(
                 "h-9 px-4 inline-flex items-center justify-center rounded-xl border-none text-[13px] font-semibold transition-[background-color,color,box-shadow,transform] duration-200 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400",
                 isSelected
-                  ? "bg-white text-black shadow-sm shadow-neutral-400/40 dark:bg-neutral-900 dark:text-white dark:shadow-neutral-700"
-                  : "text-neutral-600 hover:bg-neutral-50 dark:text-neutral-400 dark:hover:bg-neutral-900",
+                  ? category.label === "ALL"
+                    ? "bg-black text-white shadow-lg shadow-neutral-400/40 ring-1 ring-black/10 dark:shadow-neutral-700 dark:ring-white/20"
+                    : "bg-[#17294F] text-white shadow-lg shadow-neutral-400/40 ring-1 ring-black/10 dark:shadow-neutral-700 dark:ring-white/20"
+                  : "bg-white text-black shadow-md shadow-neutral-400/30 ring-1 ring-black/5 hover:bg-neutral-100 dark:bg-neutral-900 dark:text-white dark:shadow-neutral-700 dark:ring-white/10 dark:hover:bg-neutral-800",
               )}
             >
               {category.label}

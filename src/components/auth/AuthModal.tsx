@@ -581,7 +581,7 @@ export function AuthModal({
       >
         {/* Same card size for sign-in and register; the phased register
             form fits without scrolling, so no overflow cap is needed. */}
-        <div className="bg-white rounded-3xl px-6 py-6 shadow-[0_2px_4px_0px_rgba(0,0,0,0.12)]">
+        <div className="bg-white rounded-3xl px-6 py-6 shadow-[0_0_2px_rgba(0,0,0,0.12),0_0_12px_rgba(0,0,0,0.08)]">
           <h2
             className={`mb-2 ${pendingConfirmation !== null || tab === "sign_in" ? "text-center" : "text-left"} text-2xl font-bold font-display text-[#17294F]`}
           >

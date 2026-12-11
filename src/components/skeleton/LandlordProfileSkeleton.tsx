@@ -31,7 +31,7 @@ export function LandlordProfileSkeleton() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
         {/* Stats card */}
-        <div className="bg-(--skeleton-surface) rounded-2xl p-5 sm:p-6 mb-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-black/6">
+        <div className="bg-(--skeleton-surface) rounded-2xl p-5 sm:p-6 mb-6 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] border border-black/6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="flex flex-col gap-2">

@@ -117,6 +117,20 @@ describe("ListingDetail landlord contact in price section", () => {
     expect(link.className).toContain("border-2");
     const message = screen.getByRole("link", { name: /message landlord/i });
     expect(message.getAttribute("href")).toBe("sms:+639171234567");
+    // Layered shadow: no offset (all layers at 0 0) and widely diffused
+    // (large blur radii) so the button pops as a soft halo.
+    expect(message.className).toContain("shadow-[0_0_6px_rgba(15,23,42,0.10)");
+    expect(message.className).toContain("0_0_40px_rgba(23,41,79,0.22)");
+    expect(message.className).toContain(
+      "hover:shadow-[0_0_8px_rgba(15,23,42,0.12)",
+    );
+    expect(message.className).toContain("0_0_56px_rgba(23,41,79,0.28)");
+    expect(message.className).not.toContain("0_0_16px");
+    expect(message.className).not.toContain("0_0_24px");
+    expect(message.className).not.toContain("0_1px_2px");
+    expect(message.className).not.toContain("0_6px_16px");
+    expect(message.className).not.toContain("0_2px_4px");
+    expect(message.className).not.toContain("0_10px_24px");
     expect(screen.getAllByAltText("Juan Dela Cruz").length).toBeGreaterThan(0);
   });
 

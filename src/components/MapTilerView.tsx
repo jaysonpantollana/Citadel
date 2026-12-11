@@ -78,7 +78,7 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
         <div class="marker-pin" style="
           transition: transform 0.15s ease-out;
           transform-origin: center bottom;
-          filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+          filter: drop-shadow(0 0 2px rgba(0,0,0,0.2)) drop-shadow(0 0 8px rgba(0,0,0,0.3));
           display: flex;
           align-items: center;
           justify-content: center;
@@ -129,7 +129,7 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
       {!hideControls && (
         <div className="absolute bottom-4 right-4 z-20">
           {/* Zoom Stack */}
-          <div className="apple-glass flex flex-col rounded-[14px] shadow-[0_1px_3px_rgb(0_0_0/0.08),0_8px_24px_rgb(0_0_0/0.10)] ring-1 ring-black/[0.06] overflow-hidden divide-y divide-black/[0.06]">
+          <div className="apple-glass flex flex-col rounded-[14px] shadow-[0_0_2px_rgb(0_0_0/0.08),0_0_24px_rgb(0_0_0/0.10)] ring-1 ring-black/[0.06] overflow-hidden divide-y divide-black/[0.06]">
             <button
               type="button"
               aria-label="Zoom in"
@@ -203,7 +203,7 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
                 height="34"
                 viewBox="0 0 26 34"
                 fill="none"
-                className="filter drop-shadow-xl"
+                className="filter drop-shadow-[0_0_3px_rgba(0,0,0,0.08),0_0_24px_rgba(0,0,0,0.12)]"
               >
                 <path
                   d="M13 0C5.8 0 0 5.8 0 13c0 2.5 1 4.8 2.6 6.5L13 34l10.4-14.5C24 17.8 25 15.5 25 13 25 5.8 20.2 0 13 0z"

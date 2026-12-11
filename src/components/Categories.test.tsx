@@ -11,40 +11,63 @@ describe("Categories chips", () => {
     }
   });
 
-  it("styles chips like the pagination reference (rounded-xl, borderless, size-9 height)", () => {
+  it("styles chips with solid black text and a pop shadow on a white chip", () => {
     render(<Categories selectedCategory="Apartment" onSelect={vi.fn()} />);
     const chip = screen.getByRole("button", { name: "Boarding House" });
     expect(chip).toHaveClass("rounded-xl", "border-none", "h-9");
     expect(chip).not.toHaveClass("rounded-full");
-    expect(chip).toHaveClass("hover:bg-neutral-50");
+    expect(chip).toHaveClass(
+      "bg-white",
+      "text-black",
+      "shadow-md",
+      "hover:bg-neutral-100",
+    );
+    expect(chip).not.toHaveClass("text-neutral-600");
   });
 
-  it("styles the selected chip as active pagination item (white, black text, shadow)", () => {
+  it("styles a selected non-ALL chip in navy theme color with white text", () => {
     render(<Categories selectedCategory="Apartment" onSelect={vi.fn()} />);
     const active = screen.getByRole("button", { name: "Apartment" });
     expect(active).toHaveAttribute("aria-pressed", "true");
     expect(active).toHaveClass(
       "rounded-xl",
       "border-none",
-      "bg-white",
-      "text-black",
-      "shadow-sm",
+      "bg-[#17294F]",
+      "text-white",
+      "shadow-lg",
     );
-    expect(active).not.toHaveClass("bg-[#17294F]", "bg-black");
+    expect(active).not.toHaveClass("bg-black", "bg-white", "text-black");
   });
 
-  it("styles scroll arrows like the pagination prev/next buttons", () => {
+  it("styles only the selected ALL chip solid dark", () => {
+    render(<Categories selectedCategory="ALL" onSelect={vi.fn()} />);
+    const all = screen.getByRole("button", { name: "ALL" });
+    expect(all).toHaveAttribute("aria-pressed", "true");
+    expect(all).toHaveClass("bg-black", "text-white", "shadow-lg");
+    expect(all).not.toHaveClass("bg-[#17294F]", "bg-white");
+    // Unselected chips next to it keep just the white + shadow look.
+    const chip = screen.getByRole("button", { name: "Apartment" });
+    expect(chip).toHaveClass("bg-white", "text-black", "shadow-md");
+    expect(chip).not.toHaveClass("bg-black", "bg-[#17294F]");
+  });
+
+  it("styles scroll arrows as outline-only buttons, not filled", () => {
     render(<Categories selectedCategory="ALL" onSelect={vi.fn()} />);
     for (const name of ["Scroll left", "Scroll right"]) {
       const btn = screen.getByRole("button", { name });
       expect(btn).toHaveClass(
         "size-9",
         "rounded-xl",
-        "border-none",
-        "bg-neutral-50",
-        "hover:bg-neutral-100",
+        "border",
+        "border-black/25",
+        "bg-white",
+        "text-black",
+        "hover:bg-neutral-50",
         "active:scale-95",
       );
+      expect(btn).not.toHaveClass("bg-black", "border-none");
+      expect(btn.querySelector("svg")).toHaveClass("text-black");
+      expect(btn.querySelector("svg")).not.toHaveClass("text-white");
     }
   });
 });

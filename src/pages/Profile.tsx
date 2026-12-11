@@ -615,7 +615,7 @@ export default function Profile() {
         </div>
 
         <div className="relative md:absolute md:inset-0 w-full px-4 sm:px-6 lg:px-12 flex flex-col md:flex-row items-center z-10 pt-16 pb-2 md:pt-24 md:pb-12 gap-4 md:gap-0">
-          <div className="relative w-full overflow-hidden rounded-4xl border border-white/25 bg-black/35 p-6 md:p-8 text-white shadow-[0_25px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/10">
+          <div className="relative w-full overflow-hidden rounded-4xl border border-white/25 bg-black/35 p-6 md:p-8 text-white shadow-[0_0_4px_rgba(0,0,0,0.35),0_0_60px_rgba(0,0,0,0.5)] backdrop-blur-2xl backdrop-saturate-150 ring-1 ring-white/10">
             {/* Frosted glass sheen + top edge highlight */}
             <div
               aria-hidden="true"
@@ -639,12 +639,12 @@ export default function Profile() {
                   <img
                     src={profileAvatar}
                     alt="Profile"
-                    className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full object-cover bg-white shadow-[0_10px_30px_rgba(0,0,0,0.45)] ring-2 ring-white/60"
+                    className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full object-cover bg-white shadow-[0_0_2px_rgba(0,0,0,0.3),0_0_30px_rgba(0,0,0,0.45)] ring-2 ring-white/60"
                   />
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full bg-white/20 flex items-center justify-center text-white text-2xl font-bold shadow-[0_10px_30px_rgba(0,0,0,0.45)] ring-2 ring-white/60"
+                    className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-full bg-white/20 flex items-center justify-center text-white text-2xl font-bold shadow-[0_0_2px_rgba(0,0,0,0.3),0_0_30px_rgba(0,0,0,0.45)] ring-2 ring-white/60"
                   >
                     {(profileName || "?").trim().charAt(0).toUpperCase()}
                   </div>
@@ -660,7 +660,7 @@ export default function Profile() {
                 </span>
               </div>
               <div className="flex-1 min-w-0 text-left">
-                <h1 className="text-2xl md:text-[28px] leading-tight font-bold tracking-tight text-white break-words [text-shadow:0_1px_4px_rgba(0,0,0,0.45)]">
+                <h1 className="text-2xl md:text-[28px] leading-tight font-bold tracking-tight text-white break-words [text-shadow:0_0_2px_rgba(0,0,0,0.4),0_0_8px_rgba(0,0,0,0.45)]">
                   {profileName || "Your Name"}
                 </h1>
                 <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-white/85">
@@ -844,12 +844,12 @@ export default function Profile() {
       {/* Main Content Body */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 mt-2 md:mt-8">
         {/* Stat Cards */}
-        <div className="grid grid-cols-2 gap-4 md:gap-6 drop-shadow-sm">
+        <div className="grid grid-cols-2 gap-4 md:gap-6 drop-shadow-[0_0_2px_rgba(0,0,0,0.06),0_0_12px_rgba(0,0,0,0.08)]">
           {statCards.map((stat) => (
             <div
               key={stat.title}
               onClick={() => handleStatClick(stat.title)}
-              className="bg-white rounded-3xl p-5 md:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 flex flex-col relative group cursor-pointer"
+              className="bg-white rounded-3xl p-5 md:p-6 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] border border-neutral-100 flex flex-col relative group cursor-pointer"
             >
               <div className="absolute top-5 right-5 md:top-6 md:right-6">
                 <ArrowUpRight className="w-4 h-4 md:w-5 md:h-5 text-neutral-900" />
@@ -886,7 +886,7 @@ export default function Profile() {
           loadingListings ? (
             <ProfilePropertyCardSkeleton withActions />
           ) : myListings.length === 0 ? (
-            <div className="bg-white rounded-3xl md:rounded-4xl p-10 md:p-14 text-center border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-16">
+            <div className="bg-white rounded-3xl md:rounded-4xl p-10 md:p-14 text-center border border-neutral-100 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] mb-16">
               <h3 className="text-xl font-bold text-neutral-900 mb-2">
                 No properties yet
               </h3>
@@ -910,7 +910,7 @@ export default function Profile() {
                     <div
                       key={listing.id}
                       onClick={() => setSelectedListingDetail(listing)}
-                      className={`bg-white rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 mx-auto max-w-85 md:max-w-none w-full cursor-pointer ${!isListed ? "opacity-60" : ""}`}
+                      className={`bg-white rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] border border-neutral-100 mx-auto max-w-85 md:max-w-none w-full cursor-pointer ${!isListed ? "opacity-60" : ""}`}
                     >
                       <div className="w-full lg:w-95 aspect-4/3 lg:aspect-auto h-auto lg:h-65 shrink-0 relative overflow-hidden rounded-2xl md:rounded-3xl group">
                         {listing.image ? (
@@ -1097,7 +1097,7 @@ export default function Profile() {
         ) : loadingProfileData ? (
           <ProfilePropertyCardSkeleton />
         ) : effectiveBookingListings.length === 0 ? (
-          <div className="bg-white rounded-3xl md:rounded-4xl p-10 md:p-14 text-center border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-16">
+          <div className="bg-white rounded-3xl md:rounded-4xl p-10 md:p-14 text-center border border-neutral-100 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] mb-16">
             <h3 className="text-xl font-bold text-neutral-900 mb-2">
               No living space yet
             </h3>
@@ -1115,7 +1115,7 @@ export default function Profile() {
               return (
                 <div
                   key={res.id}
-                  className="bg-white rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 mx-auto max-w-85 md:max-w-none w-full"
+                  className="bg-white rounded-3xl md:rounded-4xl p-3 md:p-4 flex flex-col lg:flex-row gap-4 md:gap-6 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] border border-neutral-100 mx-auto max-w-85 md:max-w-none w-full"
                 >
                   <div
                     className="w-full lg:w-95 aspect-4/3 lg:aspect-auto h-auto lg:h-65 relative overflow-hidden rounded-2xl md:rounded-3xl group cursor-zoom-in shrink-0"
@@ -1249,7 +1249,7 @@ export default function Profile() {
         )}
 
         {/* Settings & Preferences */}
-        <div className="bg-white rounded-3xl md:rounded-4xl p-6 sm:p-8 md:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-neutral-100 mb-16">
+        <div className="bg-white rounded-3xl md:rounded-4xl p-6 sm:p-8 md:p-10 shadow-[0_0_2px_rgb(0,0,0,0.03),0_0_30px_rgb(0,0,0,0.04)] border border-neutral-100 mb-16">
           <div className="flex flex-col gap-6 md:gap-7 my-2 pl-2">
             <LandlordAuthProvider>
               <LandlordModeToggle />
@@ -1407,7 +1407,7 @@ export default function Profile() {
         onItemClick={(landlord) => {}}
         emptyText="No saved landlords yet."
         renderItem={(landlord) => (
-          <div className="bg-white rounded-2xl p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-neutral-100 flex flex-col items-center text-center">
+          <div className="bg-white rounded-2xl p-5 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] border border-neutral-100 flex flex-col items-center text-center">
             <img
               src={landlord.image}
               alt={landlord.name}
