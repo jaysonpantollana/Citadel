@@ -65,8 +65,22 @@ export default function Categories({
       const bct = clickCounts[b.label] || 0;
       return bct - act; // Sort descending by clicks
     });
+    // Pin the selected chip at its pre-sort position: reordering it in the
+    // same render that selects it teleports it away from where the user
+    // clicked (often off-screen in the scrolled strip), so the sliding
+    // pill animates to an invisible target. It re-sorts once deselected.
+    const pinnedIndex = randomOrder
+      .slice(1)
+      .findIndex((c) => c.label === selectedCategory);
+    if (pinnedIndex >= 0) {
+      const [pinned] = restCats.splice(
+        restCats.findIndex((c) => c.label === selectedCategory),
+        1,
+      );
+      restCats.splice(pinnedIndex, 0, pinned);
+    }
     return [allCat, ...restCats];
-  }, [randomOrder, clickCounts]);
+  }, [randomOrder, clickCounts, selectedCategory]);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {

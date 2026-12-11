@@ -67,6 +67,28 @@ describe("Categories chips", () => {
     expect(chip).not.toContainElement(pill);
   });
 
+  it("keeps the selected chip at its clicked position instead of reordering it away", () => {
+    const onSelect = vi.fn();
+    const { rerender } = render(
+      <Categories selectedCategory="ALL" onSelect={onSelect} />,
+    );
+    const labelsBefore = screen
+      .getAllByRole("button")
+      .filter((b) => b.hasAttribute("aria-pressed"))
+      .map((b) => b.textContent?.trim());
+    const farLabel = labelsBefore[labelsBefore.length - 1]!;
+    fireEvent.click(screen.getByRole("button", { name: farLabel }));
+    // Parent echoes the new selection back in the same batch as the
+    // click-count bump: the clicked chip must not teleport to the front,
+    // or the pill would animate to a chip the user is no longer looking at.
+    rerender(<Categories selectedCategory={farLabel} onSelect={onSelect} />);
+    const labelsAfter = screen
+      .getAllByRole("button")
+      .filter((b) => b.hasAttribute("aria-pressed"))
+      .map((b) => b.textContent?.trim());
+    expect(labelsAfter).toEqual(labelsBefore);
+  });
+
   it("moves the single sliding pill into the newly selected chip on click", () => {
     const onSelect = vi.fn();
     const { rerender } = render(
