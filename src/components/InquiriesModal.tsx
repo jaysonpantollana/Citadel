@@ -118,7 +118,7 @@ export function InquiriesModal({ isOpen, onClose }: InquiriesModalProps) {
                           {inquiry.name}
                         </h3>
                         {inquiry.status === 'Unread' && (
-                          <div className="w-2.5 h-2.5 rounded-full bg-blue-500 shrink-0" />
+                          <div className="w-2.5 h-2.5 rounded-full bg-[#17294F]/50 shrink-0" />
                         )}
                       </div>
                       <p className={`text-sm truncate ${inquiry.status === 'Unread' ? 'text-neutral-900 font-bold' : 'text-neutral-500'}`}>

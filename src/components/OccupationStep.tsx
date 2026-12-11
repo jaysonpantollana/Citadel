@@ -63,7 +63,7 @@ export function OccupationStep({ data, onBack, onClose, onContinue }: Occupation
                 key={s}
                 className={cn(
                   'h-1.5 rounded-full flex-1 transition-all duration-500',
-                  s <= 2 ? 'bg-[#2252D6]' : 'bg-neutral-200'
+                  s <= 2 ? 'bg-[#17294F]' : 'bg-neutral-200'
                 )}
               />
             ))}
@@ -72,7 +72,7 @@ export function OccupationStep({ data, onBack, onClose, onContinue }: Occupation
 
         <div className="px-8 pt-5 pb-6 overflow-y-auto">
           <div className="mb-6">
-            <p className="text-xs font-bold text-[#2252D6] tracking-[0.15em] uppercase mb-1">
+            <p className="text-xs font-bold text-[#17294F] tracking-[0.15em] uppercase mb-1">
               STEP 2 OF 5: Occupation
             </p>
             <h2 className="text-2xl font-bold text-[#17294F]">Occupation</h2>
@@ -98,21 +98,21 @@ export function OccupationStep({ data, onBack, onClose, onContinue }: Occupation
                   className={cn(
                     'animate-fade-rise w-full flex items-center gap-4 p-4 rounded-xl border transition-all duration-200 cursor-pointer text-left',
                     isSelected
-                      ? 'border-[#2252D6]/60 bg-[#2252D6]/5 shadow-sm shadow-[#2252D6]/10'
+                      ? 'border-[#17294F]/60 bg-[#17294F]/5 shadow-sm shadow-[#17294F]/10'
                       : 'border-neutral-300 bg-neutral-50'
                   )}
                 >
                   <div
                     className={cn(
                       'w-12 h-12 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200',
-                      isSelected ? 'bg-[#2252D6]/10' : 'bg-neutral-100'
+                      isSelected ? 'bg-[#17294F]/10' : 'bg-neutral-100'
                     )}
                   >
                     <Icon
                       size={22}
                       className={cn(
                         'transition-colors duration-200',
-                        isSelected ? 'text-[#2252D6]' : 'text-neutral-500'
+                        isSelected ? 'text-[#17294F]' : 'text-neutral-500'
                       )}
                     />
                   </div>
@@ -132,12 +132,12 @@ export function OccupationStep({ data, onBack, onClose, onContinue }: Occupation
                   <div
                     className={cn(
                       'w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200',
-                      isSelected ? 'border-[#2252D6]' : 'border-neutral-300'
+                      isSelected ? 'border-[#17294F]' : 'border-neutral-300'
                     )}
                   >
                     <div
                       className={cn(
-                        'w-2.5 h-2.5 rounded-full bg-[#2252D6] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]',
+                        'w-2.5 h-2.5 rounded-full bg-[#17294F] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]',
                         isSelected ? 'scale-100' : 'scale-0'
                       )}
                     />
@@ -165,7 +165,7 @@ export function OccupationStep({ data, onBack, onClose, onContinue }: Occupation
               className={cn(
                 'px-8 py-2.5 font-bold rounded-full transition text-sm cursor-pointer',
                 selected
-                  ? 'bg-[#2252D6] hover:bg-[#1a41aa] text-white shadow-md shadow-[#2252D6]/20'
+                  ? 'bg-[#17294F] hover:bg-[#1e3466] text-white shadow-md shadow-[#17294F]/20'
                   : 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
               )}
             >

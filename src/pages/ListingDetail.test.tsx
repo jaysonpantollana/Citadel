@@ -388,12 +388,13 @@ describe("ListingDetail landlord contact in price section", () => {
     expect(title.className).toContain("tracking-[-0.02em]");
     expect(title.className).toContain("leading-[1.1]");
 
-    // Section headings: Title2-scale, bold, tight leading/tracking.
+    // Section headings: Title2-scale, medium weight (not bold), tight leading/tracking.
     const aboutHeading = screen.getByRole("heading", {
       name: /about this place/i,
     });
     expect(aboutHeading.className).toContain("text-[22px]");
-    expect(aboutHeading.className).toContain("font-bold");
+    expect(aboutHeading.className).toContain("font-medium");
+    expect(aboutHeading.className).not.toContain("font-bold");
     expect(aboutHeading.className).toContain("tracking-[-0.015em]");
     expect(aboutHeading.className).toContain("leading-[1.15]");
 

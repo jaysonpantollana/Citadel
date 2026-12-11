@@ -17,9 +17,9 @@ export const TOAST_CONFIG: Record<ToastType, {
   },
   info: {
     icon: Info,
-    bg: 'bg-white border-blue-100',
-    iconColor: 'text-blue-500',
-    textColor: 'text-blue-800',
+    bg: 'bg-white border-[#17294F]/10',
+    iconColor: 'text-[#17294F]',
+    textColor: 'text-[#17294F]',
     label: 'Info',
   },
   warning: {

@@ -42,7 +42,7 @@ interface EditableFieldProps {
 }
 
 function EditableField({ label, value, onChange, type = 'text', options, icon, placeholder }: EditableFieldProps) {
-  const baseClasses = "w-full px-3 py-2 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2252D6] focus:border-transparent transition-all bg-white text-base font-medium text-[#17294F]";
+  const baseClasses = "w-full px-3 py-2 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-white text-base font-medium text-[#17294F]";
 
   return (
     <div>
@@ -111,9 +111,9 @@ function SectionCard({ title, onEdit, editing, onSave, onCancel, children }: {
             <button
               type="button"
               onClick={onSave}
-              className="p-1.5 hover:bg-[#2252D6]/10 rounded-full transition-colors cursor-pointer"
+              className="p-1.5 hover:bg-[#17294F]/10 rounded-full transition-colors cursor-pointer"
             >
-              <Check size={14} className="text-neutral-400 hover:text-[#2252D6] transition-colors" />
+              <Check size={14} className="text-neutral-400 hover:text-[#17294F] transition-colors" />
             </button>
           </div>
         ) : (
@@ -123,7 +123,7 @@ function SectionCard({ title, onEdit, editing, onSave, onCancel, children }: {
               onClick={onEdit}
               className="p-1.5 bg-neutral-100 rounded-full transition-colors cursor-pointer"
             >
-              <Pencil size={14} className="text-neutral-400 hover:text-[#2252D6] transition-colors" />
+              <Pencil size={14} className="text-neutral-400 hover:text-[#17294F] transition-colors" />
             </button>
           )
         )}
@@ -232,7 +232,7 @@ export function ReviewProfile({ data, onBack, onClose, onContinue, onUpdateData 
                 key={s}
                 className={cn(
                   'h-1.5 rounded-full flex-1 transition-all duration-500',
-                  s <= 4 ? 'bg-[#2252D6]' : 'bg-neutral-200'
+                  s <= 4 ? 'bg-[#17294F]' : 'bg-neutral-200'
                 )}
               />
             ))}
@@ -241,7 +241,7 @@ export function ReviewProfile({ data, onBack, onClose, onContinue, onUpdateData 
 
         <div className="px-8 pt-5 pb-6 overflow-y-auto">
           <div className="mb-6">
-            <p className="text-xs font-bold text-[#2252D6] tracking-[0.15em] uppercase mb-1">
+            <p className="text-xs font-bold text-[#17294F] tracking-[0.15em] uppercase mb-1">
               STEP 4 OF 5: Preview & Review
             </p>
             <h2 className="text-2xl font-bold text-[#17294F]">Review Details</h2>
@@ -251,8 +251,8 @@ export function ReviewProfile({ data, onBack, onClose, onContinue, onUpdateData 
           </div>
 
           <div className="flex flex-col items-center mb-6">
-            <div className="w-20 h-20 rounded-full overflow-hidden bg-neutral-100 border-3 border-white shadow-lg ring-2 ring-[#2252D6]/20 mb-3">
-              <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-[#2252D6]/5 to-[#17294F]/10">
+            <div className="w-20 h-20 rounded-full overflow-hidden bg-neutral-100 border-3 border-white shadow-lg ring-2 ring-[#17294F]/20 mb-3">
+              <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-[#17294F]/5 to-[#17294F]/10">
                 <User size={28} className="text-neutral-400" />
               </div>
             </div>
@@ -454,7 +454,7 @@ export function ReviewProfile({ data, onBack, onClose, onContinue, onUpdateData 
             <button
               type="button"
               onClick={onContinue}
-              className="px-8 py-2.5 bg-[#2252D6] hover:bg-[#1a41aa] text-white font-bold rounded-full transition text-sm shadow-md shadow-[#2252D6]/20 cursor-pointer"
+              className="px-8 py-2.5 bg-[#17294F] hover:bg-[#1e3466] text-white font-bold rounded-full transition text-sm shadow-md shadow-[#17294F]/20 cursor-pointer"
             >
               Continue
             </button>

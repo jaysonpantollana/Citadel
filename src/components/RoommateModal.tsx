@@ -146,7 +146,7 @@ export default function RoommateModal({ roommate, isOpen, onClose }: RoommateMod
                       {!roommate.hidePhone && roommate.phone && (
                         <div className="space-y-2">
                           <div className="flex items-center gap-2">
-                            <Phone size={14} className="text-blue-500" />
+                            <Phone size={14} className="text-[#17294F]" />
                             <h4 className="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-400">Phone Number</h4>
                           </div>
                           <div className="flex items-center gap-2">

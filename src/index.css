@@ -17,8 +17,8 @@
     "Helvetica Neue", Arial, ui-sans-serif, system-ui, sans-serif;
 
   --color-primary: #17294f;
-  /* Apple link/action blue — 4.7:1 on white */
-  --color-accent: #0071e3;
+  /* Unified app blue — matches --color-primary (#17294F) */
+  --color-accent: #17294f;
   /* Semantic Apple-style colors (skill suggestion values, tokens.md):
      grouped background + primary/secondary labels, each ≥4.5:1 on white. */
   --color-grouped: #f5f5f7;
@@ -77,7 +77,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #0071e3;
+    outline: 2px solid #17294f;
     outline-offset: 2px;
   }
 

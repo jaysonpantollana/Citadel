@@ -23,7 +23,7 @@ export function NotificationDialog({ isOpen, onClose, notifications, onClear }: 
     >
       <div className="flex items-center justify-between p-5 border-b border-neutral-100 shrink-0">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-blue-50 rounded-xl text-blue-600">
+          <div className="p-2 bg-[#17294F]/5 rounded-xl text-[#17294F]">
             <Bell size={20} />
           </div>
           <div>

@@ -134,7 +134,7 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
               type="button"
               aria-label="Zoom in"
               onClick={handleZoomIn}
-              className="w-9 h-9 flex items-center justify-center text-[#1d1d1f] transition hover:bg-black/[0.04] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0071e3]"
+              className="w-9 h-9 flex items-center justify-center text-[#1d1d1f] transition hover:bg-black/[0.04] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
             >
               <svg
                 className="w-4 h-4"
@@ -155,7 +155,7 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
               type="button"
               aria-label="Zoom out"
               onClick={handleZoomOut}
-              className="w-9 h-9 flex items-center justify-center text-[#1d1d1f] transition hover:bg-black/[0.04] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0071e3]"
+              className="w-9 h-9 flex items-center justify-center text-[#1d1d1f] transition hover:bg-black/[0.04] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
             >
               <svg
                 className="w-4 h-4"
@@ -196,7 +196,7 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
 
           {/* Fallback Marker (Only visible when live map is not active) */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[60%] pointer-events-none z-10 flex flex-col items-center">
-            <div className="w-16 h-16 bg-[#2252D6]/10 rounded-full animate-ping absolute top-0" />
+            <div className="w-16 h-16 bg-[#17294F]/10 rounded-full animate-ping absolute top-0" />
             <div className="relative z-20">
               <svg
                 width="26"
@@ -219,7 +219,7 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
       {!!apiKey && shouldLoadMap && !mapLoaded && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-neutral-50 backdrop-blur-md">
           <div className="flex flex-col items-center gap-4">
-            <div className="w-8 h-8 border-[3px] border-black/[0.08] border-t-[#0071e3] rounded-full animate-spin" />
+            <div className="w-8 h-8 border-[3px] border-black/[0.08] border-t-[#17294F] rounded-full animate-spin" />
             <span className="text-[13px] font-medium text-[#6e6e73] animate-pulse">
               Loading map…
             </span>

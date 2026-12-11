@@ -108,7 +108,7 @@ export const ListingModal: React.FC<ListingModalProps> = ({
           )}
           <div>
             <h3 className="text-lg font-bold text-[#17294F] flex items-center gap-1.5">
-              {landlord.name} <BadgeCheck size={16} className="text-[#2252D6]" />
+              {landlord.name} <BadgeCheck size={16} className="text-[#17294F]" />
             </h3>
             <p className="text-xs text-neutral-500 font-medium">Landlord</p>
           </div>

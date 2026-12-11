@@ -140,7 +140,7 @@ export function AuthModal({
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-[#2252D6] text-white py-3 rounded-xl font-bold text-sm tracking-wide mt-2 hover:bg-[#1a41aa] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+              className="w-full bg-[#17294F] text-white py-3 rounded-xl font-bold text-sm tracking-wide mt-2 hover:bg-[#1e3466] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
             >
               {isLoading
                 ? "Processing..."
@@ -159,7 +159,7 @@ export function AuthModal({
                 setIsLogin(!isLogin);
                 setError(null);
               }}
-              className="font-bold text-[#2252D6]"
+              className="font-bold text-[#17294F]"
             >
               {isLogin ? "Sign up" : "Sign in"}
             </button>

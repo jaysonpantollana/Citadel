@@ -442,7 +442,7 @@ export default function ListingDetail() {
                 className="group border-b border-gray-100"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
-                  <h3 className="text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-neutral-900">
+                  <h3 className="text-[22px] font-medium leading-[1.15] tracking-[-0.015em] text-neutral-900">
                     About this place
                   </h3>
                   <ChevronDown
@@ -467,7 +467,7 @@ export default function ListingDetail() {
                     {listing.tenants.slice(0, 4).map((t, i) => (
                       <div
                         key={t.id}
-                        className="w-11 h-11 rounded-full bg-[#b6e3f4] flex items-center justify-center border-2 border-white shadow-sm overflow-hidden text-sm font-bold text-[#17294F]"
+                        className="w-11 h-11 rounded-full bg-[#17294F]/10 flex items-center justify-center border-2 border-white shadow-sm overflow-hidden text-sm font-bold text-[#17294F]"
                         style={{
                           marginLeft: i > 0 ? "-10px" : "0",
                           zIndex: 4 - i,
@@ -504,7 +504,7 @@ export default function ListingDetail() {
                 className="group border-b border-gray-100"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
-                  <h3 className="text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-neutral-900">
+                  <h3 className="text-[22px] font-medium leading-[1.15] tracking-[-0.015em] text-neutral-900">
                     Amenities
                   </h3>
                   <ChevronDown
@@ -565,7 +565,7 @@ export default function ListingDetail() {
                 className="group border-b border-gray-100"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
-                  <h3 className="text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-neutral-900">
+                  <h3 className="text-[22px] font-medium leading-[1.15] tracking-[-0.015em] text-neutral-900">
                     Pre-contractual Document
                   </h3>
                   <ChevronDown
@@ -619,7 +619,7 @@ export default function ListingDetail() {
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 pt-10 pb-8 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17294F] [&::-webkit-details-marker]:hidden">
                   <span className="flex items-center gap-3">
                     <Star size={24} className="fill-amber-400 text-amber-400" />
-                    <h3 className="text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-neutral-900">
+                    <h3 className="text-[22px] font-medium leading-[1.15] tracking-[-0.015em] text-neutral-900">
                       {listing.rating.toFixed(2)} · {listing.reviews.length}{" "}
                       reviews
                     </h3>
@@ -653,7 +653,7 @@ export default function ListingDetail() {
                                 </span>
                                 <BadgeCheck
                                   size={16}
-                                  className="text-[#2252D6]"
+                                  className="text-[#17294F]"
                                 />
                               </div>
                               <span className="text-[13px] font-normal leading-[1.3] text-neutral-500 mt-0.5">
@@ -729,7 +729,7 @@ export default function ListingDetail() {
                     role="button"
                     tabIndex={0}
                     aria-label="Expand map"
-                    className="w-full h-[60vh] md:h-135 relative z-0 group cursor-pointer rounded-[24px] outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                    className="w-full h-[60vh] md:h-135 relative z-0 group cursor-pointer rounded-[24px] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
                     onClick={() => setIsMapModalOpen(true)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
@@ -801,7 +801,7 @@ export default function ListingDetail() {
                           type="button"
                           onClick={handleHostProfileClick}
                           aria-label={`View landlord profile for ${listing.host.name}`}
-                          className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                          className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
                         >
                           {listing.host.image && !brokenHostAvatar ? (
                             <img
@@ -824,14 +824,14 @@ export default function ListingDetail() {
                             type="button"
                             onClick={handleHostProfileClick}
                             aria-label={`View landlord profile for ${listing.host.name}`}
-                            className="flex items-center gap-1.5 min-w-0 text-left rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                            className="flex items-center gap-1.5 min-w-0 text-left rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
                           >
                             <span className="text-[17px] leading-snug font-semibold tracking-[-0.02em] text-[#1d1d1f] truncate">
                               {listing.host.name}
                             </span>
                             <BadgeCheck
                               size={16}
-                              className="fill-[#0071e3] text-white shrink-0"
+                              className="fill-[#17294F] text-white shrink-0"
                               aria-hidden="true"
                             />
                           </button>
@@ -851,8 +851,8 @@ export default function ListingDetail() {
                                 title="Copy phone number"
                                 className={
                                   copiedContact === "Phone"
-                                    ? "flex w-6 h-6 rounded-full bg-[#248a3d]/10 text-[#248a3d] items-center justify-center shrink-0 transition outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
-                                    : "flex w-6 h-6 rounded-full text-[#86868b] items-center justify-center shrink-0 transition hover:text-[#1d1d1f] hover:bg-[#f5f5f7] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                                    ? "flex w-6 h-6 rounded-full bg-[#248a3d]/10 text-[#248a3d] items-center justify-center shrink-0 transition outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+                                    : "flex w-6 h-6 rounded-full text-[#86868b] items-center justify-center shrink-0 transition hover:text-[#1d1d1f] hover:bg-[#f5f5f7] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
                                 }
                               >
                                 {copiedContact === "Phone" ? (
@@ -933,7 +933,7 @@ export default function ListingDetail() {
                               rel="noopener noreferrer"
                               aria-label={`Landlord on ${label}`}
                               title={label}
-                              className="flex w-10 h-10 items-center justify-center rounded-full transition hover:bg-[#f5f5f7] hover:-translate-y-0.5 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                              className="flex w-10 h-10 items-center justify-center rounded-full transition hover:bg-[#f5f5f7] hover:-translate-y-0.5 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
                             >
                               <Icon
                                 size={24}
@@ -976,7 +976,7 @@ export default function ListingDetail() {
                           <span
                             key={t.id}
                             title={t.name}
-                            className="flex w-10 h-10 rounded-full overflow-hidden bg-[#b6e3f4] ring-2 ring-white transition-all duration-300 ease-in-out items-center justify-center text-xs font-bold text-[#17294F]"
+                            className="flex w-10 h-10 rounded-full overflow-hidden bg-[#17294F]/10 ring-2 ring-white transition-all duration-300 ease-in-out items-center justify-center text-xs font-bold text-[#17294F]"
                           >
                             {t.image && !brokenTenantAvatars.has(t.id) ? (
                               <img
@@ -1090,7 +1090,7 @@ export default function ListingDetail() {
 
             <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-600 w-full px-6 flex justify-center">
               <div className="bg-neutral-900/60 backdrop-blur-xl rounded-2xl p-2.5 shadow-[0_0_3px_rgba(0,0,0,0.18),0_0_50px_rgba(0,0,0,0.3)] border border-white/5 w-fit flex items-center gap-3.5 cursor-default">
-                <div className="w-8 h-8 bg-[#2252D6] rounded-xl flex items-center justify-center shadow-lg shrink-0">
+                <div className="w-8 h-8 bg-[#17294F] rounded-xl flex items-center justify-center shadow-lg shrink-0">
                   <Navigation size={16} className="text-white fill-white/20" />
                 </div>
                 <div className="flex flex-col pr-2">
@@ -1146,7 +1146,7 @@ export default function ListingDetail() {
                     <span className="text-[17px] font-semibold leading-[1.2] tracking-[-0.01em] text-neutral-900">
                       {selectedReview.userName}
                     </span>
-                    <BadgeCheck size={18} className="text-[#2252D6]" />
+                    <BadgeCheck size={18} className="text-[#17294F]" />
                   </div>
                   <span className="text-[13px] font-normal leading-[1.3] text-neutral-500 mt-0.5">
                     @

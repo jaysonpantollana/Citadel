@@ -230,8 +230,8 @@ export default function Home() {
 
         {!listingsLoading && filteredListings.length === 0 && (
           <div className="flex flex-col items-center justify-center py-16 px-6 text-center bg-white rounded-card shadow-card ring-1 ring-black/6 max-w-4xl mx-auto w-full mt-8 mb-8">
-            <div className="bg-[#0071E3]/10 p-6 rounded-full mb-4">
-              <Search size={32} className="text-[#0071E3]" />
+            <div className="bg-[#17294F]/10 p-6 rounded-full mb-4">
+              <Search size={32} className="text-[#17294F]" />
             </div>
             <h2 className="text-[22px] font-bold font-display text-[#1d1d1f] mb-2">
               No listings found
@@ -249,7 +249,7 @@ export default function Home() {
                 setIsStickySearchActive(false);
                 setHideStickyDropdown(true);
               }}
-              className="px-6 min-h-11 py-3 bg-[#0071E3] hover:bg-[#0077ED] active:scale-[0.97] transition-[background-color,transform] text-white rounded-full text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2"
+              className="px-6 min-h-11 py-3 bg-[#17294F] hover:bg-[#1e3466] active:scale-[0.97] transition-[background-color,transform] text-white rounded-full text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
             >
               Clear all filters & search
             </button>

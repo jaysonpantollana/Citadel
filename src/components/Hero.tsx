@@ -82,9 +82,9 @@ export default function Hero({
           <button
             aria-label="Announcements"
             onClick={() => setIsAnnouncementsOpen(true)}
-            className="apple-glass-dark flex items-center justify-center w-11 h-11 shrink-0 ring-1 ring-white/25 active:scale-95 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full transition-transform"
+            className="flex items-center justify-center w-10 h-10 md:w-16 md:h-16 shrink-0 bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full cursor-pointer"
           >
-            <Megaphone className="w-5 h-5" strokeWidth={1.9} />
+            <Megaphone className="w-5 h-5 md:w-8 md:h-8" />
           </button>
         </div>
         {/* Heading + search bar */}
@@ -193,7 +193,7 @@ export default function Hero({
                           (e.key === "Enter" || e.key === " ") &&
                           (e.preventDefault(), toggleDropdown("location"))
                         }
-                        className={`w-full flex items-center justify-between px-2.5 sm:px-3 md:pl-5 md:pr-3 py-2 md:py-2.5 min-h-11 transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] ${
+                        className={`w-full flex items-center justify-between px-2.5 sm:px-3 md:pl-5 md:pr-3 py-2 md:py-2.5 min-h-11 transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] ${
                           activeDropdown === "location"
                             ? "bg-white rounded-full text-[#17294F] relative z-60 shadow-card"
                             : "rounded-full"
@@ -239,7 +239,7 @@ export default function Hero({
                                     );
                                     setActiveDropdown(null);
                                   }}
-                                  className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedLocation === loc ? "bg-[#0071E3]/8" : "hover:bg-black/4"}`}
+                                  className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedLocation === loc ? "bg-[#17294F]/8" : "hover:bg-black/4"}`}
                                 >
                                   <MapPin
                                     size={14}
@@ -253,7 +253,7 @@ export default function Hero({
                                   {selectedLocation === loc && (
                                     <Check
                                       size={17}
-                                      className="ml-auto shrink-0 text-[#0071E3]"
+                                      className="ml-auto shrink-0 text-[#17294F]"
                                     />
                                   )}
                                 </button>
@@ -281,7 +281,7 @@ export default function Hero({
                           (e.key === "Enter" || e.key === " ") &&
                           (e.preventDefault(), toggleDropdown("budget"))
                         }
-                        className={`w-full flex items-center justify-between px-2.5 sm:px-3 md:pl-5 md:pr-3 py-2 md:py-2.5 min-h-11 transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] ${
+                        className={`w-full flex items-center justify-between px-2.5 sm:px-3 md:pl-5 md:pr-3 py-2 md:py-2.5 min-h-11 transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] ${
                           activeDropdown === "budget"
                             ? "bg-white rounded-full text-[#17294F] relative z-60 shadow-card"
                             : "rounded-full"
@@ -331,7 +331,7 @@ export default function Hero({
                                     );
                                     setActiveDropdown(null);
                                   }}
-                                  className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedBudget === range.label ? "bg-[#0071E3]/8" : "hover:bg-black/4"}`}
+                                  className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedBudget === range.label ? "bg-[#17294F]/8" : "hover:bg-black/4"}`}
                                 >
                                   <span
                                     className={`text-[15px] tabular-nums text-neutral-900 ${selectedBudget === range.label ? "font-semibold" : "font-medium"}`}
@@ -344,7 +344,7 @@ export default function Hero({
                                   {selectedBudget === range.label && (
                                     <Check
                                       size={17}
-                                      className="ml-auto shrink-0 text-[#0071E3]"
+                                      className="ml-auto shrink-0 text-[#17294F]"
                                     />
                                   )}
                                 </button>

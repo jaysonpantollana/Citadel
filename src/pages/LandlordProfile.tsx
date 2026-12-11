@@ -249,7 +249,7 @@ export default function LandlordProfile() {
                     <h1 className="text-2xl sm:text-3xl font-bold text-white font-display truncate">
                       {hostInfo.name}
                     </h1>
-                    <BadgeCheck size={22} className="text-[#2252D6] shrink-0" />
+                    <BadgeCheck size={22} className="text-[#17294F] shrink-0" />
                   </div>
                   <div className="flex flex-col gap-1.5 mt-2">
                     <p className="text-white/80 text-sm font-medium flex items-center gap-2">
@@ -337,7 +337,7 @@ export default function LandlordProfile() {
                     />
                     {/* Tenant count badge */}
                     <div className="absolute bottom-5 left-5 z-10 flex items-center gap-1.5 bg-white/95 backdrop-blur-sm px-2.5 py-1.5 rounded-full shadow-sm border border-neutral-100">
-                      <Users size={12} className="text-[#2252D6]" />
+                      <Users size={12} className="text-[#17294F]" />
                       <span className="text-[11px] font-bold text-[#17294F]">
                         {tenantCount} {tenantCount === 1 ? "tenant" : "tenants"}
                       </span>

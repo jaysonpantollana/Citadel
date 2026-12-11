@@ -76,7 +76,7 @@ export const LandlordListingsModal: React.FC<LandlordListingsModalProps> = ({
         )}
         <div className="flex-1">
           <h3 className="text-base font-bold text-[#17294F] flex items-center gap-1.5">
-            {host.name} <BadgeCheck size={16} className="text-[#2252D6]" />
+            {host.name} <BadgeCheck size={16} className="text-[#17294F]" />
           </h3>
           <p className="text-xs text-neutral-500 font-medium">Landlord</p>
         </div>

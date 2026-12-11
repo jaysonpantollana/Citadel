@@ -1004,7 +1004,7 @@ export default function Profile() {
                                   {visible.map((tenant, i) => (
                                     <div
                                       key={tenant.id}
-                                      className="w-7 h-7 rounded-full bg-[#b6e3f4] flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-[#2252D6] hover:ring-offset-1 transition-all overflow-hidden"
+                                      className="w-7 h-7 rounded-full bg-[#17294F]/10 flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-[#17294F] hover:ring-offset-1 transition-all overflow-hidden"
                                       style={{
                                         marginLeft: i > 0 ? "-6px" : "0",
                                         zIndex: listingTenants.length - i,
@@ -1184,7 +1184,7 @@ export default function Profile() {
                             {resTenants.slice(0, 4).map((t, i) => (
                               <div
                                 key={t.id}
-                                className="w-7 h-7 rounded-full bg-[#b6e3f4] flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-[#2252D6] hover:ring-offset-1 transition-all overflow-hidden"
+                                className="w-7 h-7 rounded-full bg-[#17294F]/10 flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-[#17294F] hover:ring-offset-1 transition-all overflow-hidden"
                                 style={{
                                   marginLeft: i > 0 ? "-6px" : "0",
                                   zIndex: resTenants.length - i,
@@ -1261,7 +1261,7 @@ export default function Profile() {
                 onClick={item.action}
                 className="flex items-center gap-5 text-left w-full group cursor-pointer"
               >
-                <div className="text-neutral-800 group-hover:text-[#2252D6] transition-colors duration-200">
+                <div className="text-neutral-800 group-hover:text-[#17294F] transition-colors duration-200">
                   <item.icon className="w-6 h-6 stroke-[1.8]" />
                 </div>
                 <span className="text-lg font-medium text-neutral-800 group-hover:text-neutral-950 transition-colors duration-200">

@@ -67,7 +67,7 @@ export function ListingCarousel({
             <button
               type="button"
               onClick={() => setShowPopup(true)}
-              className="cursor-pointer rounded-md transition-colors hover:text-[#0071E3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+              className="cursor-pointer rounded-md transition-colors hover:text-[#17294F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
             >
               {title}
             </button>
@@ -79,14 +79,14 @@ export function ListingCarousel({
         <div className="hidden md:flex items-center gap-3">
           <button
             onClick={() => scroll("left")}
-            className="w-11 h-11 flex items-center justify-center rounded-full border border-black/8 bg-white text-[#1d1d1f] shadow-card transition-[transform,box-shadow] hover:shadow-card-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+            className="w-11 h-11 flex items-center justify-center rounded-full border border-black/8 bg-white text-[#1d1d1f] shadow-card transition-[transform,box-shadow] hover:shadow-card-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
             aria-label={`Previous ${title}`}
           >
             <ChevronLeft size={20} />
           </button>
           <button
             onClick={() => scroll("right")}
-            className="w-11 h-11 flex items-center justify-center rounded-full border border-black/8 bg-white text-[#1d1d1f] shadow-card transition-[transform,box-shadow] hover:shadow-card-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+            className="w-11 h-11 flex items-center justify-center rounded-full border border-black/8 bg-white text-[#1d1d1f] shadow-card transition-[transform,box-shadow] hover:shadow-card-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
             aria-label={`Next ${title}`}
           >
             <ChevronRight size={20} />

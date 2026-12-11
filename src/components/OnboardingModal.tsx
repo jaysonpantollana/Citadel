@@ -97,7 +97,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
               <div
                 key={s}
                 className={`h-1.5 rounded-full flex-1 transition-all duration-500 ${
-                  s <= step ? 'bg-[#2252D6]' : 'bg-neutral-200'
+                  s <= step ? 'bg-[#17294F]' : 'bg-neutral-200'
                 }`}
               />
             ))}
@@ -106,7 +106,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
 
         <div className="px-8 pt-5 pb-6 overflow-y-auto">
           <div className="mb-6">
-            <p className="text-xs font-bold text-[#2252D6] tracking-[0.15em] uppercase mb-1">
+            <p className="text-xs font-bold text-[#17294F] tracking-[0.15em] uppercase mb-1">
               STEP {step} OF 5: Your Identity
             </p>
             <h2 className="text-2xl font-bold text-[#17294F]">Your Identity</h2>
@@ -117,16 +117,16 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
 
           <div className="flex flex-col items-center mb-8">
             <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-              <div className="w-24 h-24 rounded-full overflow-hidden bg-neutral-100 border-3 border-white shadow-lg ring-2 ring-[#2252D6]/20 group-hover:ring-[#2252D6]/40 transition-all">
+              <div className="w-24 h-24 rounded-full overflow-hidden bg-neutral-100 border-3 border-white shadow-lg ring-2 ring-[#17294F]/20 group-hover:ring-[#17294F]/40 transition-all">
                 {profilePhoto ? (
                   <img src={profilePhoto} alt="Profile" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-[#2252D6]/5 to-[#17294F]/10">
+                  <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-[#17294F]/5 to-[#17294F]/10">
                     <User size={32} className="text-neutral-400" />
                   </div>
                 )}
               </div>
-              <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-[#2252D6] rounded-full flex items-center justify-center shadow-md border-2 border-white group-hover:bg-[#1a41aa] transition-colors">
+              <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-[#17294F] rounded-full flex items-center justify-center shadow-md border-2 border-white group-hover:bg-[#1e3466] transition-colors">
                 <Camera size={14} className="text-white" />
               </div>
               <input
@@ -154,7 +154,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="e.g. juan_delacruz"
-                  className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2252D6] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800"
+                  className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800"
                 />
               </div>
             </div>
@@ -172,7 +172,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="e.g. juan@email.com"
-                  className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2252D6] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800"
+                  className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800"
                 />
               </div>
             </div>
@@ -190,7 +190,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="e.g. +63 912 345 6789"
-                  className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2252D6] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800"
+                  className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800"
                 />
               </div>
             </div>
@@ -203,7 +203,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2252D6] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800 appearance-none cursor-pointer"
+                  className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800 appearance-none cursor-pointer"
                 >
                   <option value="">Select gender</option>
                   <option value="male">Male</option>
@@ -229,7 +229,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Tell us a bit about yourself â€” your interests, what you're looking for in a place, and what kind of roommate you are..."
-                  className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2252D6] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800 resize-none"
+                  className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800 resize-none"
                 />
               </div>
             </div>
@@ -237,7 +237,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
 
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-1 h-5 bg-[#2252D6] rounded-full" />
+              <div className="w-1 h-5 bg-[#17294F] rounded-full" />
               <h3 className="text-base font-bold text-[#17294F]">Current Address</h3>
             </div>
 
@@ -255,7 +255,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                     readOnly
                     value={city}
                     placeholder="Select city"
-                    className="w-full px-4 py-3 text-base border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2252D6] focus:border-transparent transition-all bg-neutral-50 font-medium text-neutral-800 cursor-pointer"
+                    className="w-full px-4 py-3 text-base border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-neutral-50 font-medium text-neutral-800 cursor-pointer"
                   />
                   <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">
                     <ChevronDown size={16} />
@@ -267,8 +267,8 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                       <button
                         key={c}
                         type="button"
-                        className={`w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-[#2252D6]/5 transition-colors ${
-                          city === c ? 'bg-[#2252D6]/10 text-[#2252D6]' : 'text-neutral-700'
+                        className={`w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-[#17294F]/5 transition-colors ${
+                          city === c ? 'bg-[#17294F]/10 text-[#17294F]' : 'text-neutral-700'
                         }`}
                         onClick={() => { setCity(c); setBarangay(''); setShowCityDropdown(false); }}
                       >
@@ -292,7 +292,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                     readOnly
                     value={barangay}
                     placeholder={city ? 'Select barangay' : 'Select city first'}
-                    className="w-full px-4 py-3 text-base border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2252D6] focus:border-transparent transition-all bg-neutral-50 font-medium text-neutral-800 cursor-pointer disabled:opacity-50"
+                    className="w-full px-4 py-3 text-base border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-neutral-50 font-medium text-neutral-800 cursor-pointer disabled:opacity-50"
                   />
                   <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">
                     <ChevronDown size={16} />
@@ -304,8 +304,8 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                       <button
                         key={b}
                         type="button"
-                        className={`w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-[#2252D6]/5 transition-colors ${
-                          barangay === b ? 'bg-[#2252D6]/10 text-[#2252D6]' : 'text-neutral-700'
+                        className={`w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-[#17294F]/5 transition-colors ${
+                          barangay === b ? 'bg-[#17294F]/10 text-[#17294F]' : 'text-neutral-700'
                         }`}
                         onClick={() => { setBarangay(b); setShowBarangayDropdown(false); }}
                       >
@@ -329,7 +329,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                     value={streetAddress}
                     onChange={(e) => setStreetAddress(e.target.value)}
                     placeholder="e.g. 123 Rizal St."
-                    className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2252D6] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800"
+                    className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800"
                   />
                 </div>
               </div>
@@ -351,7 +351,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
             <button
               type="button"
               onClick={handleContinue}
-              className="px-8 py-2.5 bg-[#2252D6] hover:bg-[#1a41aa] text-white font-bold rounded-full transition text-sm shadow-md shadow-[#2252D6]/20 cursor-pointer"
+              className="px-8 py-2.5 bg-[#17294F] hover:bg-[#1e3466] text-white font-bold rounded-full transition text-sm shadow-md shadow-[#17294F]/20 cursor-pointer"
             >
               Continue
             </button>

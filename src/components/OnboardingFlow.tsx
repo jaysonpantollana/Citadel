@@ -56,7 +56,7 @@ function AlmostDoneStep({ onBack, onClose, onComplete }: { onBack?: () => void; 
               <div
                 key={s}
                 className={`h-1.5 rounded-full flex-1 transition-all duration-500 ${
-                  s <= 5 ? 'bg-[#2252D6]' : 'bg-neutral-200'
+                  s <= 5 ? 'bg-[#17294F]' : 'bg-neutral-200'
                 }`}
               />
             ))}
@@ -65,7 +65,7 @@ function AlmostDoneStep({ onBack, onClose, onComplete }: { onBack?: () => void; 
 
         <div className="px-8 pt-5 pb-6 overflow-y-auto text-center">
           <div className="mb-6">
-            <p className="text-xs font-bold text-[#2252D6] tracking-[0.15em] uppercase mb-1">
+            <p className="text-xs font-bold text-[#17294F] tracking-[0.15em] uppercase mb-1">
               STEP 5 OF 5: You're All Set
             </p>
             <h2 className="text-2xl font-bold text-[#17294F]">Thank You!</h2>
@@ -101,7 +101,7 @@ function AlmostDoneStep({ onBack, onClose, onComplete }: { onBack?: () => void; 
             <button
               type="button"
               onClick={onComplete}
-              className="px-8 py-2.5 bg-[#2252D6] hover:bg-[#1a41aa] text-white font-bold rounded-full transition text-sm shadow-md shadow-[#2252D6]/20 cursor-pointer"
+              className="px-8 py-2.5 bg-[#17294F] hover:bg-[#1e3466] text-white font-bold rounded-full transition text-sm shadow-md shadow-[#17294F]/20 cursor-pointer"
             >
               Finish
             </button>

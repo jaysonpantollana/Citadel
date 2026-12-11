@@ -332,7 +332,7 @@ export default function ToRate() {
                           {res.tenants.slice(0, 4).map((t, i) => (
                             <div
                               key={i}
-                              className="w-9 h-9 rounded-full bg-[#b6e3f4] flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-[#2252D6] hover:ring-offset-1 transition-all overflow-hidden"
+                              className="w-9 h-9 rounded-full bg-[#17294F]/10 flex items-center justify-center border-2 border-white shadow-sm cursor-pointer hover:ring-2 hover:ring-[#17294F] hover:ring-offset-1 transition-all overflow-hidden"
                               style={{
                                 marginLeft: i > 0 ? "-8px" : "0",
                                 zIndex: res.tenants.length - i,
@@ -521,14 +521,14 @@ export default function ToRate() {
                         }
                         placeholder="Write a comment about your experience..."
                         rows={3}
-                        className="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#2252D6]/30 focus:border-[#2252D6] resize-none transition-all mb-4"
+                        className="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-2xl text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#17294F]/30 focus:border-[#17294F] resize-none transition-all mb-4"
                       />
 
                       {/* Submit */}
                       <div className="flex justify-center">
                         <button
                           onClick={() => handleSubmit(res.id, res.title)}
-                          className="flex items-center justify-center gap-2 px-8 py-3 bg-[#2252D6] text-white text-sm font-bold rounded-2xl hover:bg-[#1a3fa8] transition-all cursor-pointer"
+                          className="flex items-center justify-center gap-2 px-8 py-3 bg-[#17294F] text-white text-sm font-bold rounded-2xl hover:bg-[#1e3466] transition-all cursor-pointer"
                         >
                           <Send size={16} />
                           Submit Rating
@@ -543,7 +543,7 @@ export default function ToRate() {
                           [res.id]: true,
                         }))
                       }
-                      className="mx-auto flex items-center justify-center gap-2 px-6 py-3 bg-[#2252D6] text-white rounded-full cursor-pointer hover:bg-[#1a3fa8] transition-colors"
+                      className="mx-auto flex items-center justify-center gap-2 px-6 py-3 bg-[#17294F] text-white rounded-full cursor-pointer hover:bg-[#1e3466] transition-colors"
                     >
                       <span className="text-sm font-bold">Add review</span>
                       <ChevronDown size={18} className="transition-transform" />

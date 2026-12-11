@@ -75,7 +75,7 @@ export function LandlordModeToggle() {
       >
         <div className="flex items-center gap-5">
           <div
-            className={`transition-colors duration-200 ${isLandlord ? "text-[#2252D6]" : "text-neutral-800 group-hover:text-[#2252D6]"}`}
+            className={`transition-colors duration-200 ${isLandlord ? "text-[#17294F]" : "text-neutral-800 group-hover:text-[#17294F]"}`}
           >
             <Building className="w-6 h-6 stroke-[1.8]" />
           </div>
@@ -86,11 +86,11 @@ export function LandlordModeToggle() {
           </span>
         </div>
         <div
-          className={`relative w-12 h-6 rounded-full transition-colors duration-300 ${isLandlord ? "bg-[#2252D6]" : "bg-neutral-300"}`}
+          className={`relative w-12 h-6 rounded-full transition-colors duration-300 ${isLandlord ? "bg-[#17294F]" : "bg-neutral-300"}`}
         >
           <div className="absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow-sm flex items-center justify-center">
             {isLandlord && (
-              <Check className="w-3 h-3 text-[#2252D6]" strokeWidth={3} />
+              <Check className="w-3 h-3 text-[#17294F]" strokeWidth={3} />
             )}
           </div>
         </div>

@@ -367,7 +367,7 @@ export function AuthModal({
         </label>
         <Link
           to={forgotPasswordPath}
-          className="text-sm font-medium text-[#2252D6] hover:underline"
+          className="text-sm font-medium text-[#17294F] hover:underline"
         >
           Forgot password?
         </Link>
@@ -385,12 +385,12 @@ export function AuthModal({
       <div className="mt-1.5 flex gap-1.5" aria-hidden="true">
         <span
           className={`h-1 flex-1 rounded-full ${
-            registerStep >= 1 ? "bg-[#2252D6]" : "bg-neutral-200"
+            registerStep >= 1 ? "bg-[#17294F]" : "bg-neutral-200"
           }`}
         />
         <span
           className={`h-1 flex-1 rounded-full ${
-            registerStep >= 2 ? "bg-[#2252D6]" : "bg-neutral-200"
+            registerStep >= 2 ? "bg-[#17294F]" : "bg-neutral-200"
           }`}
         />
       </div>
@@ -603,7 +603,7 @@ export function AuthModal({
                   setPendingConfirmation(null);
                   setFormError(null);
                 }}
-                className="text-sm font-bold text-[#2252D6] hover:underline"
+                className="text-sm font-bold text-[#17294F] hover:underline"
               >
                 Back to sign in
               </button>
@@ -669,7 +669,7 @@ export function AuthModal({
                 <button
                   type="button"
                   onClick={() => handleSwitchMode("register")}
-                  className="font-semibold text-[#2252D6] hover:underline underline-offset-4"
+                  className="font-semibold text-[#17294F] hover:underline underline-offset-4"
                 >
                   Create an account
                 </button>
@@ -680,7 +680,7 @@ export function AuthModal({
                 <button
                   type="button"
                   onClick={() => handleSwitchMode("sign_in")}
-                  className="font-semibold text-[#2252D6] hover:underline underline-offset-4"
+                  className="font-semibold text-[#17294F] hover:underline underline-offset-4"
                 >
                   Sign in
                 </button>

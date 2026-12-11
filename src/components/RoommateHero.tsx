@@ -197,7 +197,7 @@ export default function RoommateHero({
                       >
                         <MapPin
                           size={14}
-                          className="text-[#2252D6] shrink-0"
+                          className="text-[#17294F] shrink-0"
                         />
                         <span className="font-medium text-neutral-900 text-sm">
                           {loc}
@@ -370,7 +370,7 @@ export default function RoommateHero({
                       }`}
                     >
                       <div className="flex items-center gap-1 md:gap-3 min-w-0">
-                        <MapPin className="text-[#2252D6] shrink-0 w-2.5 h-2.5 md:w-4 md:h-4" />
+                        <MapPin className="text-[#17294F] shrink-0 w-2.5 h-2.5 md:w-4 md:h-4" />
                         <span
                           className={`text-[9px] sm:text-xs md:text-base font-bold truncate md:whitespace-nowrap ${activeDropdown === "location" ? "text-neutral-900" : "text-white"}`}
                         >
@@ -402,7 +402,7 @@ export default function RoommateHero({
                       }`}
                     >
                       <div className="flex items-center gap-1 md:gap-3 min-w-0">
-                        <Wallet className="text-[#2252D6] shrink-0 w-2.5 h-2.5 md:w-4 md:h-4" />
+                        <Wallet className="text-[#17294F] shrink-0 w-2.5 h-2.5 md:w-4 md:h-4" />
                         <span
                           className={`text-[9px] sm:text-xs md:text-base font-bold truncate md:whitespace-nowrap ${activeDropdown === "budget" ? "text-neutral-900" : "text-white"}`}
                         >

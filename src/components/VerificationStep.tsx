@@ -81,7 +81,7 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
                 key={s}
                 className={cn(
                   'h-1.5 rounded-full flex-1 transition-all duration-500',
-                  s <= 3 ? 'bg-[#2252D6]' : 'bg-neutral-200'
+                  s <= 3 ? 'bg-[#17294F]' : 'bg-neutral-200'
                 )}
               />
             ))}
@@ -90,7 +90,7 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
 
         <div className="px-8 pt-5 pb-6 overflow-y-auto">
           <div className="mb-6">
-            <p className="text-xs font-bold text-[#2252D6] tracking-[0.15em] uppercase mb-1">
+            <p className="text-xs font-bold text-[#17294F] tracking-[0.15em] uppercase mb-1">
               STEP 3 OF 5: Verification
             </p>
             <h2 className="text-2xl font-bold text-[#17294F]">Verification</h2>
@@ -128,7 +128,7 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
                   className={cn(
                     'animate-fade-rise w-full py-4 px-4 rounded-xl border-2 transition-all duration-200 cursor-pointer text-center relative',
                     isSelected
-                      ? 'border-[#2252D6] bg-[#2252D6]/5 shadow-sm shadow-[#2252D6]/10'
+                      ? 'border-[#17294F] bg-[#17294F]/5 shadow-sm shadow-[#17294F]/10'
                       : 'border-neutral-200 bg-white border-neutral-300 bg-neutral-50'
                   )}
                 >
@@ -178,17 +178,17 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
                   className={cn(
                     'w-full border-2 border-dashed rounded-2xl p-8 transition-all duration-200 cursor-pointer group',
                     isDragOver
-                      ? 'border-[#2252D6] bg-[#2252D6]/5'
-                      : 'border-neutral-300 border-[#2252D6]/50 bg-neutral-50/50'
+                      ? 'border-[#17294F] bg-[#17294F]/5'
+                      : 'border-neutral-300 border-[#17294F]/50 bg-neutral-50/50'
                   )}
                 >
                   <div className="flex flex-col items-center gap-3">
-                    <div className="w-14 h-14 rounded-full bg-linear-to-br from-[#2252D6]/10 to-[#2252D6]/5 flex items-center justify-center">
-                      <CloudUpload size={26} className="text-[#2252D6]" />
+                    <div className="w-14 h-14 rounded-full bg-linear-to-br from-[#17294F]/10 to-[#17294F]/5 flex items-center justify-center">
+                      <CloudUpload size={26} className="text-[#17294F]" />
                     </div>
                     <div className="text-center">
-                      <p className="text-sm font-bold text-neutral-700 group-hover:text-[#2252D6] transition-colors duration-200">
-                        <span className="text-[#2252D6]">Click to upload</span> or drag and drop
+                      <p className="text-sm font-bold text-neutral-700 group-hover:text-[#17294F] transition-colors duration-200">
+                        <span className="text-[#17294F]">Click to upload</span> or drag and drop
                       </p>
                       <p className="text-xs text-neutral-400 mt-1">
                         SVG, PNG, JPG, GIF or PDF (max. 50MB)
@@ -228,8 +228,8 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
                   </div>
                   <div className="flex items-center justify-between px-4 py-3 border-t border-neutral-100 bg-white">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-[#2252D6]/10 flex items-center justify-center shrink-0">
-                        <FileText size={16} className="text-[#2252D6]" />
+                      <div className="w-8 h-8 rounded-lg bg-[#17294F]/10 flex items-center justify-center shrink-0">
+                        <FileText size={16} className="text-[#17294F]" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-neutral-800 truncate max-w-50">
@@ -271,7 +271,7 @@ export function VerificationStep({ onBack, onClose, onContinue }: VerificationSt
               className={cn(
                 'px-8 py-2.5 font-bold rounded-full transition text-sm cursor-pointer',
                 isReady
-                  ? 'bg-[#2252D6] hover:bg-[#1a41aa] text-white shadow-md shadow-[#2252D6]/20'
+                  ? 'bg-[#17294F] hover:bg-[#1e3466] text-white shadow-md shadow-[#17294F]/20'
                   : 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
               )}
             >

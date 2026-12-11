@@ -182,7 +182,7 @@ export function StickySearchBar({
                                     );
                                     setStickyActiveDropdown(null);
                                   }}
-                                  className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedStickyLocation === loc ? "bg-[#0071E3]/8" : "hover:bg-black/4"}`}
+                                  className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedStickyLocation === loc ? "bg-[#17294F]/8" : "hover:bg-black/4"}`}
                                 >
                                   <MapPin
                                     size={16}
@@ -196,7 +196,7 @@ export function StickySearchBar({
                                   {selectedStickyLocation === loc && (
                                     <Check
                                       size={17}
-                                      className="ml-auto shrink-0 text-[#0071E3]"
+                                      className="ml-auto shrink-0 text-[#17294F]"
                                     />
                                   )}
                                 </button>
@@ -274,7 +274,7 @@ export function StickySearchBar({
                                     );
                                     setStickyActiveDropdown(null);
                                   }}
-                                  className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedStickyBudget === range.label ? "bg-[#0071E3]/8" : "hover:bg-black/4"}`}
+                                  className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedStickyBudget === range.label ? "bg-[#17294F]/8" : "hover:bg-black/4"}`}
                                 >
                                   <span
                                     className={`text-[15px] tabular-nums text-neutral-900 ${selectedStickyBudget === range.label ? "font-semibold" : "font-medium"}`}
@@ -287,7 +287,7 @@ export function StickySearchBar({
                                   {selectedStickyBudget === range.label && (
                                     <Check
                                       size={17}
-                                      className="ml-auto shrink-0 text-[#0071E3]"
+                                      className="ml-auto shrink-0 text-[#17294F]"
                                     />
                                   )}
                                 </button>

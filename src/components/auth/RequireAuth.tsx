@@ -62,7 +62,7 @@ function ReadOnlyNotice({ onSwitch }: { onSwitch: () => void }) {
       <button
         type="button"
         onClick={onSwitch}
-        className="rounded-xl bg-[#2252D6] hover:bg-[#1b43b4] px-5 py-3 text-sm md:text-base font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2252D6]"
+        className="rounded-xl bg-[#17294F] hover:bg-[#1e3466] px-5 py-3 text-sm md:text-base font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17294F]"
       >
         Switch to a tenant account
       </button>

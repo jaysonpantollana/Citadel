@@ -4,7 +4,7 @@
 //           (AUTH_MODE_KEY) and never influences auth status, session, or
 //           permissions — those come from the session resolved by AuthProvider.
 // @behavior: Two buttons in a radiogroup; active pill uses the design's
-//           button blue (#2252D6); defaults to tenant when nothing stored.
+//           button blue (#17294F); defaults to tenant when nothing stored.
 
 import { useState } from "react";
 import { AUTH_MODE_KEY } from "../../lib/auth/storage";
@@ -60,9 +60,9 @@ export function ModeToggle() {
             role="radio"
             aria-checked={active}
             onClick={() => select(m)}
-            className={`px-4 py-1.5 rounded-full text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2252D6] ${
+            className={`px-4 py-1.5 rounded-full text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17294F] ${
               active
-                ? "bg-[#2252D6] text-white"
+                ? "bg-[#17294F] text-white"
                 : "text-neutral-500 hover:text-neutral-800"
             }`}
           >

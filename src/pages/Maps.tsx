@@ -520,7 +520,7 @@ export default function Maps() {
                                   setActiveDropdown(null);
                                   setDropdownPosition(null);
                                 }}
-                                className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedLocation === loc ? "bg-[#0071E3]/8" : "hover:bg-black/4"}`}
+                                className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedLocation === loc ? "bg-[#17294F]/8" : "hover:bg-black/4"}`}
                               >
                                 <MapPin
                                   size={14}
@@ -534,7 +534,7 @@ export default function Maps() {
                                 {selectedLocation === loc && (
                                   <Check
                                     size={17}
-                                    className="ml-auto shrink-0 text-[#0071E3]"
+                                    className="ml-auto shrink-0 text-[#17294F]"
                                   />
                                 )}
                               </button>
@@ -611,7 +611,7 @@ export default function Maps() {
                                 setActiveDropdown(null);
                                 setDropdownPosition(null);
                               }}
-                              className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedBudget === range.label ? "bg-[#0071E3]/8" : "hover:bg-black/4"}`}
+                              className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedBudget === range.label ? "bg-[#17294F]/8" : "hover:bg-black/4"}`}
                             >
                               <span
                                 className={`text-[15px] tabular-nums text-neutral-900 ${selectedBudget === range.label ? "font-semibold" : "font-medium"}`}
@@ -624,7 +624,7 @@ export default function Maps() {
                               {selectedBudget === range.label && (
                                 <Check
                                   size={17}
-                                  className="ml-auto shrink-0 text-[#0071E3]"
+                                  className="ml-auto shrink-0 text-[#17294F]"
                                 />
                               )}
                             </button>
@@ -690,7 +690,7 @@ export default function Maps() {
                     onClick={() => {
                       setSearchQuery("");
                     }}
-                    className="h-11 px-5 bg-[#17294F] text-white rounded-full text-[15px] font-semibold transition hover:bg-[#2252D6] active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
+                    className="h-11 px-5 bg-[#17294F] text-white rounded-full text-[15px] font-semibold transition hover:bg-[#17294F] active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
                   >
                     Clear all filters
                   </button>
@@ -736,7 +736,7 @@ export default function Maps() {
                   href="https://cloud.maptiler.com/account/keys/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 px-5 py-2.5 bg-[#17294F] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#2252D6]"
+                  className="mt-2 px-5 py-2.5 bg-[#17294F] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#17294F]"
                 >
                   Get a free key
                 </a>

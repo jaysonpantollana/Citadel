@@ -293,7 +293,7 @@ export function EditListingModal({ isOpen, onClose, onSuccess, listing }: EditLi
                       key={amenity}
                       type="button"
                       onClick={() => toggleAmenity(amenity)}
-                      className={`px-4 py-2 rounded-full text-sm font-medium transition border ${selectedAmenities.includes(amenity) ? 'border-[#17294F] bg-blue-50 text-[#17294F]' : 'border-neutral-300 text-neutral-600'}`}
+                      className={`px-4 py-2 rounded-full text-sm font-medium transition border ${selectedAmenities.includes(amenity) ? 'border-[#17294F] bg-[#17294F]/5 text-[#17294F]' : 'border-neutral-300 text-neutral-600'}`}
                     >
                       {amenity}
                     </button>

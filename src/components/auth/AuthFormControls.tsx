@@ -133,7 +133,7 @@ export function SubmitButton({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading}
-      className={`w-full bg-linear-to-b from-[#2252D6] to-[#1a41aa] text-white py-3 rounded-xl font-bold text-sm hover:brightness-110 transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${className}`}
+      className={`w-full bg-linear-to-b from-[#17294F] to-[#1e3466] text-white py-3 rounded-xl font-bold text-sm hover:brightness-110 transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 ${className}`}
     >
       {loading && (
         <span

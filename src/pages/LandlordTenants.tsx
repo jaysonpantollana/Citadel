@@ -445,7 +445,7 @@ export default function LandlordTenants() {
                               href={tenant.social.facebook}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-neutral-400 hover:text-blue-600 transition-colors"
+                              className="text-neutral-400 hover:text-[#17294F] transition-colors"
                             >
                               <svg
                                 viewBox="0 0 24 24"
