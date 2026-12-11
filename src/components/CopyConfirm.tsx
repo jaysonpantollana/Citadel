@@ -54,10 +54,11 @@ export default function CopyConfirm({
         aria-label={ariaLabel}
         title={title ?? ariaLabel}
         className={cn(
-          "grid place-items-center w-6 h-6 rounded-full shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] active:scale-95",
+          // 32px visual target + pseudo expansion to a 44px hit area (HIG).
+          "relative grid place-items-center w-8 h-8 rounded-full shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] after:absolute after:-inset-1.5 after:content-[''] transition-[background-color,color,transform] duration-100 ease-out active:scale-95",
           copied
-            ? "bg-[#248a3d]/10 text-[#248a3d] transition-colors"
-            : "text-[#86868b] transition-colors hover:text-label hover:bg-grouped",
+            ? "bg-[#248a3d]/10 text-[#248a3d]"
+            : "bg-grouped text-label-2 hover:text-label hover:bg-black/[0.08]",
           className,
         )}
       >
@@ -69,7 +70,7 @@ export default function CopyConfirm({
             transform: copied ? "translateY(-6px)" : "translateY(0)",
           }}
         >
-          <Copy size={14} />
+          <Copy size={16} />
         </span>
         <span
           aria-hidden="true"
@@ -79,7 +80,7 @@ export default function CopyConfirm({
             transform: copied ? "translateY(0)" : "translateY(6px)",
           }}
         >
-          <Check size={14} />
+          <Check size={16} />
         </span>
       </button>
       <span role="status" className="sr-only">

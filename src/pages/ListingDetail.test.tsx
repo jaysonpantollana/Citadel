@@ -114,23 +114,17 @@ describe("ListingDetail landlord contact in price section", () => {
     expect(screen.getAllByText(PHONE).length).toBeGreaterThan(0);
     const link = screen.getByRole("link", { name: /call landlord/i });
     expect(link.getAttribute("href")).toBe("tel:+639171234567");
-    expect(link.className).toContain("border-2");
+    // One prominent primary action: Call is filled navy with white text.
+    expect(link.className).toContain("bg-[#17294F]");
+    expect(link.className).toContain("text-white");
     const message = screen.getByRole("link", { name: /message landlord/i });
     expect(message.getAttribute("href")).toBe("sms:+639171234567");
-    // Layered shadow: no offset (all layers at 0 0) and widely diffused
-    // (large blur radii) so the button pops as a soft halo.
-    expect(message.className).toContain("shadow-[0_0_6px_rgba(15,23,42,0.10)");
-    expect(message.className).toContain("0_0_40px_rgba(23,41,79,0.22)");
-    expect(message.className).toContain(
-      "hover:shadow-[0_0_8px_rgba(15,23,42,0.12)",
-    );
-    expect(message.className).toContain("0_0_56px_rgba(23,41,79,0.28)");
-    expect(message.className).not.toContain("0_0_16px");
-    expect(message.className).not.toContain("0_0_24px");
-    expect(message.className).not.toContain("0_1px_2px");
-    expect(message.className).not.toContain("0_6px_16px");
-    expect(message.className).not.toContain("0_2px_4px");
-    expect(message.className).not.toContain("0_10px_24px");
+    // Message is the quiet secondary: white, hairline border (Apple pressed
+    // states handled by active:scale + explicit transition properties).
+    expect(message.className).toContain("bg-white");
+    expect(message.className).toContain("border-black/10");
+    expect(message.className).toContain("shadow-sm");
+    expect(message.className).toContain("active:scale-[0.97]");
     expect(screen.getAllByAltText("Juan Dela Cruz").length).toBeGreaterThan(0);
   });
 
@@ -180,13 +174,26 @@ describe("ListingDetail landlord contact in price section", () => {
       "https://facebook.com/juandelacruz",
     );
     expect(facebook.getAttribute("target")).toBe("_blank");
-    expect(
-      screen.getByRole("link", { name: /landlord on instagram/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /landlord on tiktok/i }),
-    ).toBeInTheDocument();
+    // Brand colours, not a monochrome grey ink.
+    expect(facebook.querySelector("svg")?.getAttribute("class")).toContain(
+      "text-[#1877F2]",
+    );
+    const instagram = screen.getByRole("link", {
+      name: /landlord on instagram/i,
+    });
+    expect(instagram.querySelector("svg")?.getAttribute("class")).toContain(
+      "text-[#E4405F]",
+    );
+    const tiktok = screen.getByRole("link", { name: /landlord on tiktok/i });
+    expect(tiktok.querySelector("svg")?.getAttribute("class")).toContain(
+      "text-[#161823]",
+    );
     expect(screen.queryByRole("link", { name: /landlord on x/i })).toBeNull();
+    // X keeps its black brand colour even as a disabled placeholder.
+    const xPlaceholder = screen.getByLabelText(/x not provided/i);
+    expect(xPlaceholder.querySelector("svg")?.getAttribute("class")).toContain(
+      "text-[#000000]",
+    );
   });
 
   it("shows landlord initials in the avatar when no photo is provided", () => {
@@ -237,6 +244,9 @@ describe("ListingDetail landlord contact in price section", () => {
         new RegExp(`${label} not provided`, "i"),
       );
       expect(el.tagName).not.toBe("A");
+      // No opacity fade: it turns black-brand icons (X, TikTok) grey
+      // while merely tinting the coloured ones, so the row looks broken.
+      expect(el).not.toHaveClass("opacity-50");
     }
     expect(
       screen.queryByRole("link", { name: /landlord on facebook/i }),

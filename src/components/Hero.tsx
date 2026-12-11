@@ -58,7 +58,7 @@ export default function Hero({
     >
       {/* ponytail: no overflow-hidden on this root — it clipped the open dropdown at the hero's bottom edge */}
       {/* Neutral black scrim (no blue hue): keeps white headline/search text legible over the photo */}
-      <div className="absolute inset-0 bg-linear-to-b from-black/50 via-black/35 to-black/45 z-0" />
+      <div className="absolute inset-0 bg-linear-to-b from-black/50 via-black/40 to-black/50 z-0" />
 
       <div className="relative flex flex-col min-h-70 sm:min-h-90 md:min-h-105 lg:min-h-120">
         {/* Top bar — logo and announcements */}
@@ -68,7 +68,7 @@ export default function Hero({
         >
           <button
             aria-label="Home"
-            className="flex items-center justify-center overflow-hidden shrink-0 w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="flex items-center justify-center overflow-hidden shrink-0 w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-xl transition-transform duration-150 ease-out active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <img
               src="/citadel Logo.png"
@@ -82,7 +82,7 @@ export default function Hero({
           <button
             aria-label="Announcements"
             onClick={() => setIsAnnouncementsOpen(true)}
-            className="flex items-center justify-center w-10 h-10 md:w-16 md:h-16 shrink-0 bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full cursor-pointer"
+            className="flex items-center justify-center w-10 h-10 md:w-16 md:h-16 shrink-0 bg-transparent text-white transition-[background-color,transform] duration-150 ease-out hover:bg-white/10 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full cursor-pointer"
           >
             <Megaphone className="w-5 h-5 md:w-8 md:h-8" />
           </button>
@@ -91,26 +91,17 @@ export default function Hero({
         {/* ponytail: z-60 beats sticky bar z-40 and BottomNav z-50 so the open search dropdown renders in front */}{" "}
         <div className="relative z-60 max-w-7xl mx-auto flex-1 flex flex-col w-full min-w-0 px-4 sm:px-6 lg:px-8 pb-8 sm:pb-10">
           <div className="flex-1 flex flex-col items-center justify-center text-center">
-            {/* Headline spans the same 820px max width as the search bar below
-                it; font scales with vw so it shrinks on mobile (stacked +
-                centered) instead of overflowing / getting cut off. */}
-            <h1 className="flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-y-1 sm:gap-y-0 gap-x-2 sm:gap-x-4 md:gap-x-6 text-white w-full max-w-205 min-w-0 leading-[1.15]">
-              <span
-                className="font-noto-serif opacity-80 wrap-break-word sm:italic min-w-0"
-                style={{
-                  fontSize: "clamp(0.95rem, 6vw, 3.4rem)",
-                  letterSpacing: "clamp(0.04em, 1vw, 0.28em)",
-                }}
-              >
+            {/* One-line headline: both words share the h1 font size (inherited)
+                and nowrap + vw-scaled clamp keeps the whole line on screen at
+                every width — the two fonts stay distinct, the size does not. */}
+            <h1
+              className="flex flex-row flex-nowrap items-baseline justify-center gap-x-[0.35em] whitespace-nowrap text-white w-full max-w-205 min-w-0 leading-[1.05] [text-shadow:0_1px_16px_rgba(0,0,0,0.35)]"
+              style={{ fontSize: "clamp(1.05rem, 6vw, 3.4rem)" }}
+            >
+              <span className="font-noto-serif italic opacity-90 whitespace-nowrap tracking-[0.06em]">
                 WELCOME TO
               </span>
-              <span
-                className="font-roboto font-bold wrap-break-word min-w-0"
-                style={{
-                  fontSize: "clamp(0.95rem, 6vw, 3.4rem)",
-                  letterSpacing: "clamp(0.02em, 0.5vw, 0.08em)",
-                }}
-              >
+              <span className="font-display font-bold whitespace-nowrap tracking-[0.01em]">
                 CITADEL
               </span>
             </h1>
@@ -118,11 +109,11 @@ export default function Hero({
             {/* Search bar wrapper — fluid margin, capped float offset */}
             <div
               className="relative w-full max-w-none flex justify-center"
-              style={{ marginTop: "clamp(2rem, 5vw, 3rem)" }}
+              style={{ marginTop: "clamp(1.5rem, 4vw, 2.5rem)" }}
               ref={dropdownRef}
             >
               {/* Search bar — vertical on mobile, horizontal on md+ (glassmorphism) */}
-              <div className="bg-white/15 backdrop-blur-2xl backdrop-saturate-150 border border-white/25 p-1.75 sm:p-3 md:p-2 rounded-full flex items-center text-white [box-shadow:inset_0_0_0_1px_rgba(255,255,255,0.25),0_0_4px_rgba(0,0,0,0.2),0_0_64px_rgba(0,0,0,0.35)] w-full max-w-205 relative z-95 pointer-events-auto cursor-default">
+              <div className="bg-white/20 backdrop-blur-xl backdrop-saturate-150 border border-white/30 p-2 rounded-full flex items-center text-white [box-shadow:inset_0_0_0_1px_rgba(255,255,255,0.25),0_0_4px_rgba(0,0,0,0.2),0_0_64px_rgba(0,0,0,0.35)] w-full max-w-205 relative z-95 pointer-events-auto cursor-default">
                 {isSearchActive ? (
                   <>
                     <div className="flex-1 flex flex-col md:flex-row items-stretch md:items-center pl-3 sm:pl-6 pr-0 py-0 w-full min-w-0 gap-2 md:gap-0">
@@ -139,7 +130,7 @@ export default function Hero({
                           }
                         }}
                         placeholder="Search rooms, locations, amenities…"
-                        className="w-full bg-transparent border-none outline-none text-base font-medium text-white placeholder:text-white/45 focus:ring-0 p-0"
+                        className="w-full bg-transparent border-none outline-none text-base font-medium text-white placeholder:text-white/70 focus:ring-0 p-0"
                         autoFocus
                       />
                       {searchQuery && (
@@ -148,7 +139,7 @@ export default function Hero({
                             setSearchQuery("");
                             setHideDropdown(true);
                           }}
-                          className="p-2.5 -mr-1 hover:bg-white/10 rounded-full transition-colors shrink-0 flex items-center justify-center"
+                          className="w-11 h-11 -mr-1 hover:bg-white/10 active:scale-[0.96] rounded-full transition-[background-color,transform] duration-150 shrink-0 flex items-center justify-center"
                           aria-label="Clear search"
                         >
                           <X className="w-4 h-4 text-white/60" />
@@ -193,7 +184,7 @@ export default function Hero({
                           (e.key === "Enter" || e.key === " ") &&
                           (e.preventDefault(), toggleDropdown("location"))
                         }
-                        className={`w-full flex items-center justify-between px-2.5 sm:px-3 md:pl-5 md:pr-3 py-2 md:py-2.5 min-h-11 transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] ${
+                        className={`w-full flex items-center justify-between gap-2 px-3 sm:px-4 md:pl-5 md:pr-3 py-2.5 min-h-12 transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.985] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                           activeDropdown === "location"
                             ? "bg-white rounded-full text-[#17294F] relative z-60 shadow-card"
                             : "rounded-full"
@@ -202,16 +193,16 @@ export default function Hero({
                         <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
                           <MapPin
                             strokeWidth={2.3}
-                            className={`shrink-0 w-4 h-4 md:w-5 md:h-5 drop-shadow-[0_0_2px_rgba(0,0,0,0.4)] ${activeDropdown === "location" ? "text-[#FF3B30]" : "text-[#FF6961]"}`}
+                            className={`shrink-0 w-5 h-5 drop-shadow-[0_0_2px_rgba(0,0,0,0.4)] ${activeDropdown === "location" ? "text-[#FF3B30]" : "text-[#FF6961]"}`}
                           />
                           <div className="flex flex-col items-start min-w-0 text-left">
                             <span
-                              className={`text-[11px] leading-tight font-semibold uppercase tracking-[0.09em] ${activeDropdown === "location" ? "text-label-2" : "text-white/75"}`}
+                              className={`text-[11px] sm:text-xs leading-snug font-semibold uppercase tracking-[0.12em] ${activeDropdown === "location" ? "text-label-2" : "text-white/85"}`}
                             >
                               Location
                             </span>
                             <span
-                              className={`text-[15px] leading-tight font-semibold truncate max-w-full ${activeDropdown === "location" ? "text-label" : "text-white"}`}
+                              className={`text-[15px] sm:text-base leading-snug font-semibold truncate max-w-full ${activeDropdown === "location" ? "text-label" : "text-white"}`}
                             >
                               {selectedLocation || "Anywhere"}
                             </span>
@@ -265,7 +256,7 @@ export default function Hero({
                     </div>
 
                     <div
-                      className="w-px h-8 bg-white/25 shrink-0"
+                      className="w-px h-10 bg-white/30 shrink-0"
                       aria-hidden="true"
                     />
 
@@ -281,7 +272,7 @@ export default function Hero({
                           (e.key === "Enter" || e.key === " ") &&
                           (e.preventDefault(), toggleDropdown("budget"))
                         }
-                        className={`w-full flex items-center justify-between px-2.5 sm:px-3 md:pl-5 md:pr-3 py-2 md:py-2.5 min-h-11 transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] ${
+                        className={`w-full flex items-center justify-between gap-2 px-3 sm:px-4 md:pl-5 md:pr-3 py-2.5 min-h-12 transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.985] cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                           activeDropdown === "budget"
                             ? "bg-white rounded-full text-[#17294F] relative z-60 shadow-card"
                             : "rounded-full"
@@ -290,11 +281,11 @@ export default function Hero({
                         <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
                           <Wallet
                             strokeWidth={2.3}
-                            className={`shrink-0 w-4 h-4 md:w-5 md:h-5 drop-shadow-[0_0_2px_rgba(0,0,0,0.4)] ${activeDropdown === "budget" ? "text-[#1E9E4A]" : "text-[#30D158]"}`}
+                            className={`shrink-0 w-5 h-5 drop-shadow-[0_0_2px_rgba(0,0,0,0.4)] ${activeDropdown === "budget" ? "text-[#1E9E4A]" : "text-[#30D158]"}`}
                           />
                           <div className="flex flex-col items-start min-w-0 text-left">
                             <span
-                              className={`text-[11px] leading-tight font-semibold uppercase tracking-[0.09em] ${activeDropdown === "budget" ? "text-label-2" : "text-white/75"}`}
+                              className={`text-[11px] sm:text-xs leading-snug font-semibold uppercase tracking-[0.12em] ${activeDropdown === "budget" ? "text-label-2" : "text-white/85"}`}
                             >
                               Budget
                             </span>

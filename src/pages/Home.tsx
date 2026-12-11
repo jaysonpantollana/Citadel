@@ -133,7 +133,7 @@ export default function Home() {
       />
 
       {history.length > 0 && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 mb-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-5 sm:mt-6 mb-2">
           <SearchHistory
             history={history}
             onSelect={(q) => {
@@ -188,8 +188,8 @@ export default function Home() {
         className="w-full h-px invisible pointer-events-none"
       />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <div className="flex flex-col gap-10">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+        <div className="flex flex-col gap-8 sm:gap-10">
           {listingsLoading ? (
             <HomeSkeleton itemClassName={CAROUSEL_ITEM_CLASS} />
           ) : filteredListings.length > 0 ? (
@@ -233,10 +233,10 @@ export default function Home() {
             <div className="bg-[#17294F]/10 p-6 rounded-full mb-4">
               <Search size={32} className="text-[#17294F]" />
             </div>
-            <h2 className="text-[22px] font-bold font-display text-label mb-2">
+            <h2 className="text-xl sm:text-2xl leading-tight tracking-[-0.02em] text-balance font-bold font-display text-label mb-2">
               No listings found
             </h2>
-            <p className="text-label-2 mb-6 text-[15px] sm:text-base">
+            <p className="text-label-2 mb-6 text-base leading-relaxed text-balance max-w-md">
               {searchQuery
                 ? `We couldn't find any listings matching "${searchQuery}". Try typing another keyword or clearing search filters.`
                 : "Try choosing another category."}

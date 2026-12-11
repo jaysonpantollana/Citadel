@@ -32,7 +32,7 @@ export default React.memo(function ListingCard({
         }}
         tabIndex={0}
         role="button"
-        className="col-span-1 cursor-pointer bg-white rounded-card p-2.5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 ring-1 ring-black/6 group outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] flex flex-row gap-3 h-28 sm:h-30"
+        className="col-span-1 cursor-pointer bg-white rounded-card p-2.5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 ring-1 ring-black/6 group outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2 flex flex-row gap-3 h-28 sm:h-30"
       >
         <div className="aspect-4/3 h-full relative overflow-hidden rounded-[14px] bg-grouped shrink-0">
           {listing.image ? (
@@ -47,14 +47,14 @@ export default React.memo(function ListingCard({
               className="object-cover h-full w-full"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-[#86868b]">
+            <div className="w-full h-full flex items-center justify-center text-label-2">
               <Building size={22} />
             </div>
           )}
           {listing.date && (
             <div
               aria-hidden="true"
-              className="absolute bottom-1.5 left-1.5 z-10 px-2 py-1 bg-black/55 backdrop-blur-sm text-white text-[10px] font-semibold leading-none rounded-full"
+              className="absolute bottom-1.5 left-1.5 z-10 px-2.5 py-1 bg-black/55 backdrop-blur-sm text-white text-[11px] font-semibold leading-none rounded-full"
             >
               {listing.date}
             </div>
@@ -76,7 +76,7 @@ export default React.memo(function ListingCard({
               <span className="font-display font-bold text-[#17294F] text-[15px] tabular-nums">
                 ₱{listing.price.toLocaleString()}
               </span>
-              <span className="text-[11px] font-medium text-[#86868b]">
+              <span className="text-[11px] font-medium text-label-2">
                 /month
               </span>
             </div>
@@ -108,11 +108,11 @@ export default React.memo(function ListingCard({
       }}
       tabIndex={0}
       role="button"
-      aria-label={`View details for ${listing.title} at ${listing.location}. Price P${listing.price} per month. Rating ${listing.rating.toFixed(2)} stars.`}
+      aria-label={`View details for ${listing.title} at ${listing.location}. Price ₱${listing.price.toLocaleString()} per month. Rating ${listing.rating.toFixed(2)} stars.`}
       className="col-span-1 h-full cursor-pointer bg-white rounded-card p-2 sm:p-3 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 border border-black/6 group outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
     >
       <div className="flex flex-col gap-2 sm:gap-2.5 w-full">
-        <div className="aspect-4/3 relative overflow-hidden rounded-[14px]">
+        <div className="aspect-4/3 relative overflow-hidden rounded-[14px] bg-grouped">
           {listing.image ? (
             <img
               src={listing.image}
@@ -125,42 +125,48 @@ export default React.memo(function ListingCard({
               className="object-cover h-full w-full"
             />
           ) : (
-            <div className="w-full h-full bg-neutral-100 flex items-center justify-center text-neutral-400">
+            <div className="w-full h-full flex items-center justify-center text-label-2">
               <Building size={22} />
             </div>
           )}
-          <div
-            aria-hidden="true"
-            className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 px-2 py-0.5 sm:px-2.5 sm:py-1 bg-black/60 backdrop-blur-sm rounded-full text-white text-[11px] font-semibold"
-          >
-            {listing.date}
-          </div>
+          {listing.date && (
+            <div
+              aria-hidden="true"
+              className="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-black/55 backdrop-blur-sm rounded-full text-white text-[11px] font-semibold leading-none"
+            >
+              {listing.date}
+            </div>
+          )}
         </div>
 
         <div className="px-1 sm:px-1 flex flex-col gap-0.5">
-          <h3 className="font-display font-bold text-[14px] sm:text-[16px] leading-snug line-clamp-2 text-label">
+          <h3 className="font-display font-semibold text-[14px] sm:text-[16px] leading-snug tracking-[-0.01em] line-clamp-2 text-label">
             {listing.title}
           </h3>
 
           <div className="flex items-center gap-1 mt-0.5">
-            <div className="text-[12px] text-label-2 font-medium truncate flex-1 min-w-0">
+            <div className="text-[12px] text-label-2 truncate flex-1 min-w-0">
               {listing.location}
             </div>
           </div>
 
           <div className="flex items-center justify-between mt-0.5 sm:mt-1">
-            <div className="flex items-baseline gap-0.5">
-              <div className="font-display font-bold text-[#17294F] text-[14px] sm:text-[17px]">
-                P{listing.price}
+            <div className="flex items-baseline gap-1 min-w-0">
+              <div className="font-display font-bold text-[#17294F] text-[14px] sm:text-[17px] leading-tight tracking-[-0.01em] tabular-nums">
+                ₱{listing.price.toLocaleString()}
               </div>
               <div className="text-[11px] text-label-2 font-medium">/month</div>
             </div>
-            <div className="flex items-center gap-1">
-              <Star size={14} className="fill-amber-400 text-amber-400" />
-              <span className="text-[13px] sm:text-[15px] font-bold text-gray-700">
+            <span className="flex items-center gap-1 rounded-full bg-grouped px-2 py-1 text-label shrink-0">
+              <Star
+                size={12}
+                className="fill-[#ff9500] text-[#ff9500]"
+                aria-hidden="true"
+              />
+              <span className="text-[12px] leading-none font-semibold tabular-nums">
                 {listing.rating.toFixed(2)}
               </span>
-            </div>
+            </span>
           </div>
 
           <div

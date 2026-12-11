@@ -246,14 +246,14 @@ export default function Maps() {
         }).setHTML(`
           <div role="button" tabindex="0" aria-label="View details for ${esc(listing.title)}" style="background: white; border-radius: 18px; overflow: hidden; box-shadow: 0 0 2px rgba(0,0,0,0.08), 0 0 32px rgba(0,0,0,0.18); width: 220px; cursor: pointer; font-family: inherit;">
             ${popupImage}
-            <div style="padding: 10px 12px 12px;">
-              <div style="font-size: 13px; font-weight: 600; letter-spacing: -0.01em; color: #1d1d1f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.title)}</div>
-              <div style="font-size: 11px; color: #6e6e73; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.location)}</div>
-              <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 8px;">
-                <span style="font-size: 13px; font-weight: 700; color: #17294F;">₱${listing.price.toLocaleString()}<span style="font-weight: 400; color: #86868b; font-size: 11px;"> /month</span></span>
-                ${listing.rating > 0 ? `<span style="font-size: 11px; font-weight: 600; color: #1d1d1f;">★ ${listing.rating.toFixed(1)}</span>` : ""}
+            <div style="padding: 12px 14px 14px;">
+              <div style="font-size: 15px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; color: #1d1d1f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.title)}</div>
+              <div style="font-size: 12px; line-height: 1.35; color: #6e6e73; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.location)}</div>
+              <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px;">
+                <span style="font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: #17294F;">₱${listing.price.toLocaleString()}<span style="font-weight: 400; color: #86868b; font-size: 12px;"> /month</span></span>
+                ${listing.rating > 0 ? `<span style="font-size: 12px; font-weight: 600; color: #1d1d1f;">★ ${listing.rating.toFixed(1)}</span>` : ""}
               </div>
-              <div style="font-size: 11px; font-weight: 600; color: #17294F; margin-top: 6px;">View details ›</div>
+              <div style="font-size: 12px; font-weight: 600; color: #17294F; margin-top: 8px;">View details ›</div>
             </div>
           </div>
         `);
@@ -399,23 +399,25 @@ export default function Maps() {
     <div className="flex flex-col h-dvh bg-white relative">
       <button
         onClick={() => navigate(-1)}
-        className="md:hidden absolute top-14 left-3 z-30 w-10 h-10 flex items-center justify-center bg-white shadow-md pointer-events-auto rounded-full border border-neutral-100"
+        className="md:hidden absolute top-14 left-3 z-30 w-11 h-11 flex items-center justify-center apple-glass shadow-card pointer-events-auto rounded-full ring-1 ring-black/8 transition-transform active:scale-95"
         aria-label="Go back"
       >
-        <ArrowLeft size={20} className="text-neutral-900" />
+        <ArrowLeft size={20} className="text-label" />
       </button>
 
-      {/* Search Header */}
-      <div className="flex items-center justify-center md:justify-between px-3 md:px-8 py-2.5 apple-glass border-b border-black/8 sticky top-0 z-40 gap-2 sm:gap-3">
+      {/* Search Header — neutral glass only (no blue hero wash, matching Home) */}
+      <div className="flex items-center justify-center md:justify-between px-3 sm:px-4 md:px-6 lg:px-8 py-3 md:py-3.5 apple-glass border-b border-black/8 sticky top-0 z-40 gap-2 sm:gap-3">
         {/* Back Button */}
         <div className="hidden md:flex flex-1 justify-start">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 -ml-2 text-neutral-900 transition-colors"
+            className="flex min-h-11 items-center gap-1.5 -ml-2 px-2 rounded-full text-label transition hover:bg-black/4 active:scale-[0.97]"
             aria-label="Go back"
           >
-            <ArrowLeft size={24} />
-            <span className="font-semibold text-sm">Back</span>
+            <ArrowLeft size={22} />
+            <span className="font-semibold text-[15px] leading-tight tracking-[-0.01em]">
+              Back
+            </span>
           </button>
         </div>
 
@@ -432,7 +434,7 @@ export default function Maps() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search rooms, locations, amenities…"
-                    className="w-full bg-transparent border-none outline-none text-base font-medium text-neutral-800 placeholder:text-neutral-400 focus:ring-0 p-0"
+                    className="w-full bg-transparent border-none outline-none text-base leading-snug tracking-[-0.01em] font-medium text-label placeholder:text-label-2/70 focus:ring-0 p-0"
                     autoFocus
                   />
                   {searchQuery && (
@@ -470,7 +472,7 @@ export default function Maps() {
                     aria-expanded={activeDropdown === "location"}
                     role="button"
                     onClick={() => toggleDropdown("location")}
-                    className={`w-full min-w-0 flex items-center justify-between px-2.5 sm:px-3 md:pl-4 md:pr-3 py-1.5 md:py-2 min-h-11 cursor-pointer group text-black focus-visible:outline-none ${
+                    className={`w-full min-w-0 flex items-center justify-between px-3 sm:px-3.5 md:pl-4.5 md:pr-3.5 py-2 md:py-2.5 min-h-12 cursor-pointer group text-black focus-visible:outline-none transition-[background-color,transform] active:scale-[0.99] ${
                       activeDropdown === "location"
                         ? "bg-black/4 rounded-full text-[#17294F] shadow-card relative z-60"
                         : "rounded-full hover:bg-black/3"
@@ -482,10 +484,10 @@ export default function Maps() {
                         className="w-4 h-4 md:w-5 md:h-5 text-[#FF3B30] shrink-0"
                       />
                       <div className="flex flex-col items-start min-w-0 text-left">
-                        <span className="text-[9px] md:text-[10px] leading-tight font-semibold uppercase tracking-[0.09em] text-neutral-400">
+                        <span className="text-[11px] leading-tight font-semibold uppercase tracking-[0.08em] text-label-2">
                           Location
                         </span>
-                        <span className="text-[13px] md:text-[15px] leading-tight font-semibold truncate text-neutral-900">
+                        <span className="text-[15px] md:text-base leading-snug font-semibold tracking-[-0.01em] truncate text-label">
                           {selectedLocation || "Anywhere"}
                         </span>
                       </div>
@@ -520,7 +522,7 @@ export default function Maps() {
                                   setActiveDropdown(null);
                                   setDropdownPosition(null);
                                 }}
-                                className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedLocation === loc ? "bg-[#17294F]/8" : "hover:bg-black/4"}`}
+                                className={`flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors active:bg-black/8 ${selectedLocation === loc ? "bg-[#17294F]/8" : "hover:bg-black/4"}`}
                               >
                                 <MapPin
                                   size={14}
@@ -558,7 +560,7 @@ export default function Maps() {
                     aria-expanded={activeDropdown === "budget"}
                     role="button"
                     onClick={() => toggleDropdown("budget")}
-                    className={`w-full min-w-0 flex items-center justify-between px-2.5 sm:px-3 md:pl-4 md:pr-3 py-1.5 md:py-2 min-h-11 cursor-pointer group text-black focus-visible:outline-none ${
+                    className={`w-full min-w-0 flex items-center justify-between px-3 sm:px-3.5 md:pl-4.5 md:pr-3.5 py-2 md:py-2.5 min-h-12 cursor-pointer group text-black focus-visible:outline-none transition-[background-color,transform] active:scale-[0.99] ${
                       activeDropdown === "budget"
                         ? "bg-black/4 rounded-full text-[#17294F] shadow-card relative z-60"
                         : "rounded-full hover:bg-black/3"
@@ -570,10 +572,10 @@ export default function Maps() {
                         className="w-4 h-4 md:w-5 md:h-5 text-[#1E9E4A] shrink-0"
                       />
                       <div className="flex flex-col items-start min-w-0 text-left">
-                        <span className="text-[9px] md:text-[10px] leading-tight font-semibold uppercase tracking-[0.09em] text-neutral-400">
+                        <span className="text-[11px] leading-tight font-semibold uppercase tracking-[0.08em] text-label-2">
                           Budget
                         </span>
-                        <span className="text-[13px] md:text-[15px] leading-tight font-semibold tabular-nums truncate text-neutral-900">
+                        <span className="text-[15px] md:text-base leading-snug font-semibold tracking-[-0.01em] tabular-nums truncate text-label">
                           {selectedBudget ? (
                             <PesoText text={selectedBudget} />
                           ) : (
@@ -611,7 +613,7 @@ export default function Maps() {
                                 setActiveDropdown(null);
                                 setDropdownPosition(null);
                               }}
-                              className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedBudget === range.label ? "bg-[#17294F]/8" : "hover:bg-black/4"}`}
+                              className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors active:bg-black/8 ${selectedBudget === range.label ? "bg-[#17294F]/8" : "hover:bg-black/4"}`}
                             >
                               <span
                                 className={`text-[15px] tabular-nums text-neutral-900 ${selectedBudget === range.label ? "font-semibold" : "font-medium"}`}
@@ -650,13 +652,27 @@ export default function Maps() {
         >
           <div
             ref={sidebarRef}
-            className="w-full md:portrait:w-82.5 md:landscape:w-105 lg:w-120 h-full overflow-y-auto p-4 flex flex-col gap-6"
+            className="w-full md:portrait:w-82.5 md:landscape:w-105 lg:w-120 h-full overflow-y-auto p-4 lg:p-5 flex flex-col gap-5"
           >
+            {/* Same heading hierarchy as Home section heads: tight, tracked display + secondary count */}
+            <div className="px-1 pt-1">
+              <h2 className="font-display text-xl leading-tight tracking-[-0.02em] font-bold text-label">
+                Stays in Iligan City
+              </h2>
+              <p
+                className="mt-1 text-sm leading-snug text-label-2 tabular-nums"
+                aria-live="polite"
+              >
+                {loading
+                  ? "Finding stays near you…"
+                  : `${filteredListings.length} ${filteredListings.length === 1 ? "place" : "places"} nearby`}
+              </p>
+            </div>
             <div
               role="status"
               aria-busy={loading || undefined}
               aria-label={loading ? "Loading listings" : undefined}
-              className="flex flex-col gap-3"
+              className="flex flex-col gap-3.5"
             >
               {loading ? (
                 <MapsSidebarSkeleton />
@@ -665,7 +681,7 @@ export default function Maps() {
                   <div
                     key={listing.id}
                     id={`listing-${listing.id}`}
-                    className={`rounded-card cursor-pointer transition-shadow ${selectedListing === listing.id ? "ring-2 ring-[#17294F]/30" : ""}`}
+                    className={`rounded-card cursor-pointer transition-shadow ${selectedListing === listing.id ? "ring-2 ring-[#17294F]/40 shadow-card" : ""}`}
                     onClick={() => handleListingClick(listing)}
                   >
                     <ListingCard
@@ -680,10 +696,10 @@ export default function Maps() {
                   <div className="bg-neutral-50 p-6 rounded-full mb-4">
                     <Search size={32} className="text-neutral-400" />
                   </div>
-                  <h3 className="text-lg font-bold text-black mb-2">
+                  <h3 className="font-display text-xl leading-tight tracking-[-0.02em] font-bold text-label mb-2">
                     No listings here
                   </h3>
-                  <p className="text-neutral-500 text-sm mb-6">
+                  <p className="text-label-2 text-[15px] leading-relaxed mb-6">
                     Try adjusting your filters or area.
                   </p>
                   <button
@@ -705,7 +721,11 @@ export default function Maps() {
         {/* Desktop Collapse Toggle Button */}
         <button
           onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-          className={`hidden md:flex items-center justify-center absolute top-1/2 z-30 bg-white border border-neutral-200 w-6 h-14 rounded-r-xl shadow-md bg-neutral-50 -translate-y-1/2 transform ${isSidebarCollapsed ? "left-0" : "md:portrait:left-82.5 md:landscape:left-105 lg:left-120"}`}
+          aria-label={
+            isSidebarCollapsed ? "Show listings panel" : "Hide listings panel"
+          }
+          aria-expanded={!isSidebarCollapsed}
+          className={`hidden md:flex items-center justify-center absolute top-1/2 z-30 apple-glass border border-black/8 w-7 h-14 rounded-r-xl shadow-card -translate-y-1/2 transform transition-transform active:scale-95 ${isSidebarCollapsed ? "left-0" : "md:portrait:left-82.5 md:landscape:left-105 lg:left-120"}`}
         >
           {isSidebarCollapsed ? (
             <ChevronRight size={16} className="text-neutral-500" />
@@ -722,10 +742,10 @@ export default function Maps() {
                 <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center">
                   <MapPin size={32} className="text-amber-600" />
                 </div>
-                <h3 className="text-lg font-bold text-neutral-800">
+                <h3 className="font-display text-xl leading-tight tracking-[-0.02em] font-bold text-label">
                   Map unavailable
                 </h3>
-                <p className="text-sm text-neutral-500 max-w-xs">
+                <p className="text-[15px] leading-relaxed text-label-2 max-w-xs">
                   Add your MapTiler API key to{" "}
                   <code className="bg-neutral-200 px-1.5 py-0.5 rounded text-xs font-mono">
                     .env
@@ -751,18 +771,18 @@ export default function Maps() {
               <button
                 type="button"
                 aria-label="Zoom in"
-                className="w-9 h-9 flex items-center justify-center text-label transition hover:bg-black/4 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
+                className="w-11 h-11 flex items-center justify-center text-label transition hover:bg-black/4 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
                 onClick={() => map.current?.zoomIn()}
               >
-                <Plus size={16} />
+                <Plus size={18} />
               </button>
               <button
                 type="button"
                 aria-label="Zoom out"
-                className="w-9 h-9 flex items-center justify-center text-label transition hover:bg-black/4 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
+                className="w-11 h-11 flex items-center justify-center text-label transition hover:bg-black/4 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
                 onClick={() => map.current?.zoomOut()}
               >
-                <Minus size={16} />
+                <Minus size={18} />
               </button>
             </div>
           </div>
@@ -790,7 +810,7 @@ export default function Maps() {
                   }}
                 >
                   <div
-                    className={`w-full [@media(max-height:600px)_and_(orientation:landscape)]:max-w-85 rounded-card transition-transform ${selectedListing === listing.id ? "ring-2 ring-[#17294F]/30 scale-[1.01]" : "scale-100"}`}
+                    className={`w-full [@media(max-height:600px)_and_(orientation:landscape)]:max-w-85 rounded-card transition-transform ${selectedListing === listing.id ? "ring-2 ring-[#17294F]/40 shadow-card scale-[1.01]" : "scale-100"}`}
                   >
                     <ListingCard
                       listing={listing}

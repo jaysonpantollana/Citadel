@@ -213,6 +213,7 @@ export default function ListingDetail() {
     setIsPhotoGalleryOpen(true);
   };
 
+  // Each social keeps its own brand colour so it reads at a glance.
   const hostSocials = [
     {
       label: "Facebook",
@@ -230,7 +231,7 @@ export default function ListingDetail() {
       label: "X",
       href: listing.host?.socials?.x,
       Icon: Twitter,
-      iconClass: "text-[#1DA1F2]",
+      iconClass: "text-[#000000]",
     },
     {
       label: "TikTok",
@@ -767,7 +768,7 @@ export default function ListingDetail() {
               <div className="sticky top-14 lg:top-20 flex flex-col gap-4 max-h-[calc(100dvh-120px)]">
                 <div
                   data-testid="landlord-card"
-                  className="rounded-3xl p-5 border border-black/6 shadow-[0_0_2px_rgba(15,23,42,0.05),0_0_6px_rgba(15,23,42,0.04),0_0_32px_rgba(15,23,42,0.09)] flex flex-col gap-5 bg-white overflow-y-auto min-h-0"
+                  className="rounded-3xl p-6 border border-black/[0.06] shadow-card flex flex-col gap-5 bg-white overflow-y-auto min-h-0"
                 >
                   <div className="flex items-center justify-between gap-3 shrink-0">
                     <div className="flex items-baseline gap-1 min-w-0">
@@ -779,11 +780,11 @@ export default function ListingDetail() {
                       </span>
                     </div>
                     <span
-                      className="inline-flex items-center gap-1 rounded-full bg-grouped px-2.5 py-1 text-[13px] font-semibold text-label tabular-nums whitespace-nowrap"
+                      className="inline-flex items-center gap-1 rounded-full bg-grouped ring-1 ring-black/[0.04] px-2.5 py-1 text-[13px] font-semibold text-label tabular-nums whitespace-nowrap"
                       title={`${listing.rating.toFixed(2)} out of 5 stars`}
                     >
                       <Star
-                        size={13}
+                        size={14}
                         className="fill-[#ff9500] text-[#ff9500]"
                         aria-hidden="true"
                       />
@@ -801,7 +802,7 @@ export default function ListingDetail() {
                           type="button"
                           onClick={handleHostProfileClick}
                           aria-label={`View landlord profile for ${listing.host.name}`}
-                          className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+                          className="shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] transition-transform duration-100 ease-out active:scale-95 motion-reduce:transition-none"
                         >
                           {listing.host.image && !brokenHostAvatar ? (
                             <img
@@ -830,14 +831,14 @@ export default function ListingDetail() {
                               {listing.host.name}
                             </span>
                             <BadgeCheck
-                              size={16}
+                              size={18}
                               className="fill-[#17294F] text-white shrink-0"
                               aria-hidden="true"
                             />
                           </button>
                           {listing.host.phone ? (
-                            <div className="flex items-center gap-1">
-                              <span className="text-[13px] font-medium text-label-2 tabular-nums truncate">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[14px] font-medium text-label-2 tabular-nums truncate">
                                 {listing.host.phone}
                               </span>
                               <CopyConfirm
@@ -848,7 +849,7 @@ export default function ListingDetail() {
                               />
                             </div>
                           ) : (
-                            <p className="text-[13px] font-medium text-[#86868b]">
+                            <p className="text-[14px] font-medium text-label-2">
                               No contact number provided
                             </p>
                           )}
@@ -867,7 +868,7 @@ export default function ListingDetail() {
                                 )
                               }
                               aria-label={`Call landlord ${listing.host.name} at ${listing.host.phone}`}
-                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border-2 border-[#17294F] text-[#17294F] text-[15px] font-semibold transition hover:bg-[#17294F]/5 active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-[#17294F] text-white text-[15px] font-semibold shadow-sm transition-[transform,background-color] duration-100 ease-out hover:bg-[#17294F]/90 active:scale-[0.97] motion-reduce:transition-none outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
                             >
                               <Phone size={15} aria-hidden="true" />
                               Call
@@ -876,7 +877,7 @@ export default function ListingDetail() {
                               href={`sms:${listing.host.phone.replace(/[^\d+]/g, "")}`}
                               onClick={handleMessageClick}
                               aria-label={`Message landlord ${listing.host.name}`}
-                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border border-neutral-300 text-[#17294F] text-[15px] font-semibold shadow-[0_0_6px_rgba(15,23,42,0.10),0_0_40px_rgba(23,41,79,0.22)] transition hover:shadow-[0_0_8px_rgba(15,23,42,0.12),0_0_56px_rgba(23,41,79,0.28)] hover:-translate-y-px active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border border-black/10 text-label text-[15px] font-semibold shadow-sm transition-[transform,background-color,box-shadow] duration-100 ease-out hover:bg-grouped active:scale-[0.97] motion-reduce:transition-none outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
                             >
                               <MessageSquare size={15} aria-hidden="true" />
                               Message
@@ -888,7 +889,7 @@ export default function ListingDetail() {
                               type="button"
                               disabled
                               aria-label="Call unavailable — no contact number provided"
-                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border-2 border-[#17294F] text-[#17294F] text-[15px] font-semibold opacity-40 cursor-not-allowed"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-[#17294F] text-white text-[15px] font-semibold shadow-sm opacity-40 cursor-not-allowed"
                             >
                               <Phone size={15} aria-hidden="true" />
                               Call
@@ -897,7 +898,7 @@ export default function ListingDetail() {
                               type="button"
                               disabled
                               aria-label="Message unavailable — no contact number provided"
-                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border border-neutral-300 text-[#17294F] text-[15px] font-semibold shadow-[0_0_2px_rgba(23,41,79,0.10),0_0_10px_rgba(23,41,79,0.12)] opacity-40 cursor-not-allowed"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border border-black/10 text-label text-[15px] font-semibold shadow-sm opacity-40 cursor-not-allowed"
                             >
                               <MessageSquare size={15} aria-hidden="true" />
                               Message
@@ -918,10 +919,10 @@ export default function ListingDetail() {
                               rel="noopener noreferrer"
                               aria-label={`Landlord on ${label}`}
                               title={label}
-                              className="flex w-10 h-10 items-center justify-center rounded-full transition hover:bg-grouped hover:-translate-y-0.5 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+                              className="flex w-11 h-11 items-center justify-center rounded-full transition-[transform,background-color] duration-100 ease-out hover:bg-grouped motion-safe:hover:-translate-y-0.5 active:scale-95 motion-reduce:transition-none outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
                             >
                               <Icon
-                                size={24}
+                                size={22}
                                 className={iconClass}
                                 aria-hidden="true"
                               />
@@ -932,10 +933,10 @@ export default function ListingDetail() {
                               aria-label={`${label} not provided`}
                               aria-disabled="true"
                               title={`${label} not provided by landlord`}
-                              className="flex w-10 h-10 items-center justify-center cursor-not-allowed"
+                              className="flex w-11 h-11 items-center justify-center cursor-not-allowed"
                             >
                               <Icon
-                                size={24}
+                                size={22}
                                 className={iconClass}
                                 aria-hidden="true"
                               />
