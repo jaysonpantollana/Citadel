@@ -623,8 +623,8 @@ the OS media query, not the toggle. Wire `@custom-variant dark
 (&:where(.dark, .dark *));` if toggle-driven `dark:` is wanted.
 
 - Brand tokens (`src/index.css`): `--color-primary: #17294f`,
-  `--color-accent: #0071e3` (the `#2252D6` seen in components is a
-  hardcoded arbitrary value, not the token); light/dark surface and
+  `--color-accent: #17294F` (single unified app blue; components use
+  the same `#17294F` arbitrary value); light/dark surface and
   text tokens are the remaining CSS variables in the same file.
 - Fonts: Roboto (sans) + Noto Serif (serif accents) via Google Fonts.
 - Skeleton tokens: pale bars (`--skeleton-bg` `#f3f3f5` on white
