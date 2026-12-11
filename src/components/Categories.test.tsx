@@ -12,7 +12,13 @@ describe("Categories chips", () => {
   });
 
   it("styles chips with solid black text and a pop shadow on a white chip", () => {
-    render(<Categories selectedCategory="Apartment" onSelect={vi.fn()} />);
+    const { container } = render(
+      <Categories selectedCategory="Apartment" onSelect={vi.fn()} />,
+    );
+    // No dark: overrides — chips must stay white/black-text in dark mode too
+    // (app surfaces stay light in both themes; see index.css skeleton tokens).
+    expect(container.innerHTML).not.toContain("dark:bg-neutral-900");
+    expect(container.innerHTML).not.toContain("dark:text-white");
     const chip = screen.getByRole("button", { name: "Boarding House" });
     expect(chip).toHaveClass("rounded-xl", "border-none", "h-9");
     expect(chip).not.toHaveClass("rounded-full");
