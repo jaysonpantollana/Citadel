@@ -1,7 +1,16 @@
-﻿import { useState, useRef } from 'react';
-import { X, Camera, MapPin, ChevronDown, User, Mail, Phone, BookOpen } from 'lucide-react';
-import type { OnboardingData } from './OnboardingFlow';
-import { FocusTrap } from './ui/FocusTrap';
+﻿import { useState, useRef } from "react";
+import {
+  X,
+  Camera,
+  MapPin,
+  ChevronDown,
+  User,
+  Mail,
+  Phone,
+  BookOpen,
+} from "lucide-react";
+import type { OnboardingData } from "./OnboardingFlow";
+import { FocusTrap } from "./ui/FocusTrap";
 
 interface OnboardingModalProps {
   isOpen: boolean;
@@ -10,40 +19,63 @@ interface OnboardingModalProps {
   onComplete: (data: Partial<OnboardingData>) => void;
 }
 
-const PHILIPPINE_CITIES = [
-  'Iligan City',
-  'Cagayan de Oro City',
-  'Marawi City',
-  'Ozamiz City',
-  'Davao City',
-  'Manila',
-  'Quezon City',
-  'Cebu City'
-];
+const PHILIPPINE_CITIES = ["Iligan City"];
 
 const BARANGAYS_ILIGAN: Record<string, string[]> = {
-  'Iligan City': [
-    'Abuno', 'Acmac', 'Bagong Silang', 'Bonbonon', 'Bunawan', 'Buru-un',
-    'Dalipuga', 'Del Carmen', 'Digkilaan', 'Ditucalan', 'Dulag',
-    'Hinaplanon', 'Hindang', 'Kabacsanan', 'Kalilangan', 'Kiwalan',
-    'Lanipao', 'Luinab', 'Mahayahay', 'Mainit', 'Mandulog',
-    'Maria Cristina', 'Palao', 'Panoroganan', 'Poblacion', 'Puga-an',
-    'Rogongon', 'San Miguel', 'San Roque', 'Santa Elena', 'Santa Filomena',
-    'Santiago', 'Santo Rosario', 'Saray', 'Suarez', 'Tambacan', 'Tibanga',
-    'Tipanoy', 'Tomas L. Cabili', 'Tubod', 'Ubaldo Laya',
-    'Upper Hinaplanon', 'Upper Tominobo', 'Villa Verde'
+  "Iligan City": [
+    "Abuno",
+    "Acmac",
+    "Bagong Silang",
+    "Bonbonon",
+    "Bunawan",
+    "Buru-un",
+    "Dalipuga",
+    "Del Carmen",
+    "Digkilaan",
+    "Ditucalan",
+    "Dulag",
+    "Hinaplanon",
+    "Hindang",
+    "Kabacsanan",
+    "Kalilangan",
+    "Kiwalan",
+    "Lanipao",
+    "Luinab",
+    "Mahayahay",
+    "Mainit",
+    "Mandulog",
+    "Maria Cristina",
+    "Palao",
+    "Panoroganan",
+    "Poblacion",
+    "Puga-an",
+    "Rogongon",
+    "San Miguel",
+    "San Roque",
+    "Santa Elena",
+    "Santa Filomena",
+    "Santiago",
+    "Santo Rosario",
+    "Saray",
+    "Suarez",
+    "Tambacan",
+    "Tibanga",
+    "Tipanoy",
+    "Tomas L. Cabili",
+    "Tubod",
+    "Ubaldo Laya",
+    "Upper Hinaplanon",
+    "Upper Tominobo",
+    "Villa Verde",
   ],
-  'Cagayan de Oro City': [
-    'Carmen', 'Lapasan', 'Cogon', 'Puntod',
-    'Macasandig', 'Balulang', 'Gusa', 'Bugo'
-  ],
-  'Marawi City': [
-    'Banga', 'Bubong', 'Datu sa Dansalan', 'Mipantao',
-    'Moncado', 'Pacalundo', 'Poblacion', 'Sagonsongan'
-  ]
 };
 
-export function OnboardingModal({ isOpen, data, onClose, onComplete }: OnboardingModalProps) {
+export function OnboardingModal({
+  isOpen,
+  data,
+  onClose,
+  onComplete,
+}: OnboardingModalProps) {
   const [step] = useState(1);
   const [username, setUsername] = useState(data.username);
   const [email, setEmail] = useState(data.email);
@@ -55,7 +87,9 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
   const [gender, setGender] = useState(data.gender);
   const [showCityDropdown, setShowCityDropdown] = useState(false);
   const [showBarangayDropdown, setShowBarangayDropdown] = useState(false);
-  const [profilePhoto, setProfilePhoto] = useState<string | null>(data.profilePhoto);
+  const [profilePhoto, setProfilePhoto] = useState<string | null>(
+    data.profilePhoto,
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,7 +102,17 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
   };
 
   const handleContinue = () => {
-    onComplete({ username, email, phone, bio, city, barangay, streetAddress, gender, profilePhoto });
+    onComplete({
+      username,
+      email,
+      phone,
+      bio,
+      city,
+      barangay,
+      streetAddress,
+      gender,
+      profilePhoto,
+    });
   };
 
   if (!isOpen) return null;
@@ -97,7 +141,7 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
               <div
                 key={s}
                 className={`h-1.5 rounded-full flex-1 transition-all duration-500 ${
-                  s <= step ? 'bg-[#17294F]' : 'bg-neutral-200'
+                  s <= step ? "bg-[#17294F]" : "bg-neutral-200"
                 }`}
               />
             ))}
@@ -116,10 +160,19 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
           </div>
 
           <div className="flex flex-col items-center mb-8">
-            <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+            <div
+              className="relative group cursor-pointer"
+              onClick={() => fileInputRef.current?.click()}
+            >
               <div className="w-24 h-24 rounded-full overflow-hidden bg-neutral-100 border-3 border-white shadow-lg ring-2 ring-[#17294F]/20 group-hover:ring-[#17294F]/40 transition-all">
                 {profilePhoto ? (
-                  <img src={profilePhoto} alt="Profile" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                  <img
+                    src={profilePhoto}
+                    alt="Profile"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-[#17294F]/5 to-[#17294F]/10">
                     <User size={32} className="text-neutral-400" />
@@ -137,7 +190,9 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                 onChange={handlePhotoUpload}
               />
             </div>
-            <p className="text-xs text-neutral-400 font-medium mt-2">Profile Photo</p>
+            <p className="text-xs text-neutral-400 font-medium mt-2">
+              Profile Photo
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
@@ -238,7 +293,9 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-1 h-5 bg-[#17294F] rounded-full" />
-              <h3 className="text-base font-bold text-[#17294F]">Current Address</h3>
+              <h3 className="text-base font-bold text-[#17294F]">
+                Current Address
+              </h3>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
@@ -248,7 +305,10 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                 </label>
                 <div
                   className="relative cursor-pointer"
-                  onClick={() => { setShowCityDropdown(!showCityDropdown); setShowBarangayDropdown(false); }}
+                  onClick={() => {
+                    setShowCityDropdown(!showCityDropdown);
+                    setShowBarangayDropdown(false);
+                  }}
                 >
                   <input
                     type="text"
@@ -268,9 +328,15 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                         key={c}
                         type="button"
                         className={`w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-[#17294F]/5 transition-colors ${
-                          city === c ? 'bg-[#17294F]/10 text-[#17294F]' : 'text-neutral-700'
+                          city === c
+                            ? "bg-[#17294F]/10 text-[#17294F]"
+                            : "text-neutral-700"
                         }`}
-                        onClick={() => { setCity(c); setBarangay(''); setShowCityDropdown(false); }}
+                        onClick={() => {
+                          setCity(c);
+                          setBarangay("");
+                          setShowCityDropdown(false);
+                        }}
                       >
                         {c}
                       </button>
@@ -285,13 +351,16 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                 </label>
                 <div
                   className="relative cursor-pointer"
-                  onClick={() => { setShowBarangayDropdown(!showBarangayDropdown); setShowCityDropdown(false); }}
+                  onClick={() => {
+                    setShowBarangayDropdown(!showBarangayDropdown);
+                    setShowCityDropdown(false);
+                  }}
                 >
                   <input
                     type="text"
                     readOnly
                     value={barangay}
-                    placeholder={city ? 'Select barangay' : 'Select city first'}
+                    placeholder={city ? "Select barangay" : "Select city first"}
                     className="w-full px-4 py-3 text-base border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-neutral-50 font-medium text-neutral-800 cursor-pointer disabled:opacity-50"
                   />
                   <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">
@@ -300,14 +369,21 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                 </div>
                 {showBarangayDropdown && city && (
                   <div className="absolute z-30 top-full left-0 right-0 mt-1 bg-white border border-neutral-200 rounded-xl shadow-lg overflow-hidden max-h-48 overflow-y-auto">
-                    {(BARANGAYS_ILIGAN[city] || ['Poblacion', 'Barangay 1', 'Barangay 2', 'Barangay 3']).map((b) => (
+                    {(
+                      BARANGAYS_ILIGAN[city] || BARANGAYS_ILIGAN["Iligan City"]
+                    ).map((b) => (
                       <button
                         key={b}
                         type="button"
                         className={`w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-[#17294F]/5 transition-colors ${
-                          barangay === b ? 'bg-[#17294F]/10 text-[#17294F]' : 'text-neutral-700'
+                          barangay === b
+                            ? "bg-[#17294F]/10 text-[#17294F]"
+                            : "text-neutral-700"
                         }`}
-                        onClick={() => { setBarangay(b); setShowBarangayDropdown(false); }}
+                        onClick={() => {
+                          setBarangay(b);
+                          setShowBarangayDropdown(false);
+                        }}
                       >
                         {b}
                       </button>
@@ -334,7 +410,6 @@ export function OnboardingModal({ isOpen, data, onClose, onComplete }: Onboardin
                 </div>
               </div>
             </div>
-
           </div>
         </div>
 

@@ -207,7 +207,7 @@ export default function Maps() {
           `${listing.title} - ₱${listing.price.toLocaleString()}/month`,
         );
         el.innerHTML = `
-          <div class="marker-pin" style="cursor: pointer; filter: drop-shadow(0 0 2px rgba(0,0,0,0.25)) drop-shadow(0 0 10px rgba(0,0,0,0.35)); display: flex; align-items: center; justify-content: center;">
+          <div class="marker-pin" style="cursor: pointer; display: flex; align-items: center; justify-content: center;">
             <svg width="30" height="39" viewBox="0 0 26 34" fill="none" aria-hidden="true">
               <path d="M13 0C5.8 0 0 5.8 0 13c0 2.5 1 4.8 2.6 6.5L13 34l10.4-14.5C24 17.8 25 15.5 25 13 25 5.8 20.2 0 13 0z" fill="#ff3b30" stroke="rgba(255,255,255,0.9)" stroke-width="1.2"/>
               <circle cx="13" cy="11.5" r="4.25" fill="#fff"/>

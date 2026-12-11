@@ -45,14 +45,18 @@ describe("mock dataset", () => {
     // Iligan City bounding box (approx. city proper extent).
     const ILIGAN = { latMin: 8.0, latMax: 8.4, lngMin: 124.1, lngMax: 124.4 };
     for (const l of MOCK_LISTINGS) {
-      const [barangay, city] = l.location.split(",").map((s) => s.trim());
+      const parts = l.location.split(",").map((s) => s.trim());
+      const [barangay, city] = parts;
       expect(city).toBe("Iligan City");
+      expect(parts.at(-1)).toBe("Lanao del Norte");
       expect(BARANGAY_LOCATIONS).toContain(barangay);
       expect(l.lat).toBeGreaterThanOrEqual(ILIGAN.latMin);
       expect(l.lat).toBeLessThanOrEqual(ILIGAN.latMax);
       expect(l.lng).toBeGreaterThanOrEqual(ILIGAN.lngMin);
       expect(l.lng).toBeLessThanOrEqual(ILIGAN.lngMax);
-      expect(l.host?.location.endsWith(", Iligan City")).toBe(true);
+      expect(l.host?.location.endsWith(", Iligan City, Lanao del Norte")).toBe(
+        true,
+      );
     }
   });
 

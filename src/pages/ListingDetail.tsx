@@ -31,8 +31,6 @@ import {
   Users,
   Trash2,
   Phone,
-  Check,
-  Copy,
   MessageSquare,
   ChevronDown,
   Facebook,
@@ -44,6 +42,8 @@ import React, { useState, useEffect, lazy, Suspense } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { cn, copyText } from "../lib/utils";
 import { isSafeSocialUrl } from "../components/tenantSchemas";
+import CopyConfirm from "../components/CopyConfirm";
+import { useCountUp } from "../hooks/useCountUp";
 import { ListingModal } from "../components/ListingModal";
 import { LandlordListingsModal } from "../components/LandlordListingsModal";
 const PhotoCarouselOverlay = lazy(() =>
@@ -102,7 +102,8 @@ export default function ListingDetail() {
   const [showAllReviewsMobile, setShowAllReviewsMobile] = useState(false);
   const [isLandlordListingsOpen, setIsLandlordListingsOpen] = useState(false);
   const [reviewToDelete, setReviewToDelete] = useState<string | null>(null);
-  const [copiedContact, setCopiedContact] = useState<string | null>(null);
+  // Running-number effect for the landlord-card price (0 -> listing.price).
+  const animatedPrice = useCountUp(listing?.price ?? 0);
   // Tenant avatars whose photo failed to load -> initials fallback
   const [brokenTenantAvatars, setBrokenTenantAvatars] = useState<
     ReadonlySet<string>
@@ -122,12 +123,10 @@ export default function ListingDetail() {
     action();
   };
 
-  const copyToClipboard = (text: string, type: string) => {
-    void copyText(text).then((ok) => {
-      if (!ok) return;
-      setCopiedContact(type);
-      setTimeout(() => setCopiedContact(null), 1500);
-    });
+  // Silent copy for the Call button — no visual confirmation; only the
+  // copy icon (CopyConfirm) shows the copied check.
+  const copyToClipboard = (text: string) => {
+    void copyText(text);
   };
 
   // Native tel: navigation proceeds by default; we only copy alongside it.
@@ -141,15 +140,16 @@ export default function ListingDetail() {
       setIsAuthModalOpen(true);
       return;
     }
-    copyToClipboard(phone, "Phone");
+    copyToClipboard(phone);
   };
 
-  const handleCopyPhoneClick = (phone: string) => {
+  // CopyConfirm guard: signed-out users get the auth gate instead of a copy.
+  const handleCopyPhoneClick = () => {
     if (!isAuthenticated) {
       setIsAuthModalOpen(true);
-      return;
+      return false;
     }
-    copyToClipboard(phone, "Phone");
+    return true;
   };
 
   const handleMessageClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -772,7 +772,7 @@ export default function ListingDetail() {
                   <div className="flex items-center justify-between gap-3 shrink-0">
                     <div className="flex items-baseline gap-1 min-w-0">
                       <span className="text-[28px] leading-none font-bold tracking-[-0.02em] text-label tabular-nums">
-                        ₱{listing.price.toLocaleString()}
+                        ₱{animatedPrice.toLocaleString()}
                       </span>
                       <span className="text-[13px] font-medium text-label-2">
                         / month
@@ -840,27 +840,12 @@ export default function ListingDetail() {
                               <span className="text-[13px] font-medium text-label-2 tabular-nums truncate">
                                 {listing.host.phone}
                               </span>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleCopyPhoneClick(
-                                    listing.host!.phone as string,
-                                  )
-                                }
+                              <CopyConfirm
+                                text={listing.host!.phone as string}
                                 aria-label="Copy phone number"
                                 title="Copy phone number"
-                                className={
-                                  copiedContact === "Phone"
-                                    ? "flex w-6 h-6 rounded-full bg-[#248a3d]/10 text-[#248a3d] items-center justify-center shrink-0 transition outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
-                                    : "flex w-6 h-6 rounded-full text-[#86868b] items-center justify-center shrink-0 transition hover:text-label hover:bg-grouped active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
-                                }
-                              >
-                                {copiedContact === "Phone" ? (
-                                  <Check size={14} aria-hidden="true" />
-                                ) : (
-                                  <Copy size={14} aria-hidden="true" />
-                                )}
-                              </button>
+                                beforeCopy={handleCopyPhoneClick}
+                              />
                             </div>
                           ) : (
                             <p className="text-[13px] font-medium text-[#86868b]">
@@ -891,7 +876,7 @@ export default function ListingDetail() {
                               href={`sms:${listing.host.phone.replace(/[^\d+]/g, "")}`}
                               onClick={handleMessageClick}
                               aria-label={`Message landlord ${listing.host.name}`}
-                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white text-[#17294F] text-[15px] font-semibold shadow-[0_0_6px_rgba(15,23,42,0.10),0_0_40px_rgba(23,41,79,0.22)] transition hover:shadow-[0_0_8px_rgba(15,23,42,0.12),0_0_56px_rgba(23,41,79,0.28)] hover:-translate-y-px active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border border-neutral-300 text-[#17294F] text-[15px] font-semibold shadow-[0_0_6px_rgba(15,23,42,0.10),0_0_40px_rgba(23,41,79,0.22)] transition hover:shadow-[0_0_8px_rgba(15,23,42,0.12),0_0_56px_rgba(23,41,79,0.28)] hover:-translate-y-px active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
                             >
                               <MessageSquare size={15} aria-hidden="true" />
                               Message
@@ -912,7 +897,7 @@ export default function ListingDetail() {
                               type="button"
                               disabled
                               aria-label="Message unavailable — no contact number provided"
-                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white text-[#17294F] text-[15px] font-semibold shadow-[0_0_2px_rgba(23,41,79,0.10),0_0_10px_rgba(23,41,79,0.12)] opacity-40 cursor-not-allowed"
+                              className="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-white border border-neutral-300 text-[#17294F] text-[15px] font-semibold shadow-[0_0_2px_rgba(23,41,79,0.10),0_0_10px_rgba(23,41,79,0.12)] opacity-40 cursor-not-allowed"
                             >
                               <MessageSquare size={15} aria-hidden="true" />
                               Message

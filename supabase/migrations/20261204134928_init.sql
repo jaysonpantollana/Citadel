@@ -74,7 +74,7 @@ create table public.properties (
   address          text not null,
   barangay         text not null,
   city             text not null,
-  province         text not null default 'Metro Manila',
+  province         text not null default 'Lanao del Norte',
   lat              double precision check (lat is null or lat between -90 and 90),
   lng              double precision check (lng is null or lng between -180 and 180),
   nearby_landmarks text,

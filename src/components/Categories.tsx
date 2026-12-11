@@ -7,6 +7,7 @@
 // @known-issues: Math.random() during render (seed not stable — will re-randomize on re-render)
 
 import React, { useState, useEffect, useMemo } from "react";
+import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { CATEGORIES } from "../lib/constants";
 import { cn } from "../lib/utils";
@@ -22,6 +23,11 @@ export default function Categories({
   onSelect,
 }: CategoriesProps) {
   const scrollRef = React.useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  // Spring copied from Watermelon UI ContinuousTabs; instant under reduced motion.
+  const pillTransition = reduceMotion
+    ? { duration: 0 }
+    : ({ type: "spring", stiffness: 380, damping: 30, mass: 0.9 } as const);
 
   const [clickCounts, setClickCounts] = useState<Record<string, number>>(() => {
     try {
@@ -93,34 +99,49 @@ export default function Categories({
         <Icons.ChevronRight className="size-5 text-black" />
       </button>
 
-      <div
-        ref={scrollRef}
-        className="flex flex-row items-center gap-4 overflow-x-auto no-scrollbar scroll-smooth pl-4 md:pl-12 pr-4 md:pr-12 py-1 w-full touch-pan-x"
-      >
-        {displayedCategories.map((category) => {
-          const isSelected = selectedCategory === category.label;
+      <LayoutGroup id="categories">
+        <div
+          ref={scrollRef}
+          className="flex flex-row items-center gap-4 overflow-x-auto no-scrollbar scroll-smooth pl-4 md:pl-12 pr-4 md:pr-12 py-1 w-full touch-pan-x"
+        >
+          {displayedCategories.map((category) => {
+            const isSelected = selectedCategory === category.label;
 
-          return (
-            <button
-              key={category.label}
-              aria-pressed={isSelected}
-              onClick={() => handleChipClick(category.label)}
-              className={cn(
-                "h-9 px-4 inline-flex items-center justify-center rounded-xl border-none text-[13px] font-semibold transition-[background-color,color,box-shadow,transform] duration-200 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400",
-                isSelected
-                  ? category.label === "ALL"
-                    ? "bg-black text-white shadow-lg shadow-neutral-400/40 ring-1 ring-black/10"
-                    : "bg-[#17294F] text-white shadow-lg shadow-neutral-400/40 ring-1 ring-black/10"
-                  : "bg-white text-black shadow-md shadow-neutral-400/30 ring-1 ring-black/5 hover:bg-neutral-100",
-              )}
-            >
-              {category.label}
-            </button>
-          );
-        })}
-        {/* End Spacer to guarantee the rightmost items can be scrolled into view without clipping */}
-        <div className="w-4 md:w-12 h-1 shrink-0" aria-hidden="true" />
-      </div>
+            return (
+              <button
+                key={category.label}
+                aria-pressed={isSelected}
+                onClick={() => handleChipClick(category.label)}
+                className={cn(
+                  "relative h-9 px-4 inline-flex items-center justify-center rounded-xl border-none text-[13px] font-semibold transition-[background-color,color,box-shadow,transform] duration-200 whitespace-nowrap shrink-0 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400",
+                  // Selected chip sits above neighbours so the shared pill
+                  // slides over them instead of hiding behind their white bg.
+                  isSelected ? "z-10 text-white" : "z-0",
+                  !isSelected &&
+                    "bg-white text-black shadow-md shadow-neutral-400/30 ring-1 ring-black/5 hover:bg-neutral-100",
+                )}
+              >
+                {isSelected && (
+                  <motion.div
+                    data-testid="category-pill"
+                    layoutId="category-pill"
+                    transition={pillTransition}
+                    className={cn(
+                      "absolute inset-0 rounded-xl shadow-lg shadow-neutral-400/40 ring-1 ring-black/10 transition-colors duration-300",
+                      category.label === "ALL" ? "bg-black" : "bg-[#17294F]",
+                    )}
+                  />
+                )}
+                <motion.span layout="position" className="relative z-10">
+                  {category.label}
+                </motion.span>
+              </button>
+            );
+          })}
+          {/* End Spacer to guarantee the rightmost items can be scrolled into view without clipping */}
+          <div className="w-4 md:w-12 h-1 shrink-0" aria-hidden="true" />
+        </div>
+      </LayoutGroup>
     </div>
   );
 }

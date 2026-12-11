@@ -148,6 +148,16 @@ describe("ListingDetail landlord contact in price section", () => {
     expect(writeText).toHaveBeenCalledWith(PHONE);
   });
 
+  it("only the copy icon shows the copied confirmation, not the Call button", async () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole("link", { name: /call landlord/i }));
+    expect(screen.queryByText("Copied")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /copy phone number/i }));
+    expect(await screen.findByText("Copied")).toBeInTheDocument();
+  });
+
   it("shows landlord social icons for provided profiles and drops unsafe URLs", () => {
     hoisted.listing = {
       ...listing,
@@ -202,10 +212,13 @@ describe("ListingDetail landlord contact in price section", () => {
     expect(screen.getByText("RL")).toBeInTheDocument();
   });
 
-  it("shows the price pill and right-aligned listing rating in the landlord card", () => {
+  it("shows the price pill and right-aligned listing rating in the landlord card", async () => {
     renderPage();
     const card = screen.getByTestId("landlord-card");
-    expect(within(card).getByText(/₱3,800/)).toBeInTheDocument();
+    // Price counts up to its final value, so await the settled text.
+    expect(
+      await within(card).findByText(/₱3,800/, undefined, { timeout: 3000 }),
+    ).toBeInTheDocument();
     expect(within(card).getByText(/\/\s*month/i)).toBeInTheDocument();
     expect(within(card).getByText("4.00")).toBeInTheDocument();
     expect(

@@ -6,7 +6,7 @@ const bare = (id: string): Listing =>
   ({
     id,
     title: "T",
-    location: "Tibanga, Iligan City",
+    location: "Tibanga, Iligan City, Lanao del Norte",
     description: "",
     price: 1000,
     rating: 0,

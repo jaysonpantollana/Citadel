@@ -47,7 +47,7 @@ export const MOCK_DATA_ENABLED = typeof window !== "undefined" && compute();
 export const MOCK_PROFILE = {
   name: "Micheal B. Jordan",
   details: "BS Computer Science · Junior",
-  location: "Tibanga, Iligan City",
+  location: "Tibanga, Iligan City, Lanao del Norte",
   occupation: "student",
   bio: "Graduate student at MSU-IIT looking for a quiet, friendly place near campus. I keep a tidy room, enjoy cooking on weekends, and value a calm, study-friendly home.",
   tags: ["Introvert", "Night owl", "Non-smoker", "Pet-friendly", "Studious"],
@@ -60,14 +60,14 @@ const HOST = {
   rating: 4.8,
   hostingDuration: "3 years",
   work: "Boarding house owner",
-  location: "Tibanga, Iligan City",
+  location: "Tibanga, Iligan City, Lanao del Norte",
 };
 
 /** Factory so each mock listing is one line; defaults fill the required fields. */
 const L = (
   p: Partial<Listing> & Pick<Listing, "id" | "title" | "category" | "price">,
 ): Listing => ({
-  location: "Tibanga, Iligan City",
+  location: "Tibanga, Iligan City, Lanao del Norte",
   description:
     "Quiet place near MSU-IIT with fast Wi-Fi, own CR, and a study desk. Mock listing for UI review.",
   rating: 4.8,
@@ -104,7 +104,7 @@ export const MOCK_LISTINGS: Listing[] = [
     category: "Apartment",
     price: 9500,
     image: "/bg_2.webp",
-    location: "Palao, Iligan City",
+    location: "Palao, Iligan City, Lanao del Norte",
     lat: 8.2341,
     lng: 124.2567,
   }),
@@ -114,7 +114,7 @@ export const MOCK_LISTINGS: Listing[] = [
     category: "Bed Spacer",
     price: 1800,
     image: "/bg_3.webp",
-    location: "Hinaplanon, Iligan City",
+    location: "Hinaplanon, Iligan City, Lanao del Norte",
     lat: 8.2219,
     lng: 124.2388,
     amenities: ["All females", "Free water", "Free electricity", "Study area"],
