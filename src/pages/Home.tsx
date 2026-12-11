@@ -233,7 +233,7 @@ export default function Home() {
             <div className="bg-[#17294F]/10 p-6 rounded-full mb-4">
               <Search size={32} className="text-[#17294F]" />
             </div>
-            <h2 className="text-[22px] font-bold font-display text-[#1d1d1f] mb-2">
+            <h2 className="text-[22px] font-bold font-display text-label mb-2">
               No listings found
             </h2>
             <p className="text-label-2 mb-6 text-[15px] sm:text-base">

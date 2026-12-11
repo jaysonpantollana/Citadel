@@ -594,7 +594,7 @@ export default function ListingDetail() {
                           <FileText size={24} className="text-[#17294F]" />
                         </div>
                         <div>
-                          <h4 className="text-[17px] font-semibold leading-[1.25] tracking-[-0.01em] text-neutral-900">
+                          <h4 className="text-[17px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900">
                             Standard Lease Agreement
                           </h4>
                           <p className="text-[13px] leading-[1.3] text-neutral-500 mt-0.5">
@@ -707,7 +707,7 @@ export default function ListingDetail() {
               </details>
 
               {hasCoords && (
-                <div className="py-12 border-t border-black/[0.06] flex flex-col gap-6 mt-10">
+                <div className="py-12 border-t border-black/6 flex flex-col gap-6 mt-10">
                   <div className="flex items-center gap-3">
                     <MapPin
                       size={26}
@@ -715,10 +715,10 @@ export default function ListingDetail() {
                       aria-hidden="true"
                     />
                     <div className="min-w-0">
-                      <h3 className="text-[20px] leading-[1.2] font-semibold tracking-[-0.015em] text-[#1d1d1f]">
+                      <h3 className="text-[20px] leading-[1.2] font-semibold tracking-[-0.015em] text-label">
                         {listing.location}
                       </h3>
-                      <p className="text-[13px] text-[#6e6e73] mt-0.5 tabular-nums">
+                      <p className="text-[13px] text-label-2 mt-0.5 tabular-nums">
                         {listing.lat?.toFixed(4)}°, {listing.lng?.toFixed(4)}°
                       </p>
                     </div>
@@ -729,7 +729,7 @@ export default function ListingDetail() {
                     role="button"
                     tabIndex={0}
                     aria-label="Expand map"
-                    className="w-full h-[60vh] md:h-135 relative z-0 group cursor-pointer rounded-[24px] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+                    className="w-full h-[60vh] md:h-135 relative z-0 group cursor-pointer rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
                     onClick={() => setIsMapModalOpen(true)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
@@ -738,10 +738,10 @@ export default function ListingDetail() {
                       }
                     }}
                   >
-                    <div className="absolute inset-0 z-20 group-hover:bg-black/[0.03] transition-colors rounded-[24px] pointer-events-none" />
+                    <div className="absolute inset-0 z-20 group-hover:bg-black/3 transition-colors rounded-3xl pointer-events-none" />
                     <Suspense
                       fallback={
-                        <div className="w-full h-full bg-[#f5f5f7] animate-pulse rounded-[24px]" />
+                        <div className="w-full h-full bg-grouped animate-pulse rounded-3xl" />
                       }
                     >
                       <MapTilerView
@@ -767,19 +767,19 @@ export default function ListingDetail() {
               <div className="sticky top-14 lg:top-20 flex flex-col gap-4 max-h-[calc(100dvh-120px)]">
                 <div
                   data-testid="landlord-card"
-                  className="rounded-[24px] p-5 border border-black/[0.06] shadow-[0_0_2px_rgba(15,23,42,0.05),0_0_6px_rgba(15,23,42,0.04),0_0_32px_rgba(15,23,42,0.09)] flex flex-col gap-5 bg-white overflow-y-auto min-h-0"
+                  className="rounded-3xl p-5 border border-black/6 shadow-[0_0_2px_rgba(15,23,42,0.05),0_0_6px_rgba(15,23,42,0.04),0_0_32px_rgba(15,23,42,0.09)] flex flex-col gap-5 bg-white overflow-y-auto min-h-0"
                 >
                   <div className="flex items-center justify-between gap-3 shrink-0">
                     <div className="flex items-baseline gap-1 min-w-0">
-                      <span className="text-[28px] leading-none font-bold tracking-[-0.02em] text-[#1d1d1f] tabular-nums">
+                      <span className="text-[28px] leading-none font-bold tracking-[-0.02em] text-label tabular-nums">
                         ₱{listing.price.toLocaleString()}
                       </span>
-                      <span className="text-[13px] font-medium text-[#6e6e73]">
+                      <span className="text-[13px] font-medium text-label-2">
                         / month
                       </span>
                     </div>
                     <span
-                      className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] px-2.5 py-1 text-[13px] font-semibold text-[#1d1d1f] tabular-nums whitespace-nowrap"
+                      className="inline-flex items-center gap-1 rounded-full bg-grouped px-2.5 py-1 text-[13px] font-semibold text-label tabular-nums whitespace-nowrap"
                       title={`${listing.rating.toFixed(2)} out of 5 stars`}
                     >
                       <Star
@@ -791,7 +791,7 @@ export default function ListingDetail() {
                     </span>
                   </div>
 
-                  <div className="h-px bg-black/[0.06] w-full shrink-0" />
+                  <div className="h-px bg-black/6 w-full shrink-0" />
 
                   {/* Landlord profile, contact details & actions */}
                   {listing.host && (
@@ -807,12 +807,12 @@ export default function ListingDetail() {
                             <img
                               src={listing.host.image}
                               alt={listing.host.name}
-                              className="w-14 h-14 rounded-full object-cover ring-1 ring-black/[0.06] shrink-0"
+                              className="w-14 h-14 rounded-full object-cover ring-1 ring-black/6 shrink-0"
                               onError={() => setBrokenHostAvatar(true)}
                             />
                           ) : (
                             <span
-                              className="flex w-14 h-14 rounded-full bg-[#1d1d1f] text-white text-[17px] font-semibold tracking-[0.01em] items-center justify-center shrink-0"
+                              className="flex w-14 h-14 rounded-full bg-label text-white text-[17px] font-semibold tracking-[0.01em] items-center justify-center shrink-0"
                               aria-hidden="true"
                             >
                               {getInitials(listing.host.name)}
@@ -826,7 +826,7 @@ export default function ListingDetail() {
                             aria-label={`View landlord profile for ${listing.host.name}`}
                             className="flex items-center gap-1.5 min-w-0 text-left rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
                           >
-                            <span className="text-[17px] leading-snug font-semibold tracking-[-0.02em] text-[#1d1d1f] truncate">
+                            <span className="text-[17px] leading-snug font-semibold tracking-[-0.02em] text-label truncate">
                               {listing.host.name}
                             </span>
                             <BadgeCheck
@@ -837,7 +837,7 @@ export default function ListingDetail() {
                           </button>
                           {listing.host.phone ? (
                             <div className="flex items-center gap-1">
-                              <span className="text-[13px] font-medium text-[#6e6e73] tabular-nums truncate">
+                              <span className="text-[13px] font-medium text-label-2 tabular-nums truncate">
                                 {listing.host.phone}
                               </span>
                               <button
@@ -852,7 +852,7 @@ export default function ListingDetail() {
                                 className={
                                   copiedContact === "Phone"
                                     ? "flex w-6 h-6 rounded-full bg-[#248a3d]/10 text-[#248a3d] items-center justify-center shrink-0 transition outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
-                                    : "flex w-6 h-6 rounded-full text-[#86868b] items-center justify-center shrink-0 transition hover:text-[#1d1d1f] hover:bg-[#f5f5f7] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+                                    : "flex w-6 h-6 rounded-full text-[#86868b] items-center justify-center shrink-0 transition hover:text-label hover:bg-grouped active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
                                 }
                               >
                                 {copiedContact === "Phone" ? (
@@ -933,7 +933,7 @@ export default function ListingDetail() {
                               rel="noopener noreferrer"
                               aria-label={`Landlord on ${label}`}
                               title={label}
-                              className="flex w-10 h-10 items-center justify-center rounded-full transition hover:bg-[#f5f5f7] hover:-translate-y-0.5 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
+                              className="flex w-10 h-10 items-center justify-center rounded-full transition hover:bg-grouped hover:-translate-y-0.5 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
                             >
                               <Icon
                                 size={24}
@@ -1199,7 +1199,7 @@ export default function ListingDetail() {
             className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-[17px] font-semibold leading-[1.25] tracking-[-0.01em] text-neutral-900 mb-2">
+            <h3 className="text-[17px] font-semibold leading-tight tracking-[-0.01em] text-neutral-900 mb-2">
               Delete review?
             </h3>
             <p className="text-[15px] leading-[1.45] text-neutral-500 mb-6">

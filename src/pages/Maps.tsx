@@ -505,7 +505,7 @@ export default function Maps() {
                       }}
                     >
                       <div className="space-y-4">
-                        <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                        <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none mask-[linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
                           <div className="grid gap-0.5">
                             {BARANGAY_LOCATIONS.map((loc) => (
                               <button
@@ -596,7 +596,7 @@ export default function Maps() {
                         width: dropdownPosition.width,
                       }}
                     >
-                      <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                      <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none mask-[linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
                         <div className="grid grid-cols-1 gap-0.5">
                           {budgetRanges.map((range) => (
                             <button
@@ -665,7 +665,7 @@ export default function Maps() {
                   <div
                     key={listing.id}
                     id={`listing-${listing.id}`}
-                    className={`rounded-[20px] cursor-pointer transition-shadow ${selectedListing === listing.id ? "ring-2 ring-[#17294F]/30" : ""}`}
+                    className={`rounded-card cursor-pointer transition-shadow ${selectedListing === listing.id ? "ring-2 ring-[#17294F]/30" : ""}`}
                     onClick={() => handleListingClick(listing)}
                   >
                     <ListingCard
@@ -747,11 +747,11 @@ export default function Maps() {
           {loading && apiKey && <MapsMapSkeleton />}
 
           <div className="hidden md:flex absolute bottom-8 right-8 z-10">
-            <div className="apple-glass flex flex-col rounded-[14px] shadow-[0_0_2px_rgb(0_0_0/0.08),0_0_24px_rgb(0_0_0/0.10)] ring-1 ring-black/[0.06] overflow-hidden divide-y divide-black/[0.06]">
+            <div className="apple-glass flex flex-col rounded-[14px] shadow-[0_0_2px_rgb(0_0_0/0.08),0_0_24px_rgb(0_0_0/0.10)] ring-1 ring-black/6 overflow-hidden divide-y divide-black/6">
               <button
                 type="button"
                 aria-label="Zoom in"
-                className="w-9 h-9 flex items-center justify-center text-[#1d1d1f] transition hover:bg-black/[0.04] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
+                className="w-9 h-9 flex items-center justify-center text-label transition hover:bg-black/4 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
                 onClick={() => map.current?.zoomIn()}
               >
                 <Plus size={16} />
@@ -759,7 +759,7 @@ export default function Maps() {
               <button
                 type="button"
                 aria-label="Zoom out"
-                className="w-9 h-9 flex items-center justify-center text-[#1d1d1f] transition hover:bg-black/[0.04] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
+                className="w-9 h-9 flex items-center justify-center text-label transition hover:bg-black/4 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
                 onClick={() => map.current?.zoomOut()}
               >
                 <Minus size={16} />
@@ -774,7 +774,7 @@ export default function Maps() {
             role="status"
             aria-busy={loading || undefined}
             aria-label={loading ? "Loading listings" : undefined}
-            className="flex gap-4 overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none"
           >
             {loading ? (
               <MapsMobileSkeleton />
@@ -790,7 +790,7 @@ export default function Maps() {
                   }}
                 >
                   <div
-                    className={`w-full [@media(max-height:600px)_and_(orientation:landscape)]:max-w-85 rounded-[20px] transition-transform ${selectedListing === listing.id ? "ring-2 ring-[#17294F]/30 scale-[1.01]" : "scale-100"}`}
+                    className={`w-full [@media(max-height:600px)_and_(orientation:landscape)]:max-w-85 rounded-card transition-transform ${selectedListing === listing.id ? "ring-2 ring-[#17294F]/30 scale-[1.01]" : "scale-100"}`}
                   >
                     <ListingCard
                       listing={listing}

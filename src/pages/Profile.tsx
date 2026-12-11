@@ -660,7 +660,7 @@ export default function Profile() {
                 </span>
               </div>
               <div className="flex-1 min-w-0 text-left">
-                <h1 className="text-2xl md:text-[28px] leading-tight font-bold tracking-tight text-white break-words [text-shadow:0_0_2px_rgba(0,0,0,0.4),0_0_8px_rgba(0,0,0,0.45)]">
+                <h1 className="text-2xl md:text-[28px] leading-tight font-bold tracking-tight text-white wrap-break-word [text-shadow:0_0_2px_rgba(0,0,0,0.4),0_0_8px_rgba(0,0,0,0.45)]">
                   {profileName || "Your Name"}
                 </h1>
                 <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-white/85">

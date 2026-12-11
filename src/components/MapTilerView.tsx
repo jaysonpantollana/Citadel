@@ -124,17 +124,17 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
   }, [hideControls]);
 
   return (
-    <div className="relative w-full h-full rounded-[24px] overflow-hidden ring-1 ring-black/[0.06] bg-[#f5f5f7] flex items-center justify-center">
+    <div className="relative w-full h-full rounded-3xl overflow-hidden ring-1 ring-black/6 bg-grouped flex items-center justify-center">
       {/* Custom Map Controls - Bottom Right Container style */}
       {!hideControls && (
         <div className="absolute bottom-4 right-4 z-20">
           {/* Zoom Stack */}
-          <div className="apple-glass flex flex-col rounded-[14px] shadow-[0_0_2px_rgb(0_0_0/0.08),0_0_24px_rgb(0_0_0/0.10)] ring-1 ring-black/[0.06] overflow-hidden divide-y divide-black/[0.06]">
+          <div className="apple-glass flex flex-col rounded-[14px] shadow-[0_0_2px_rgb(0_0_0/0.08),0_0_24px_rgb(0_0_0/0.10)] ring-1 ring-black/6 overflow-hidden divide-y divide-black/6">
             <button
               type="button"
               aria-label="Zoom in"
               onClick={handleZoomIn}
-              className="w-9 h-9 flex items-center justify-center text-[#1d1d1f] transition hover:bg-black/[0.04] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
+              className="w-9 h-9 flex items-center justify-center text-label transition hover:bg-black/4 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
             >
               <svg
                 className="w-4 h-4"
@@ -155,7 +155,7 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
               type="button"
               aria-label="Zoom out"
               onClick={handleZoomOut}
-              className="w-9 h-9 flex items-center justify-center text-[#1d1d1f] transition hover:bg-black/[0.04] active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
+              className="w-9 h-9 flex items-center justify-center text-label transition hover:bg-black/4 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17294F]"
             >
               <svg
                 className="w-4 h-4"
@@ -195,7 +195,7 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
           </div>
 
           {/* Fallback Marker (Only visible when live map is not active) */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[60%] pointer-events-none z-10 flex flex-col items-center">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 translate-y-[-60%] pointer-events-none z-10 flex flex-col items-center">
             <div className="w-16 h-16 bg-[#17294F]/10 rounded-full animate-ping absolute top-0" />
             <div className="relative z-20">
               <svg
@@ -219,8 +219,8 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
       {!!apiKey && shouldLoadMap && !mapLoaded && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-neutral-50 backdrop-blur-md">
           <div className="flex flex-col items-center gap-4">
-            <div className="w-8 h-8 border-[3px] border-black/[0.08] border-t-[#17294F] rounded-full animate-spin" />
-            <span className="text-[13px] font-medium text-[#6e6e73] animate-pulse">
+            <div className="w-8 h-8 border-[3px] border-black/8 border-t-[#17294F] rounded-full animate-spin" />
+            <span className="text-[13px] font-medium text-label-2 animate-pulse">
               Loading map…
             </span>
           </div>

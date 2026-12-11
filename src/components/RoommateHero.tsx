@@ -183,7 +183,7 @@ export default function RoommateHero({
                 </button>
                 <div
                   ref={locationScrollRef}
-                  className="max-h-50 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pr-10"
+                  className="max-h-50 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none pr-10"
                 >
                   <div className="grid gap-1">
                     {BARANGAY_LOCATIONS.map((loc) => (
@@ -244,7 +244,7 @@ export default function RoommateHero({
                 </button>
                 <div
                   ref={budgetScrollRef}
-                  className="max-h-50 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pr-10"
+                  className="max-h-50 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none pr-10"
                 >
                   <div className="grid grid-cols-1 gap-1">
                     {BUDGET_RANGES.map((range) => (
@@ -268,7 +268,7 @@ export default function RoommateHero({
             )}
 
             {/* Pill search bar */}
-            <div className="bg-white/20 backdrop-blur-xl border border-white/30 p-[7px] sm:p-3 md:p-2 rounded-full flex items-center text-white shadow-2xl w-full max-w-205 relative z-95 pointer-events-auto cursor-default">
+            <div className="bg-white/20 backdrop-blur-xl border border-white/30 p-1.75 sm:p-3 md:p-2 rounded-full flex items-center text-white shadow-2xl w-full max-w-205 relative z-95 pointer-events-auto cursor-default">
               {isSearchActive ? (
                 <>
                   <div className="flex-1 flex items-center pl-4 md:pl-6 pr-0 py-0 w-full">

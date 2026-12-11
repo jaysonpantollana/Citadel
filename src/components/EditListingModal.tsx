@@ -318,7 +318,7 @@ export function EditListingModal({ isOpen, onClose, onSuccess, listing }: EditLi
                              setIsAddingAmenity(false);
                            }
                          }}
-                         className="px-3 py-[7px] border border-neutral-300 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#17294F] w-32"
+                         className="px-3 py-1.75 border border-neutral-300 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#17294F] w-32"
                          placeholder="New..."
                          onBlur={() => {
                              if (newAmenityInput.trim() && !availableAmenities.includes(newAmenityInput.trim())) {

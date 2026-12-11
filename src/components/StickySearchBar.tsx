@@ -168,7 +168,7 @@ export function StickySearchBar({
                     {!isStickySearchActive &&
                       stickyActiveDropdown === "location" && (
                         <div className="absolute top-full left-0 mt-2 w-full bg-white rounded-card shadow-modal ring-1 ring-black/6 p-2 z-100 text-left cursor-default pointer-events-auto">
-                          <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                          <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none mask-[linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
                             <div className="grid grid-cols-1 gap-0.5">
                               {BARANGAY_LOCATIONS.map((loc) => (
                                 <button
@@ -260,7 +260,7 @@ export function StickySearchBar({
                     {!isStickySearchActive &&
                       stickyActiveDropdown === "budget" && (
                         <div className="absolute top-full right-0 mt-2 w-full bg-white rounded-card shadow-modal ring-1 ring-black/6 p-2 z-100 text-left pointer-events-auto">
-                          <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                          <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none mask-[linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
                             <div className="grid grid-cols-1 gap-0.5">
                               {BUDGET_RANGES.map((range) => (
                                 <button

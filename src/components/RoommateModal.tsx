@@ -200,7 +200,7 @@ export default function RoommateModal({ roommate, isOpen, onClose }: RoommateMod
                   <section>
                     <button
                       onClick={() => setIsSaved(!isSaved)}
-                      className={`w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-black text-xs uppercase tracking-[0.1em] transition-all shadow-md ${
+                      className={`w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-black text-xs uppercase tracking-widest transition-all shadow-md ${
                         isSaved ? "bg-white border-2 border-[#FF385C] text-[#FF385C]" : "bg-[#17294F] text-white"
                       }`}
                     >

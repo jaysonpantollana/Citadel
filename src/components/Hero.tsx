@@ -58,7 +58,7 @@ export default function Hero({
     >
       {/* ponytail: no overflow-hidden on this root — it clipped the open dropdown at the hero's bottom edge */}
       {/* Neutral black scrim (no blue hue): keeps white headline/search text legible over the photo */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/35 to-black/45 z-0" />
+      <div className="absolute inset-0 bg-linear-to-b from-black/50 via-black/35 to-black/45 z-0" />
 
       <div className="relative flex flex-col min-h-70 sm:min-h-90 md:min-h-105 lg:min-h-120">
         {/* Top bar — logo and announcements */}
@@ -96,7 +96,7 @@ export default function Hero({
                 centered) instead of overflowing / getting cut off. */}
             <h1 className="flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-y-1 sm:gap-y-0 gap-x-2 sm:gap-x-4 md:gap-x-6 text-white w-full max-w-205 min-w-0 leading-[1.15]">
               <span
-                className="font-noto-serif opacity-80 break-words sm:italic min-w-0"
+                className="font-noto-serif opacity-80 wrap-break-word sm:italic min-w-0"
                 style={{
                   fontSize: "clamp(0.95rem, 6vw, 3.4rem)",
                   letterSpacing: "clamp(0.04em, 1vw, 0.28em)",
@@ -105,7 +105,7 @@ export default function Hero({
                 WELCOME TO
               </span>
               <span
-                className="font-roboto font-bold break-words min-w-0"
+                className="font-roboto font-bold wrap-break-word min-w-0"
                 style={{
                   fontSize: "clamp(0.95rem, 6vw, 3.4rem)",
                   letterSpacing: "clamp(0.02em, 0.5vw, 0.08em)",
@@ -122,7 +122,7 @@ export default function Hero({
               ref={dropdownRef}
             >
               {/* Search bar — vertical on mobile, horizontal on md+ (glassmorphism) */}
-              <div className="bg-white/15 backdrop-blur-2xl backdrop-saturate-150 border border-white/25 p-[7px] sm:p-3 md:p-2 rounded-full flex items-center text-white [box-shadow:inset_0_0_0_1px_rgba(255,255,255,0.25),0_0_4px_rgba(0,0,0,0.2),0_0_64px_rgba(0,0,0,0.35)] w-full max-w-205 relative z-95 pointer-events-auto cursor-default">
+              <div className="bg-white/15 backdrop-blur-2xl backdrop-saturate-150 border border-white/25 p-1.75 sm:p-3 md:p-2 rounded-full flex items-center text-white [box-shadow:inset_0_0_0_1px_rgba(255,255,255,0.25),0_0_4px_rgba(0,0,0,0.2),0_0_64px_rgba(0,0,0,0.35)] w-full max-w-205 relative z-95 pointer-events-auto cursor-default">
                 {isSearchActive ? (
                   <>
                     <div className="flex-1 flex flex-col md:flex-row items-stretch md:items-center pl-3 sm:pl-6 pr-0 py-0 w-full min-w-0 gap-2 md:gap-0">
@@ -225,7 +225,7 @@ export default function Hero({
                       {/* Location dropdown — anchored under the Location section */}
                       {!isSearchActive && activeDropdown === "location" && (
                         <div className="absolute top-full left-0 mt-2 w-full bg-white rounded-card shadow-modal ring-1 ring-black/6 p-2 z-100 text-left pointer-events-auto">
-                          <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                          <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none mask-[linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
                             <div className="grid gap-0.5">
                               {BARANGAY_LOCATIONS.map((loc) => (
                                 <button
@@ -317,7 +317,7 @@ export default function Hero({
                       {/* Budget dropdown — anchored under the Budget section */}
                       {!isSearchActive && activeDropdown === "budget" && (
                         <div className="absolute top-full right-0 mt-2 w-full bg-white rounded-card shadow-modal ring-1 ring-black/6 p-2 z-100 text-left pointer-events-auto">
-                          <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] [mask-image:linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
+                          <div className="max-h-69 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none mask-[linear-gradient(to_bottom,black_calc(100%-20px),transparent)]">
                             <div className="grid gap-0.5">
                               {BUDGET_RANGES.map((range) => (
                                 <button

@@ -32,9 +32,9 @@ export default React.memo(function ListingCard({
         }}
         tabIndex={0}
         role="button"
-        className="col-span-1 cursor-pointer bg-white rounded-[20px] p-2.5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 ring-1 ring-black/[0.06] group outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] flex flex-row gap-3 h-28 sm:h-30"
+        className="col-span-1 cursor-pointer bg-white rounded-card p-2.5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-[transform,box-shadow] duration-300 ring-1 ring-black/6 group outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] flex flex-row gap-3 h-28 sm:h-30"
       >
-        <div className="aspect-4/3 h-full relative overflow-hidden rounded-[14px] bg-[#f5f5f7] shrink-0">
+        <div className="aspect-4/3 h-full relative overflow-hidden rounded-[14px] bg-grouped shrink-0">
           {listing.image ? (
             <img
               src={listing.image}
@@ -63,10 +63,10 @@ export default React.memo(function ListingCard({
 
         <div className="flex-1 min-w-0 py-0.5 flex flex-col justify-between">
           <div>
-            <h3 className="font-display font-semibold text-[15px] sm:text-base leading-snug tracking-[-0.01em] truncate text-[#1d1d1f] mb-0.5">
+            <h3 className="font-display font-semibold text-[15px] sm:text-base leading-snug tracking-[-0.01em] truncate text-label mb-0.5">
               {listing.title}
             </h3>
-            <div className="text-[12px] sm:text-[13px] text-[#6e6e73] truncate">
+            <div className="text-[12px] sm:text-[13px] text-label-2 truncate">
               {listing.location}
             </div>
           </div>
@@ -81,7 +81,7 @@ export default React.memo(function ListingCard({
               </span>
             </div>
 
-            <span className="flex items-center gap-1 rounded-full bg-[#f5f5f7] px-2 py-1 text-[#1d1d1f] shrink-0">
+            <span className="flex items-center gap-1 rounded-full bg-grouped px-2 py-1 text-label shrink-0">
               <Star
                 size={11}
                 className="fill-[#ff9500] text-[#ff9500]"
@@ -138,7 +138,7 @@ export default React.memo(function ListingCard({
         </div>
 
         <div className="px-1 sm:px-1 flex flex-col gap-0.5">
-          <h3 className="font-display font-bold text-[14px] sm:text-[16px] leading-snug line-clamp-2 text-[#1d1d1f]">
+          <h3 className="font-display font-bold text-[14px] sm:text-[16px] leading-snug line-clamp-2 text-label">
             {listing.title}
           </h3>
 

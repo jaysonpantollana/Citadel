@@ -40,15 +40,15 @@ export function MapsMapSkeleton() {
       {/* Ghost roads */}
       <div
         aria-hidden="true"
-        className="absolute -left-[10%] top-[34%] h-9 w-[120%] -rotate-6 bg-(--skeleton-bg) opacity-70"
+        className="absolute left-[-10%] top-[34%] h-9 w-[120%] -rotate-6 bg-(--skeleton-bg) opacity-70"
       />
       <div
         aria-hidden="true"
-        className="absolute left-[30%] -top-[10%] h-[120%] w-7 rotate-3 bg-(--skeleton-bg) opacity-70"
+        className="absolute left-[30%] top-[-10%] h-[120%] w-7 rotate-3 bg-(--skeleton-bg) opacity-70"
       />
       <div
         aria-hidden="true"
-        className="absolute -left-[10%] top-[72%] h-6 w-[120%] rotate-2 bg-(--skeleton-bg) opacity-50"
+        className="absolute left-[-10%] top-[72%] h-6 w-[120%] rotate-2 bg-(--skeleton-bg) opacity-50"
       />
 
       {/* City blocks */}
