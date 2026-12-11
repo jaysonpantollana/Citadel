@@ -6,7 +6,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft,
   Star,
   Trash2,
   MessageSquare,
@@ -21,6 +20,7 @@ import { getSupabase } from "../lib/supabaseClient";
 import { Modal } from "../components/ui/Modal";
 import { LandlordReviewsSkeleton } from "../components/skeleton/LandlordReviewsSkeleton";
 import { SkeletonBox } from "../components/skeleton/SkeletonPrimitives";
+import PageHeader from "../components/ui/PageHeader";
 
 export default function LandlordReviews() {
   const navigate = useNavigate();
@@ -113,27 +113,22 @@ export default function LandlordReviews() {
   );
 
   return (
-    <div className="h-dvh flex flex-col bg-[#F9F9F9]">
-      <div className="bg-white border-b border-neutral-100 shrink-0">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-4">
-          <button
-            onClick={() => navigate("/profile")}
-            className="p-2 -m-1 min-h-11 min-w-11 flex items-center justify-center rounded-full hover:bg-neutral-100 transition-colors text-neutral-600 hover:text-neutral-900"
-            aria-label="Back to profile"
-          >
-            <ArrowLeft size={20} />
-          </button>
-          <h1 className="text-xl font-bold text-neutral-900">Reviews</h1>
-          {loadingListings ? (
-            <SkeletonBox className="ml-auto h-5 w-48 rounded-md animate-pulse" />
-          ) : (
-            <span className="ml-auto text-sm font-medium text-neutral-500">
-              {totalReviews} review{totalReviews !== 1 ? "s" : ""} across{" "}
-              {displayListings.length} properties
-            </span>
-          )}
-        </div>
-      </div>
+    <div className="h-dvh flex flex-col bg-grouped">
+      <PageHeader
+        title="Reviews"
+        className="relative shrink-0"
+        onBack={() => navigate("/profile")}
+        backAriaLabel="Back to profile"
+      >
+        {loadingListings ? (
+          <SkeletonBox className="ml-auto h-5 w-48 rounded-md animate-pulse" />
+        ) : (
+          <span className="ml-auto truncate text-sm font-medium text-label-2 tabular-nums">
+            {totalReviews} review{totalReviews !== 1 ? "s" : ""} across{" "}
+            {displayListings.length} properties
+          </span>
+        )}
+      </PageHeader>
 
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

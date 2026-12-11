@@ -65,6 +65,10 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;
+    /* Guardrail against stray horizontal scrollbars at any viewport.
+       `clip` (not `hidden`) creates no scroll container, so sticky
+       headers keep working. Root causes are still fixed per-component. */
+    overflow-x: clip;
   }
 
   button,

@@ -4,16 +4,7 @@
 // @dependencies: lucide-react, useNavigate, BottomNav, ToastProvider, shared reservations
 
 import { useState, useEffect, lazy, Suspense } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  ArrowLeft,
-  Star,
-  MapPin,
-  Send,
-  Users,
-  ChevronDown,
-  User,
-} from "lucide-react";
+import { Star, MapPin, Send, Users, ChevronDown, User } from "lucide-react";
 
 import { useToast } from "../components/ToastProvider";
 const PhotoCarouselOverlay = lazy(() =>
@@ -23,6 +14,7 @@ const PhotoCarouselOverlay = lazy(() =>
 );
 import { getSupabase, storageUrl } from "../lib/supabaseClient";
 import { ToRateSkeleton } from "../components/skeleton/ToRateSkeleton";
+import PageHeader from "../components/ui/PageHeader";
 
 interface TenantRef {
   name: string;
@@ -55,7 +47,6 @@ function getAnonymousName(_propertyId: string): string {
 }
 
 export default function ToRate() {
-  const navigate = useNavigate();
   const { showToast } = useToast();
   const [ratings, setRatings] = useState<Record<string, RatingData>>({});
 
@@ -242,19 +233,8 @@ export default function ToRate() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#f0f2f5] pb-24">
-      {/* Header */}
-      <div className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-neutral-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-4">
-          <button
-            onClick={() => navigate(-1)}
-            className="p-2 -ml-2 bg-neutral-100 rounded-full transition-colors"
-          >
-            <ArrowLeft size={20} className="text-neutral-700" />
-          </button>
-          <h1 className="text-xl font-bold text-neutral-900">To Rate</h1>
-        </div>
-      </div>
+    <div className="min-h-dvh bg-grouped pb-24">
+      <PageHeader title="To Rate" />
 
       {/* Property list */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">

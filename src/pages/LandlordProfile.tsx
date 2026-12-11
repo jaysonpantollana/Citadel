@@ -5,7 +5,9 @@
 
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Star, BadgeCheck, Users, MapPin } from "lucide-react";
+import { Star, BadgeCheck, Users, MapPin } from "lucide-react";
+import BackButton from "../components/ui/BackButton";
+import PageHeader from "../components/ui/PageHeader";
 import { Listing, HostInfo } from "../types";
 import { getListings } from "../lib/api/listings";
 import { getSupabase } from "../lib/supabaseClient";
@@ -138,21 +140,11 @@ export default function LandlordProfile() {
 
   if (loading) {
     return (
-      <div className="h-dvh flex flex-col bg-[#F9F9F9]">
-        <div className="bg-white border-b border-neutral-100 shrink-0">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-4">
-            <button
-              onClick={() => navigate(-1)}
-              className="flex items-center gap-2 text-neutral-900 transition-colors"
-            >
-              <ArrowLeft size={24} />
-              <span className="font-semibold text-sm hidden sm:block">
-                Back
-              </span>
-            </button>
-            <SkeletonBox className="h-6 rounded-lg w-48 animate-pulse" />
-          </div>
-        </div>
+      <div className="h-dvh flex flex-col bg-grouped">
+        <PageHeader
+          className="relative shrink-0"
+          title={<SkeletonBox className="h-6 rounded-lg w-48 animate-pulse" />}
+        />
         <div className="flex-1 overflow-y-auto">
           <LandlordProfileSkeleton />
         </div>
@@ -162,20 +154,8 @@ export default function LandlordProfile() {
 
   if (notFound || !hostInfo) {
     return (
-      <div className="h-dvh flex flex-col bg-[#F9F9F9]">
-        <div className="bg-white border-b border-neutral-100 shrink-0">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-4">
-            <button
-              onClick={() => navigate(-1)}
-              className="p-2 hover:bg-neutral-100 rounded-full transition-colors text-neutral-600"
-            >
-              <ArrowLeft size={20} />
-            </button>
-            <h1 className="text-xl font-bold text-neutral-900">
-              Landlord Profile
-            </h1>
-          </div>
-        </div>
+      <div className="h-dvh flex flex-col bg-grouped">
+        <PageHeader title="Landlord Profile" className="relative shrink-0" />
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <p className="text-neutral-500 text-lg font-medium mb-2">
@@ -186,7 +166,7 @@ export default function LandlordProfile() {
             </p>
             <button
               onClick={() => navigate("/")}
-              className="px-6 py-2.5 bg-[#17294F] text-white rounded-xl font-bold text-sm hover:bg-[#1e3466] transition-colors"
+              className="inline-flex min-h-11 items-center rounded-full bg-[#17294F] px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#1e3466] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
             >
               Go back home
             </button>
@@ -197,7 +177,7 @@ export default function LandlordProfile() {
   }
 
   return (
-    <div className="h-dvh flex flex-col bg-[#F9F9F9]">
+    <div className="h-dvh flex flex-col bg-grouped">
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
         {/* Hero Cover */}
@@ -208,16 +188,10 @@ export default function LandlordProfile() {
           />
           <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/30 to-transparent" />
 
-          {/* Header overlay */}
+          {/* Header overlay — canonical icon BackButton over the cover photo */}
           <div className="absolute top-0 left-0 right-0 z-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-4">
-              <button
-                onClick={() => navigate(-1)}
-                className="flex items-center gap-2 text-white hover:text-white/70 transition-colors font-semibold text-sm"
-              >
-                <ArrowLeft size={24} />
-                <span className="hidden sm:block">Back</span>
-              </button>
+              <BackButton variant="icon" />
             </div>
           </div>
 

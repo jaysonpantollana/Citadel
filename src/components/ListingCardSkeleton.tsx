@@ -17,7 +17,10 @@ export default React.memo(function ListingCardSkeleton({
   if (compact) {
     return (
       <div className="col-span-1 animate-pulse bg-(--skeleton-surface) rounded-card p-2.5 shadow-card ring-1 ring-black/6 flex flex-row gap-3 h-28 sm:h-30">
-        <SkeletonBox className="aspect-4/3 h-full relative rounded-[14px] shrink-0" />
+        <div className="aspect-4/3 h-full relative shrink-0">
+          <SkeletonBox className="absolute inset-0 rounded-[14px]" />
+          <SkeletonBox className="absolute top-2.5 right-2.5 h-4 w-12 rounded-full" />
+        </div>
         <div className="flex-1 min-w-0 py-0.5 flex flex-col justify-between">
           <div>
             <SkeletonBox className="h-4 rounded-md w-3/4 mb-1.5" />
@@ -37,7 +40,7 @@ export default React.memo(function ListingCardSkeleton({
       <div className="flex flex-col gap-2 sm:gap-2.5 w-full">
         <div className="aspect-4/3 relative rounded-[14px]">
           <SkeletonBox className="absolute inset-0 rounded-[14px]" />
-          <SkeletonBox className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 h-4 sm:h-5 w-12 rounded-full" />
+          <SkeletonBox className="absolute top-2.5 right-2.5 h-5 w-12 rounded-full" />
         </div>
         <div className="px-1.5 sm:px-1 flex flex-col gap-1">
           <SkeletonBox className="h-5 rounded-md w-4/5 mb-1" />

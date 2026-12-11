@@ -123,7 +123,7 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-dvh bg-grouped pb-40">
+    <div className="min-h-dvh bg-grouped pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]">
       <Hero
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}

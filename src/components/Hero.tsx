@@ -209,7 +209,7 @@ export default function Hero({
                           </div>
                         </div>
                         <ChevronDown
-                          className={`shrink-0 opacity-60 transition-transform duration-200 w-3.5 h-3.5 md:w-4 md:h-4 ml-1 ${activeDropdown === "location" ? "rotate-180 text-neutral-900" : ""}`}
+                          className={`shrink-0 opacity-60 transition-transform duration-200 w-3.5 h-3.5 md:w-4 md:h-4 ml-1 ${activeDropdown === "location" ? "rotate-180 text-label" : ""}`}
                         />
                       </div>
 
@@ -237,7 +237,7 @@ export default function Hero({
                                     className="w-4 h-4 text-[#FF3B30] shrink-0"
                                   />
                                   <span
-                                    className={`text-[15px] text-neutral-900 truncate ${selectedLocation === loc ? "font-semibold" : "font-medium"}`}
+                                    className={`text-[15px] text-label truncate ${selectedLocation === loc ? "font-semibold" : "font-medium"}`}
                                   >
                                     {loc}
                                   </span>
@@ -301,7 +301,7 @@ export default function Hero({
                           </div>
                         </div>
                         <ChevronDown
-                          className={`shrink-0 opacity-60 transition-transform duration-200 w-3.5 h-3.5 md:w-4 md:h-4 ml-1 ${activeDropdown === "budget" ? "rotate-180 text-neutral-900" : ""}`}
+                          className={`shrink-0 opacity-60 transition-transform duration-200 w-3.5 h-3.5 md:w-4 md:h-4 ml-1 ${activeDropdown === "budget" ? "rotate-180 text-label" : ""}`}
                         />
                       </div>
 
@@ -325,10 +325,10 @@ export default function Hero({
                                   className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors ${selectedBudget === range.label ? "bg-[#17294F]/8" : "hover:bg-black/4"}`}
                                 >
                                   <span
-                                    className={`text-[15px] tabular-nums text-neutral-900 ${selectedBudget === range.label ? "font-semibold" : "font-medium"}`}
+                                    className={`text-[15px] tabular-nums text-label ${selectedBudget === range.label ? "font-semibold" : "font-medium"}`}
                                   >
                                     <PesoText text={range.label} />
-                                    <span className="ml-1.5 text-xs font-normal text-neutral-400">
+                                    <span className="ml-1.5 text-xs font-normal text-label-2">
                                       /month
                                     </span>
                                   </span>

@@ -7,6 +7,7 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useListings } from "../hooks/useListings";
 import { useListingsFilter } from "../hooks/useListingsFilter";
 import ListingCard from "../components/ListingCard";
+import BackButton from "../components/ui/BackButton";
 import {
   MapsMapSkeleton,
   MapsMobileSkeleton,
@@ -17,7 +18,6 @@ import {
   MapPin,
   ChevronLeft,
   ChevronRight,
-  ArrowLeft,
   X,
   Wallet,
   ChevronDown,
@@ -250,8 +250,8 @@ export default function Maps() {
               <div style="font-size: 15px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; color: #1d1d1f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.title)}</div>
               <div style="font-size: 12px; line-height: 1.35; color: #6e6e73; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(listing.location)}</div>
               <div style="display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px;">
-                <span style="font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: #17294F;">₱${listing.price.toLocaleString()}<span style="font-weight: 400; color: #86868b; font-size: 12px;"> /month</span></span>
-                ${listing.rating > 0 ? `<span style="font-size: 12px; font-weight: 600; color: #1d1d1f;">★ ${listing.rating.toFixed(1)}</span>` : ""}
+                <span style="font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: #17294F;">₱${listing.price.toLocaleString()}<span style="font-weight: 400; color: #6e6e73; font-size: 12px;"> /month</span></span>
+                ${listing.rating > 0 ? `<span style="font-size: 12px; font-weight: 600; color: #1d1d1f;">★ ${listing.rating.toFixed(2)}</span>` : ""}
               </div>
               <div style="font-size: 12px; font-weight: 600; color: #17294F; margin-top: 8px;">View details ›</div>
             </div>
@@ -397,28 +397,17 @@ export default function Maps() {
 
   return (
     <div className="flex flex-col h-dvh bg-white relative">
-      <button
-        onClick={() => navigate(-1)}
-        className="md:hidden absolute top-14 left-3 z-30 w-11 h-11 flex items-center justify-center apple-glass shadow-card pointer-events-auto rounded-full ring-1 ring-black/8 transition-transform active:scale-95"
-        aria-label="Go back"
-      >
-        <ArrowLeft size={20} className="text-label" />
-      </button>
+      {/* Floating back over the map (mobile) — canonical icon BackButton */}
+      <BackButton
+        variant="icon"
+        className="absolute top-[calc(5.75rem+env(safe-area-inset-top,0px))] left-[calc(0.75rem+env(safe-area-inset-left,0px))] z-30 md:hidden"
+      />
 
       {/* Search Header — neutral glass only (no blue hero wash, matching Home) */}
       <div className="flex items-center justify-center md:justify-between px-3 sm:px-4 md:px-6 lg:px-8 py-3 md:py-3.5 apple-glass border-b border-black/8 sticky top-0 z-40 gap-2 sm:gap-3">
-        {/* Back Button */}
+        {/* Back Button — canonical pill, same as every other page header */}
         <div className="hidden md:flex flex-1 justify-start">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex min-h-11 items-center gap-1.5 -ml-2 px-2 rounded-full text-label transition hover:bg-black/4 active:scale-[0.97]"
-            aria-label="Go back"
-          >
-            <ArrowLeft size={22} />
-            <span className="font-semibold text-[15px] leading-tight tracking-[-0.01em]">
-              Back
-            </span>
-          </button>
+          <BackButton />
         </div>
 
         <div className="flex-3 flex justify-center min-w-0 w-full">
@@ -440,10 +429,10 @@ export default function Maps() {
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery("")}
-                      className="p-2.5 bg-black/4 rounded-full shrink-0 mr-1 flex items-center justify-center"
+                      className="flex h-11 w-11 -mr-1 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out hover:bg-black/6 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
                       aria-label="Clear search"
                     >
-                      <X className="w-3.5 h-3.5 text-neutral-500" />
+                      <X className="w-4 h-4 text-label-2" aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -481,7 +470,8 @@ export default function Maps() {
                     <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
                       <MapPin
                         strokeWidth={2.3}
-                        className="w-4 h-4 md:w-5 md:h-5 text-[#FF3B30] shrink-0"
+                        className="w-5 h-5 text-[#FF3B30] shrink-0"
+                        aria-hidden="true"
                       />
                       <div className="flex flex-col items-start min-w-0 text-left">
                         <span className="text-[11px] leading-tight font-semibold uppercase tracking-[0.08em] text-label-2">
@@ -529,7 +519,7 @@ export default function Maps() {
                                   className="text-[#FF3B30] shrink-0"
                                 />
                                 <span
-                                  className={`text-[15px] text-neutral-900 truncate ${selectedLocation === loc ? "font-semibold" : "font-medium"}`}
+                                  className={`text-[15px] text-label truncate ${selectedLocation === loc ? "font-semibold" : "font-medium"}`}
                                 >
                                   {loc}
                                 </span>
@@ -569,7 +559,8 @@ export default function Maps() {
                     <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
                       <Wallet
                         strokeWidth={2.3}
-                        className="w-4 h-4 md:w-5 md:h-5 text-[#1E9E4A] shrink-0"
+                        className="w-5 h-5 text-[#1E9E4A] shrink-0"
+                        aria-hidden="true"
                       />
                       <div className="flex flex-col items-start min-w-0 text-left">
                         <span className="text-[11px] leading-tight font-semibold uppercase tracking-[0.08em] text-label-2">
@@ -616,10 +607,10 @@ export default function Maps() {
                               className={`flex items-center gap-2 min-h-11 px-3 py-2 rounded-xl text-left w-full transition-colors active:bg-black/8 ${selectedBudget === range.label ? "bg-[#17294F]/8" : "hover:bg-black/4"}`}
                             >
                               <span
-                                className={`text-[15px] tabular-nums text-neutral-900 ${selectedBudget === range.label ? "font-semibold" : "font-medium"}`}
+                                className={`text-[15px] tabular-nums text-label ${selectedBudget === range.label ? "font-semibold" : "font-medium"}`}
                               >
                                 <PesoText text={range.label} />
-                                <span className="ml-1.5 text-xs font-normal text-neutral-400">
+                                <span className="ml-1.5 text-xs font-normal text-label-2">
                                   /month
                                 </span>
                               </span>
@@ -648,26 +639,12 @@ export default function Maps() {
       <main id="main-content" className="flex flex-1 overflow-hidden relative">
         {/* Left Sidebar - Scrollable Listings */}
         <div
-          className={`hidden md:block h-full overflow-hidden border-r border-neutral-100 bg-white z-20 shrink-0 ${isSidebarCollapsed ? "w-0" : "md:portrait:w-82.5 md:landscape:w-105 lg:w-120"}`}
+          className={`hidden md:block h-full overflow-hidden border-r border-black/8 bg-white z-20 shrink-0 ${isSidebarCollapsed ? "w-0" : "md:portrait:w-82.5 md:landscape:w-105 lg:w-120"}`}
         >
           <div
             ref={sidebarRef}
             className="w-full md:portrait:w-82.5 md:landscape:w-105 lg:w-120 h-full overflow-y-auto p-4 lg:p-5 flex flex-col gap-5"
           >
-            {/* Same heading hierarchy as Home section heads: tight, tracked display + secondary count */}
-            <div className="px-1 pt-1">
-              <h2 className="font-display text-xl leading-tight tracking-[-0.02em] font-bold text-label">
-                Stays in Iligan City
-              </h2>
-              <p
-                className="mt-1 text-sm leading-snug text-label-2 tabular-nums"
-                aria-live="polite"
-              >
-                {loading
-                  ? "Finding stays near you…"
-                  : `${filteredListings.length} ${filteredListings.length === 1 ? "place" : "places"} nearby`}
-              </p>
-            </div>
             <div
               role="status"
               aria-busy={loading || undefined}
@@ -693,8 +670,8 @@ export default function Maps() {
                 ))
               ) : (
                 <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-                  <div className="bg-neutral-50 p-6 rounded-full mb-4">
-                    <Search size={32} className="text-neutral-400" />
+                  <div className="bg-[#17294F]/10 p-6 rounded-full mb-4">
+                    <Search size={32} className="text-[#17294F]" />
                   </div>
                   <h3 className="font-display text-xl leading-tight tracking-[-0.02em] font-bold text-label mb-2">
                     No listings here
@@ -706,7 +683,7 @@ export default function Maps() {
                     onClick={() => {
                       setSearchQuery("");
                     }}
-                    className="h-11 px-5 bg-[#17294F] text-white rounded-full text-[15px] font-semibold transition hover:bg-[#17294F] active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
+                    className="h-11 px-5 bg-[#17294F] text-white rounded-full text-[15px] font-semibold transition-[background-color,transform] duration-150 hover:bg-[#1e3466] active:scale-[0.97] outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
                   >
                     Clear all filters
                   </button>
@@ -789,7 +766,7 @@ export default function Maps() {
         </div>
 
         {/* Mobile Horizontal Scrollable Listings Overlay */}
-        <div className="md:hidden absolute bottom-6 left-0 right-0 z-40 px-4 pb-0">
+        <div className="md:hidden absolute bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] left-0 right-0 z-40 px-4 pb-0">
           <div
             role="status"
             aria-busy={loading || undefined}
@@ -798,6 +775,15 @@ export default function Maps() {
           >
             {loading ? (
               <MapsMobileSkeleton />
+            ) : filteredListings.length === 0 ? (
+              <div className="w-full bg-white rounded-card shadow-card ring-1 ring-black/6 p-5 text-center">
+                <p className="font-display text-base font-bold text-label">
+                  No stays here
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-label-2">
+                  Try adjusting your filters or area.
+                </p>
+              </div>
             ) : (
               filteredListings.map((listing) => (
                 <div

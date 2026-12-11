@@ -124,7 +124,7 @@ describe("ListingCard consistency (Home full vs Maps compact)", () => {
     const { container } = render(<ListingCardSkeleton compact />);
     const badge = container.querySelector(".rounded-full");
     expect(badge).toBeTruthy();
-    expect(badge).toHaveClass("top-2", "right-2");
+    expect(badge).toHaveClass("top-2.5", "right-2.5");
   });
 
   it("does not render an empty availability pill when there is no date", () => {

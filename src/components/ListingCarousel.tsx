@@ -63,7 +63,7 @@ export function ListingCarousel({
     <div className="flex flex-col gap-2 md:gap-3">
       <div className="flex items-center justify-between">
         {!hideHeader ? (
-          <h2 className="font-display font-bold text-[22px] leading-tight tracking-[-0.02em] text-label whitespace-nowrap truncate">
+          <h2 className="font-display font-bold text-xl sm:text-[22px] leading-tight tracking-[-0.02em] text-label whitespace-nowrap truncate">
             <button
               type="button"
               onClick={() => setShowPopup(true)}

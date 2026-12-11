@@ -11,7 +11,6 @@ import {
   X,
   Star,
   MapPin,
-  ArrowLeft,
   Utensils,
   Wifi,
   Tv,
@@ -53,6 +52,8 @@ const PhotoCarouselOverlay = lazy(() =>
 );
 const MapTilerView = lazy(() => import("../components/MapTilerView"));
 import Footer from "../components/Footer";
+import BackButton from "../components/ui/BackButton";
+import PageHeader from "../components/ui/PageHeader";
 import { AuthModal } from "../components/AuthModal";
 import ListingDetailSkeleton from "../components/ListingDetailSkeleton";
 
@@ -189,7 +190,7 @@ export default function ListingDetail() {
           </h1>
           <button
             onClick={() => navigate("/")}
-            className="mt-4 text-[#17294F] font-semibold underline"
+            className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#17294F] px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#1e3466] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2"
           >
             Go back home
           </button>
@@ -206,6 +207,10 @@ export default function ListingDetail() {
         : []
   ).filter(Boolean);
   const hasCoords = listing.lat != null && listing.lng != null;
+
+  // One Save button style for the mobile photo and desktop gallery instances.
+  const saveButtonClass =
+    "absolute bottom-4 right-4 z-20 flex min-h-11 items-center gap-2 rounded-xl bg-white/95 px-5 py-3 shadow-lg backdrop-blur-sm transition-[background-color,transform] duration-150 ease-out hover:bg-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F] focus-visible:ring-offset-2";
 
   const openGallery = (index: number = 0) => {
     if (images.length === 0) return;
@@ -252,32 +257,21 @@ export default function ListingDetail() {
     : undefined;
 
   return (
-    <div className="min-h-dvh bg-neutral-50 md:bg-white pb-16 text-neutral-900">
-      {/* Desktop Header */}
-      <div className="hidden md:block sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <button
-            onClick={() => navigate("/")}
-            className="flex items-center gap-2 bg-neutral-100 p-2 pr-4 -ml-2 rounded-full transition text-neutral-900 cursor-pointer pointer-events-auto"
-          >
-            <ArrowLeft size={24} />
-            <span className="text-[15px] font-semibold leading-none hidden sm:block">
-              Back
-            </span>
-          </button>
-          <div className="flex items-center gap-4"></div>
-        </div>
-      </div>
+    <div className="min-h-dvh bg-grouped md:bg-white pb-16 text-label">
+      {/* Desktop Header — shared PageHeader (canonical back pill) */}
+      <PageHeader
+        className="hidden md:block"
+        onBack={() => navigate("/")}
+        backAriaLabel="Back to home"
+      />
 
-      {/* Mobile Floating Buttons */}
-      <div className="md:hidden fixed top-6 left-6 right-6 z-50 flex justify-between pointer-events-none">
-        <button
-          onClick={() => navigate("/")}
-          className="p-2 min-h-11 min-w-11 flex items-center justify-center bg-white/90 backdrop-blur-md rounded-full shadow-lg pointer-events-auto cursor-pointer"
-        >
-          <ArrowLeft size={24} className="text-neutral-900" />
-        </button>
-      </div>
+      {/* Mobile floating back over the photo — canonical icon BackButton */}
+      <BackButton
+        variant="icon"
+        onClick={() => navigate("/")}
+        ariaLabel="Back to home"
+        className="fixed left-[calc(1.5rem+env(safe-area-inset-left,0px))] top-[calc(1.5rem+env(safe-area-inset-top,0px))] z-50 md:hidden"
+      />
 
       {/* Mobile Header Image */}
       <div className="md:hidden relative h-[55vh] w-full bg-neutral-100">
@@ -318,7 +312,7 @@ export default function ListingDetail() {
 
         {/* Mobile Image Indicator */}
         {images.length > 0 && (
-          <div className="absolute bottom-14 right-6 z-20 pointer-events-none">
+          <div className="absolute bottom-20 right-6 z-20 pointer-events-none">
             <div className="bg-black/70 backdrop-blur-md text-white px-3 py-1 rounded-md text-[10px] font-black tracking-widest uppercase shadow-sm">
               {currentIndex + 1} / {images.length}
             </div>
@@ -333,7 +327,9 @@ export default function ListingDetail() {
               if (!isSaved) showToast("Listing saved to your wishlist!");
             })
           }
-          className="absolute bottom-4 right-4 z-20 flex items-center gap-2 bg-white/95 backdrop-blur-sm px-5 py-3 rounded-xl shadow-lg bg-white transition-all"
+          className={saveButtonClass}
+          aria-pressed={isSaved}
+          aria-label={isSaved ? "Remove from wishlist" : "Save to wishlist"}
         >
           <Heart
             size={24}
@@ -404,7 +400,9 @@ export default function ListingDetail() {
                   if (!isSaved) showToast("Listing saved to your wishlist!");
                 })
               }
-              className="absolute bottom-4 right-4 z-20 flex items-center gap-2 bg-white/95 backdrop-blur-sm px-5 py-3 rounded-xl shadow-lg bg-white transition-all"
+              className={saveButtonClass}
+              aria-pressed={isSaved}
+              aria-label={isSaved ? "Remove from wishlist" : "Save to wishlist"}
             >
               <Heart
                 size={24}
@@ -1049,13 +1047,12 @@ export default function ListingDetail() {
             className="absolute inset-0 bg-black/90 backdrop-blur-xl"
           />
           <div className="relative w-full h-full md:max-w-6xl md:max-h-[85vh] bg-white md:rounded-[3rem] overflow-hidden shadow-[0_0_4px_rgba(0,0,0,0.3),0_0_100px_rgba(0,0,0,0.5)] flex flex-col">
-            <div className="absolute top-6 left-6 z-600">
-              <button
+            <div className="absolute left-[calc(1.5rem+env(safe-area-inset-left,0px))] top-[calc(1.5rem+env(safe-area-inset-top,0px))] z-600">
+              <BackButton
+                variant="icon"
                 onClick={() => setIsMapModalOpen(false)}
-                className="p-2 bg-white/90 backdrop-blur-md rounded-full shadow-lg pointer-events-auto"
-              >
-                <ArrowLeft size={24} className="text-neutral-900" />
-              </button>
+                ariaLabel="Close map"
+              />
             </div>
 
             <div className="flex-1 w-full h-full">

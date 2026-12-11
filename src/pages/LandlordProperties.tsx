@@ -7,7 +7,8 @@
 
 import React, { useMemo, useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Star, Plus, Pencil } from "lucide-react";
+import { Star, Plus, Pencil } from "lucide-react";
+import PageHeader from "../components/ui/PageHeader";
 import { Listing } from "../types";
 import { useAuth } from "../lib/AuthContext";
 import { getSupabase } from "../lib/supabaseClient";
@@ -82,19 +83,13 @@ export default function LandlordProperties() {
   );
 
   return (
-    <div className="h-dvh flex flex-col bg-[#F9F9F9]">
-      <div className="bg-white border-b border-neutral-100 shrink-0">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-4">
-          <button
-            onClick={() => navigate("/profile")}
-            className="p-2 -m-1 min-h-11 min-w-11 flex items-center justify-center rounded-full hover:bg-neutral-100 transition-colors text-neutral-600 hover:text-neutral-900"
-            aria-label="Back to profile"
-          >
-            <ArrowLeft size={20} />
-          </button>
-          <h1 className="text-xl font-bold text-neutral-900">Properties</h1>
-        </div>
-      </div>
+    <div className="h-dvh flex flex-col bg-grouped">
+      <PageHeader
+        title="Properties"
+        className="relative shrink-0"
+        onBack={() => navigate("/profile")}
+        backAriaLabel="Back to profile"
+      />
 
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
