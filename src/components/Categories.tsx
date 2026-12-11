@@ -1,18 +1,17 @@
 // @context: Horizontal scrollable category selector
 // @purpose: Displays category chips in a horizontal scroll list with a sliding selected pill
-// @behavior: Categories randomize once on mount (except "ALL" which stays first) and never reorder on click —
-//            reordering teleported chips (selected and neighbours) and broke the pill animation target
+// @behavior: Chips always render in fixed CATEGORIES order (ALL first) — no shuffle on
+//            refresh and no reordering on click: any reorder teleports chips (selected
+//            and neighbours) and broke the pill animation target
 // @behavior: Clicking a category sets it as selected; scrollable with dot indicators
-// @side-effects: Math.random during mount shuffle
+// @side-effects: none
 // @dependencies: framer-motion (shared pill), lucide-react (dynamic icon), CATEGORIES taxonomy, cn utility
-// @known-issues: Math.random() during render (seed not stable — will re-randomize on re-render)
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import * as Icons from "lucide-react";
 import { CATEGORIES } from "../lib/constants";
 import { cn } from "../lib/utils";
-import { Category } from "../types";
 
 interface CategoriesProps {
   selectedCategory: string;
@@ -30,25 +29,12 @@ export default function Categories({
     ? { duration: 0 }
     : ({ type: "spring", stiffness: 380, damping: 30, mass: 0.9 } as const);
 
-  const [randomOrder, setRandomOrder] = useState<Category[]>([]);
-
-  useEffect(() => {
-    const allCat = CATEGORIES.find((c) => c.label === "ALL")!;
-    const restCats = CATEGORIES.filter((c) => c.label !== "ALL");
-    const shuffled = restCats.sort(() => Math.random() - 0.5);
-    setRandomOrder([allCat, ...shuffled]);
-  }, []);
-
   const handleChipClick = (label: string) => {
     onSelect(label);
   };
 
-  // Stable for the whole session: ALL first, rest in mount-shuffled order.
-  // Never re-sorted on click — any reorder teleports chips (the clicked
-  // one and, on deselect, the previously selected one), which makes
-  // neighbouring chips appear to switch and sends the pill off-screen.
-  const displayedCategories =
-    randomOrder.length === 0 ? CATEGORIES : randomOrder;
+  // Fixed forever: CATEGORIES order (ALL first) on every load and click.
+  const displayedCategories = CATEGORIES;
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {

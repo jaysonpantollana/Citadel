@@ -11,6 +11,23 @@ describe("Categories chips", () => {
     }
   });
 
+  it("keeps chips in fixed CATEGORIES order on every mount (no shuffle on refresh)", () => {
+    const labels = () =>
+      screen
+        .getAllByRole("button")
+        .filter((b) => b.hasAttribute("aria-pressed"))
+        .map((b) => b.textContent?.trim());
+    const expected = CATEGORIES.map((c) => c.label);
+    const first = render(
+      <Categories selectedCategory="ALL" onSelect={vi.fn()} />,
+    );
+    expect(labels()).toEqual(expected);
+    first.unmount();
+    // A refresh remounts the component: order must be identical.
+    render(<Categories selectedCategory="ALL" onSelect={vi.fn()} />);
+    expect(labels()).toEqual(expected);
+  });
+
   it("styles chips with solid black text and a pop shadow on a white chip", () => {
     const { container } = render(
       <Categories selectedCategory="Apartment" onSelect={vi.fn()} />,
