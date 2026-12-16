@@ -15,6 +15,7 @@ const PhotoCarouselOverlay = lazy(() =>
 import { getSupabase, storageUrl } from "../lib/supabaseClient";
 import { ToRateSkeleton } from "../components/skeleton/ToRateSkeleton";
 import PageHeader from "../components/ui/PageHeader";
+import { purgeLegacyProfileKeys } from "./profile/legacyProfileKeys";
 
 interface TenantRef {
   name: string;
@@ -34,6 +35,40 @@ interface Reservation {
   amenities: string[];
   available: string;
   tenants: TenantRef[];
+}
+
+interface BookingPropertyRow {
+  id: string;
+  room_id: string;
+  monthly_price_snapshot: number | null;
+  rooms: {
+    monthly_price: number | null;
+    property_id: string | null;
+    properties: {
+      id: string;
+      title: string | null;
+      address: string | null;
+      barangay: string | null;
+      city: string | null;
+      rating_avg: number | null;
+      review_count: number | null;
+    } | null;
+  } | null;
+}
+
+interface BookingTenantRow {
+  // PostgREST many-to-one embeds arrive as an object at runtime, but
+  // supabase-js infers an array here — accept both shapes.
+  profiles:
+    | {
+        full_name: string | null;
+        avatar_url: string | null;
+      }
+    | {
+        full_name: string | null;
+        avatar_url: string | null;
+      }[]
+    | null;
 }
 
 interface RatingData {
@@ -58,7 +93,7 @@ export default function ToRate() {
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [galleryIndex, setGalleryIndex] = useState(0);
 
-  const realUserName = localStorage.getItem("user_profile_name") || "You";
+  const [realUserName, setRealUserName] = useState("You");
   const [realAvatarUrl, setRealAvatarUrl] = useState("");
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loadingReservations, setLoadingReservations] = useState(true);
@@ -71,10 +106,13 @@ export default function ToRate() {
         if (!userData.user) return;
         const { data: myProfile } = await sb
           .from("profiles")
-          .select("avatar_url")
+          .select("full_name, avatar_url")
           .eq("id", userData.user.id)
           .maybeSingle();
         if (myProfile?.avatar_url) setRealAvatarUrl(myProfile.avatar_url);
+        if (myProfile?.full_name) setRealUserName(myProfile.full_name);
+        else if (userData.user.email)
+          setRealUserName(userData.user.email.split("@")[0]);
         const { data: bookings } = await sb
           .from("bookings")
           .select(
@@ -82,8 +120,8 @@ export default function ToRate() {
           )
           .eq("tenant_id", userData.user.id);
         const mapped: Reservation[] = [];
-        for (const b of bookings ?? []) {
-          const prop: any = (b as any).rooms?.properties;
+        for (const b of (bookings ?? []) as BookingPropertyRow[]) {
+          const prop = b.rooms?.properties;
           if (!prop) continue;
           const [
             { data: images },
@@ -93,7 +131,7 @@ export default function ToRate() {
             sb
               .from("property_images")
               .select("*")
-              .eq("property_id", prop.id ?? (b as any).rooms?.property_id)
+              .eq("property_id", prop.id ?? b.rooms?.property_id)
               .order("sort_order"),
             sb
               .from("bookings")
@@ -102,7 +140,7 @@ export default function ToRate() {
             sb
               .from("rooms")
               .select("id")
-              .eq("property_id", (b as any).rooms?.property_id),
+              .eq("property_id", b.rooms?.property_id),
           ]);
           const gallery = (images ?? []).map((i) => storageUrl(i.storage_path));
           const roomIds = (propertyRooms ?? []).map((r) => r.id);
@@ -116,23 +154,27 @@ export default function ToRate() {
           mapped.push({
             id: prop.id ?? b.id,
             bookingId: b.id,
-            propertyId: prop.id ?? (b as any).rooms?.property_id,
+            propertyId: prop.id ?? b.rooms?.property_id,
             title: prop.title ?? "Property",
             location: [prop.address, prop.barangay, prop.city]
               .filter(Boolean)
               .join(", "),
             image: gallery[0] ?? "",
             gallery,
-            price:
-              (b as any).rooms?.monthly_price ?? b.monthly_price_snapshot ?? 0,
+            price: b.rooms?.monthly_price ?? b.monthly_price_snapshot ?? 0,
             rating: Number(prop.rating_avg ?? 0),
             reviewCount: prop.review_count ?? 0,
             amenities: [],
             available: "",
-            tenants: (allBookings ?? []).map((x: any) => ({
-              name: x.profiles?.full_name ?? "Tenant",
-              image: x.profiles?.avatar_url ?? "",
-            })),
+            tenants: (allBookings ?? []).map((x: BookingTenantRow) => {
+              const prof = Array.isArray(x.profiles)
+                ? x.profiles[0]
+                : x.profiles;
+              return {
+                name: prof?.full_name ?? "Tenant",
+                image: prof?.avatar_url ?? "",
+              };
+            }),
           });
         }
         setReservations(mapped);
@@ -142,6 +184,10 @@ export default function ToRate() {
         setLoadingReservations(false);
       }
     })();
+  }, []);
+
+  useEffect(() => {
+    purgeLegacyProfileKeys();
   }, []);
 
   useEffect(() => {

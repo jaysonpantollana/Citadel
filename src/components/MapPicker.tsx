@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useCallback } from 'react';
-import { Map, Marker, MapStyle, config } from '@maptiler/sdk';
-import '@maptiler/sdk/dist/maptiler-sdk.css';
-import { MapPin } from 'lucide-react';
+import React, { useEffect, useRef, useCallback } from "react";
+import { Map, Marker, MapStyle, config } from "@maptiler/sdk";
+import "@maptiler/sdk/vite-worker";
+import "@maptiler/sdk/dist/maptiler-sdk.css";
+import { MapPin } from "lucide-react";
 
 interface MapPickerProps {
   lat: number | null;
@@ -13,11 +14,15 @@ interface MapPickerProps {
 const DEFAULT_CENTER: [number, number] = [124.2343, 8.2327];
 const DEFAULT_ZOOM = 13;
 
-const MapPicker: React.FC<MapPickerProps> = ({ lat, lng, onLocationSelect }) => {
+const MapPicker: React.FC<MapPickerProps> = ({
+  lat,
+  lng,
+  onLocationSelect,
+}) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<Map | null>(null);
   const marker = useRef<Marker | null>(null);
-  const apiKey = import.meta.env.VITE_MAPTILER_API_KEY || '';
+  const apiKey = import.meta.env.VITE_MAPTILER_API_KEY || "";
   const onLocationSelectRef = useRef(onLocationSelect);
   const latRef = useRef(lat);
   const lngRef = useRef(lng);
@@ -32,7 +37,7 @@ const MapPicker: React.FC<MapPickerProps> = ({ lat, lng, onLocationSelect }) => 
   });
 
   const createMarkerElement = useCallback(() => {
-    const el = document.createElement('div');
+    const el = document.createElement("div");
     el.innerHTML = `
       <div style="
         transition: transform 0.15s ease-out;
@@ -52,22 +57,29 @@ const MapPicker: React.FC<MapPickerProps> = ({ lat, lng, onLocationSelect }) => 
     return el;
   }, []);
 
-  const placeMarker = useCallback((mapInst: Map, latVal: number, lngVal: number) => {
-    if (marker.current) {
-      marker.current.setLngLat([lngVal, latVal]);
-    } else {
-      marker.current = new Marker({ element: createMarkerElement(), anchor: 'bottom' })
-        .setLngLat([lngVal, latVal])
-        .addTo(mapInst);
-    }
-  }, [createMarkerElement]);
+  const placeMarker = useCallback(
+    (mapInst: Map, latVal: number, lngVal: number) => {
+      if (marker.current) {
+        marker.current.setLngLat([lngVal, latVal]);
+      } else {
+        marker.current = new Marker({
+          element: createMarkerElement(),
+          anchor: "bottom",
+        })
+          .setLngLat([lngVal, latVal])
+          .addTo(mapInst);
+      }
+    },
+    [createMarkerElement],
+  );
 
   useEffect(() => {
     if (!mapContainer.current || map.current) return;
 
     config.apiKey = apiKey;
 
-    const initialCenter: [number, number] = lat && lng ? [lng, lat] : DEFAULT_CENTER;
+    const initialCenter: [number, number] =
+      lat && lng ? [lng, lat] : DEFAULT_CENTER;
     const initialZoom = lat && lng ? 15 : DEFAULT_ZOOM;
 
     map.current = new Map({
@@ -80,16 +92,18 @@ const MapPicker: React.FC<MapPickerProps> = ({ lat, lng, onLocationSelect }) => 
       fadeDuration: 0,
     });
 
-    map.current.on('styleimagemissing', (e: { id?: string }) => {
+    map.current.on("styleimagemissing", (e: { id?: string }) => {
       try {
         if (e?.id && map.current) {
           const data = new Uint8Array([0, 0, 0, 0]);
           map.current.addImage(e.id, { width: 1, height: 1, data });
         }
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     });
 
-    map.current.on('load', () => {
+    map.current.on("load", () => {
       requestAnimationFrame(() => {
         map.current?.resize();
       });
@@ -102,13 +116,16 @@ const MapPicker: React.FC<MapPickerProps> = ({ lat, lng, onLocationSelect }) => 
       }
     });
 
-    map.current.on('click', (e: { lngLat: { lat: number; lng: number } }) => {
+    map.current.on("click", (e: { lngLat: { lat: number; lng: number } }) => {
       const { lat: clickedLat, lng: clickedLng } = e.lngLat;
 
       if (marker.current) {
         marker.current.setLngLat([clickedLng, clickedLat]);
       } else {
-        marker.current = new Marker({ element: createMarkerElement(), anchor: 'bottom' })
+        marker.current = new Marker({
+          element: createMarkerElement(),
+          anchor: "bottom",
+        })
           .setLngLat([clickedLng, clickedLat])
           .addTo(map.current!);
       }
@@ -131,16 +148,27 @@ const MapPicker: React.FC<MapPickerProps> = ({ lat, lng, onLocationSelect }) => 
 
   return (
     <div className="w-full">
-      <div className="relative w-full h-64 rounded-xl border border-neutral-300 overflow-hidden" style={{ position: 'relative', isolation: 'isolate' }}>
-        <div ref={mapContainer} className="w-full h-full" style={{ position: 'relative', zIndex: 0, transform: 'translateZ(0)' }} />
-
-
+      <div
+        className="relative w-full h-64 rounded-xl border border-neutral-300 overflow-hidden"
+        style={{ position: "relative", isolation: "isolate" }}
+      >
+        <div
+          ref={mapContainer}
+          className="w-full h-full"
+          style={{
+            position: "relative",
+            zIndex: 0,
+            transform: "translateZ(0)",
+          }}
+        />
       </div>
 
       {lat !== null && lng !== null && (
         <div className="mt-2 flex items-center gap-2 text-xs text-neutral-500">
           <MapPin size={14} className="text-[#17294F]" />
-          <span>Lat: {lat.toFixed(6)}, Lng: {lng.toFixed(6)}</span>
+          <span>
+            Lat: {lat.toFixed(6)}, Lng: {lng.toFixed(6)}
+          </span>
         </div>
       )}
     </div>

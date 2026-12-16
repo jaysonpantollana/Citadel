@@ -1,5 +1,9 @@
-// Dev-only mock data for UI review. On: ?mock=1 (search or hash), persisted
-// in localStorage so navigation keeps it. Off: ?mock=0 or the badge in App.
+// Dev-only mock data for UI review. On: ?mock=1 in location.search
+// (BrowserRouter), persisted in localStorage so navigation keeps it.
+// Legacy HashRouter links carried the flag inside the hash (#/path?mock=1);
+// parse() still checks the hash as a fallback so old links keep working —
+// it only reads `mock`, never touches auth fragments (#access_token=…,
+// #error=…) that may also live in the hash. Off: ?mock=0 or the badge in App.
 // Never enabled in production (import.meta.env.DEV gate below).
 import type { Listing, TenantInfo } from "../types";
 
@@ -11,7 +15,10 @@ const parse = (s: string): boolean | null => {
   return v === null ? null : v !== "0" && v !== "off" && v !== "false";
 };
 
-/** Pure resolver (unit-tested): explicit param wins, else stored flag. */
+/**
+ * Pure resolver (unit-tested): location.search param wins, then legacy
+ * hash param (#…?mock=…), else stored flag.
+ */
 export function resolveMockFlag(
   search: string,
   hash: string,
@@ -28,6 +35,7 @@ function compute(): boolean {
   } catch {
     /* param-only */
   }
+  // Canonical source is location.search; location.hash is legacy-only.
   const on = resolveMockFlag(
     window.location.search,
     window.location.hash,

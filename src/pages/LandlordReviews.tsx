@@ -14,7 +14,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
-import { Listing, Review } from "../types";
+import { Listing } from "../types";
 import { useAuth } from "../lib/AuthContext";
 import { getSupabase } from "../lib/supabaseClient";
 import { Modal } from "../components/ui/Modal";
@@ -51,7 +51,7 @@ export default function LandlordReviews() {
         .from("properties")
         .select("id")
         .eq("owner_id", user.id);
-      const myIds = (myProps ?? []).map((x: any) => x.id);
+      const myIds = (myProps ?? []).map((x: { id: string }) => x.id);
       const { getListing } = await import("../lib/api/listings");
       const detailed = await Promise.all(
         myIds.map((id: string) => getListing(id)),
@@ -81,6 +81,7 @@ export default function LandlordReviews() {
       });
       setExpandedListings(initial);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: reset expanded state only when the listing count changes, not on identity changes (e.g. after deleting a review)
   }, [displayListings.length]);
 
   const handleDeleteReview = useCallback(

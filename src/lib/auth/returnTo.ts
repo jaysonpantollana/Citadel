@@ -1,9 +1,10 @@
 // @context: returnTo validator — guards the post-login redirect target
 // @purpose: Only same-origin, absolute-path redirects are allowed so a crafted
 //           ?returnTo= cannot bounce a fresh session to an attacker origin.
-// @behavior: Accepts "/listing/42" and the hash-router form "/#/listing/42"
-//           (normalised to "/listing/42"). Rejects schemes, protocol-relative
-//           "//host", backslash bypasses, and anything without a leading slash.
+// @behavior: Accepts "/listing/42" and legacy HashRouter forms "/#/listing/42"
+//           / "#/listing/42" (normalised to "/listing/42") so old shared links
+//           still resolve under BrowserRouter. Rejects schemes, protocol-
+//           relative "//host", backslash bypasses, and paths without a leading slash.
 
 /** True when the string contains an ASCII control char (0x00-0x1F, 0x7F). */
 function hasControlChars(value: string): boolean {
@@ -29,13 +30,16 @@ export function sanitizeReturnTo(
   const value = raw.trim();
   if (value === "") return null;
 
-  // HashRouter stores the app path in location.hash, so callers may hand us
-  // "/#/listing/42" or "#/listing/42". Strip to the in-app path first.
-  const withoutHashPrefix = value.startsWith("/#/")
-    ? value.slice(2)
-    : value.startsWith("#/")
-      ? value.slice(1)
-      : value;
+  // Legacy HashRouter stored the app path in location.hash, so old links may
+  // hand us "/#/listing/42" or "#/listing/42". Strip an optional leading "/"
+  // then a leading "#" so both normalise to "/listing/42" under BrowserRouter.
+  let withoutHashPrefix = value;
+  if (withoutHashPrefix.startsWith("/#")) {
+    withoutHashPrefix = withoutHashPrefix.slice(1);
+  }
+  if (withoutHashPrefix.startsWith("#")) {
+    withoutHashPrefix = withoutHashPrefix.slice(1);
+  }
 
   // Must be an absolute path on this origin.
   if (!withoutHashPrefix.startsWith("/")) return null;

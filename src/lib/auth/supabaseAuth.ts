@@ -9,6 +9,7 @@ import type {
 } from "@supabase/supabase-js";
 import { getSupabase } from "../supabaseClient";
 import { MIN_PASSWORD_LENGTH } from "./schemas";
+import { authStorage } from "./storage";
 import {
   AuthOperationError,
   type AuthProfile,
@@ -41,7 +42,7 @@ function toAuthUser(user: User): AuthUser {
 function toSession(session: Session): AuthSession {
   return {
     user: toAuthUser(session.user),
-    storageMode: "local",
+    storageMode: authStorage.getRemember() ? "local" : "session",
     accessToken: session.access_token,
   };
 }
@@ -114,6 +115,9 @@ export function createSupabaseAuthService(client?: Client): AuthService {
           "Password must be at least 8 characters.",
         );
       }
+      // Fresh sign-up session persists like the default remember-checked
+      // sign-in; stamp before supabase-js writes through the storage adapter.
+      authStorage.setRemember(true, "local");
       const { data, error } = await sb().auth.signUp({
         email: input.email.trim(),
         password: input.password,
@@ -134,6 +138,12 @@ export function createSupabaseAuthService(client?: Client): AuthService {
     },
 
     async signIn(input) {
+      // Stamp the remember-me choice BEFORE supabase-js persists the new
+      // session through the storage adapter in supabaseClient.
+      authStorage.setRemember(
+        input.remember,
+        input.remember ? "local" : "session",
+      );
       const { data, error } = await sb().auth.signInWithPassword({
         email: input.email.trim(),
         password: input.password,
@@ -154,7 +164,7 @@ export function createSupabaseAuthService(client?: Client): AuthService {
 
     async resetPassword(email: string) {
       const { error } = await sb().auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}${window.location.pathname}#/auth/reset-password`,
+        redirectTo: `${window.location.origin}/auth/reset-password`,
       });
       if (error) throw toOperationError(error);
     },
@@ -213,6 +223,7 @@ export function createSupabaseAuthService(client?: Client): AuthService {
     },
 
     async exchangeCodeForSession(code: string) {
+      authStorage.setRemember(true, "local");
       const { data, error } = await sb().auth.exchangeCodeForSession(code);
       if (error) throw toOperationError(error);
       if (!data.session)

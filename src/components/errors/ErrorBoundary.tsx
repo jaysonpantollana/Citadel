@@ -3,8 +3,9 @@
 // @behavior: getDerivedStateFromError sets error state; componentDidCatch logs to console; optional fallback prop
 // @dependencies: ErrorScreen, React (Component, ErrorInfo, ReactNode)
 
-import React, { Component, ErrorInfo, ReactNode } from 'react';
-import ErrorScreen from '../ui/ErrorScreen';
+import React, { Component, ErrorInfo, ReactNode } from "react";
+import ErrorScreen from "../ui/ErrorScreen";
+import { reportError } from "../../lib/errorReporting";
 
 interface Props {
   children: ReactNode;
@@ -28,7 +29,7 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("Uncaught error:", error, errorInfo);
+    reportError(error, { componentStack: errorInfo.componentStack });
   }
 
   private handleRetry = () => {
@@ -44,8 +45,8 @@ class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
       return (
-        <ErrorScreen 
-          error={this.state.error || undefined} 
+        <ErrorScreen
+          error={this.state.error || undefined}
           onRetry={this.handleRetry}
         />
       );

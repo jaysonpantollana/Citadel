@@ -1,6 +1,6 @@
 # Dependencies
 node_modules/
-package-lock.json
+# package-lock.json intentionally tracked (required for `npm ci` in CI) — do not ignore
 
 # Environment variables
 .env
@@ -97,3 +97,18 @@ codex-orchestrator/
 .vercel
 .env*
 !.env.example
+
+# Secrets (any filename variant, not just dotfiles)
+*.env
+.npmrc
+credentials*.json
+*service*account*.json
+*.key
+*.pem
+
+# Playwright results / local artifacts (not project code)
+test-results/
+full-test-output.txt
+current-state.png
+citadel-home.png
+lint.log

@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { AuthProvider, useAuth } from "./AuthContext";
-import { AUTH_SESSION_KEY } from "./storage";
 import type {
   AccountType,
   AuthProfile,

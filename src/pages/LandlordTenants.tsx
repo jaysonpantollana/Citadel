@@ -36,6 +36,16 @@ type TenantRow = {
   phone: string;
   social: { instagram: string; x: string; facebook: string };
 };
+/** Row shape returned by the bookings select with tenant/room/property joins. */
+interface BookingRow {
+  status: string;
+  profiles: { full_name: string; phone: string | null } | null;
+  rooms: {
+    name: string;
+    properties: { title: string; owner_id: string } | null;
+  } | null;
+}
+
 const initialTenants: TenantRow[] = [];
 
 const propertyTags: string[] = [];
@@ -87,10 +97,11 @@ export default function LandlordTenants() {
           )
           .order("created_at", { ascending: false });
         const rows = (data ?? []).filter(
-          (b: any) => b.rooms?.properties?.owner_id === userData.user!.id,
+          (b: BookingRow) =>
+            b.rooms?.properties?.owner_id === userData.user!.id,
         );
         setTenants(
-          rows.map((b: any, i: number) => ({
+          rows.map((b: BookingRow, i: number) => ({
             id: i + 1,
             client: b.profiles?.full_name ?? "Tenant",
             room: b.rooms?.name ?? "",

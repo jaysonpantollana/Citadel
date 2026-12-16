@@ -8,7 +8,10 @@
 // @known-issues: apiKey not included in useEffect deps (stale closure if key changes); silent error handling for style images
 
 import React, { useEffect, useRef, useState } from "react";
-import { Map, Marker, MapStyle, config } from "@maptiler/sdk";
+// Type-only import (erased at build): the SDK itself is loaded lazily via
+// dynamic import in the mount effect, keeping the ~1.3MB chunk out of any
+// bundle that doesn't render a map.
+import type { Map as MapTilerMap } from "@maptiler/sdk";
 import "@maptiler/sdk/dist/maptiler-sdk.css";
 
 interface MapTilerViewProps {
@@ -27,7 +30,7 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
   hideControls = false,
 }) => {
   const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<Map | null>(null);
+  const map = useRef<MapTilerMap | null>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
   const apiKey = import.meta.env.VITE_MAPTILER_API_KEY || "";
   const [shouldLoadMap] = useState(loadImmediately || !!apiKey);
@@ -36,45 +39,53 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
     if (!shouldLoadMap) return;
     if (map.current) return;
 
-    if (!apiKey) {
-      console.warn(
-        "MapTiler API Key is missing. Please add VITE_MAPTILER_API_KEY to your secrets.",
-      );
-    }
+    // Silent missing-key guard: the preview placeholder below already
+    // explains the missing key, so don't warn — and don't download the
+    // SDK chunk at all when there is no key to initialise it with.
+    if (!apiKey) return;
 
-    config.apiKey = apiKey || "";
+    let cancelled = false;
 
-    try {
-      map.current = new Map({
-        container: mapContainer.current!,
-        style: MapStyle.STREETS,
-        center: [lng, lat],
-        zoom: 14,
-        navigationControl: false,
-        geolocateControl: false,
-        fadeDuration: 0,
-      });
+    (async () => {
+      try {
+        // Self-host the MapLibre worker so CSP script-src 'self' allows it
+        // (see useMapsMap). Must run before `new Map`.
+        await import("@maptiler/sdk/vite-worker");
+        const { Map, Marker, MapStyle, config } = await import("@maptiler/sdk");
+        if (cancelled || map.current || !mapContainer.current) return;
 
-      map.current.on("load", () => setMapLoaded(true));
+        config.apiKey = apiKey;
 
-      // Intercept and resolve missing style images to suppress MapTiler road/space warnings in console
-      map.current.on("styleimagemissing", (e: { id?: string }) => {
-        try {
-          if (e && e.id && map.current) {
-            const width = 1;
-            const height = 1;
-            const data = new Uint8Array([0, 0, 0, 0]);
-            map.current.addImage(e.id, { width, height, data });
+        map.current = new Map({
+          container: mapContainer.current,
+          style: MapStyle.STREETS,
+          center: [lng, lat],
+          zoom: 14,
+          navigationControl: false,
+          geolocateControl: false,
+          fadeDuration: 0,
+        });
+
+        map.current.on("load", () => setMapLoaded(true));
+
+        // Intercept and resolve missing style images to suppress MapTiler road/space warnings in console
+        map.current.on("styleimagemissing", (e: { id?: string }) => {
+          try {
+            if (e && e.id && map.current) {
+              const width = 1;
+              const height = 1;
+              const data = new Uint8Array([0, 0, 0, 0]);
+              map.current.addImage(e.id, { width, height, data });
+            }
+          } catch {
+            // ignore any errors adding dummy fallback
           }
-        } catch {
-          // ignore any errors adding dummy fallback
-        }
-      });
+        });
 
-      // Create a custom DOM element for the Google Maps-style red pin
-      const el = document.createElement("div");
-      el.className = "custom-marker";
-      el.innerHTML = `
+        // Create a custom DOM element for the Google Maps-style red pin
+        const el = document.createElement("div");
+        el.className = "custom-marker";
+        el.innerHTML = `
         <div class="marker-pin" style="
           transition: transform 0.15s ease-out;
           transform-origin: center bottom;
@@ -90,25 +101,37 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
         </div>
       `;
 
-      new Marker({ element: el, anchor: "bottom" })
-        .setLngLat([lng, lat])
-        .addTo(map.current);
+        new Marker({ element: el, anchor: "bottom" })
+          .setLngLat([lng, lat])
+          .addTo(map.current);
 
-      // Scale marker with zoom level
-      const markerInner = el.querySelector(".marker-pin") as HTMLElement;
-      const updateMarkerScale = () => {
-        if (!map.current) return;
-        const zoom = map.current.getZoom();
-        const scale = Math.pow(1.25, zoom - 14);
-        markerInner.style.transform = `scale(${Math.min(Math.max(scale, 0.3), 3)})`;
-      };
-      map.current.on("zoom", updateMarkerScale);
-      map.current.on("load", updateMarkerScale);
-      updateMarkerScale();
-    } catch (error) {
-      console.error("Error initializing MapTiler map:", error);
-    }
+        // Scale marker with zoom level
+        const markerInner = el.querySelector(".marker-pin") as HTMLElement;
+        const updateMarkerScale = () => {
+          if (!map.current) return;
+          const zoom = map.current.getZoom();
+          const scale = Math.pow(1.25, zoom - 14);
+          markerInner.style.transform = `scale(${Math.min(Math.max(scale, 0.3), 3)})`;
+        };
+        map.current.on("zoom", updateMarkerScale);
+        map.current.on("load", updateMarkerScale);
+        updateMarkerScale();
+      } catch {
+        // Silent: preview placeholder stays visible; no console noise.
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [lat, lng, title, apiKey, shouldLoadMap]);
+
+  useEffect(() => {
+    return () => {
+      map.current?.remove();
+      map.current = null;
+    };
+  }, []);
 
   const handleZoomIn = () => map.current?.zoomIn();
   const handleZoomOut = () => map.current?.zoomOut();

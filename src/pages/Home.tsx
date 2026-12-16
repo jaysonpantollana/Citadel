@@ -5,7 +5,7 @@ import Footer from "../components/Footer";
 import { ListingCarousel } from "../components/ListingCarousel";
 import { useListings } from "../hooks/useListings";
 import { useListingsFilter } from "../hooks/useListingsFilter";
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { useSearchHistory } from "../hooks/useSearchHistory";

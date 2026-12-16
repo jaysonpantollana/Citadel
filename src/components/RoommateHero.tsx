@@ -46,7 +46,6 @@ export default function RoommateHero({
   setSearchQuery = () => {},
   isSearchActive = false,
   setIsSearchActive = () => {},
-  onSelectRoommate,
   suppressDropdown = false,
   onBudgetSelect,
 }: RoommateHeroProps) {
@@ -114,7 +113,7 @@ export default function RoommateHero({
           className="flex items-center justify-center overflow-hidden shrink-0 w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           <img
-            src="/citadel Logo.png"
+            src="/citadel-logo.png"
             alt="CITADEL Logo"
             fetchPriority="high"
             className="w-full h-full object-contain"
@@ -195,10 +194,7 @@ export default function RoommateHero({
                         }}
                         className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-transparent bg-neutral-100 transition-all text-left w-full"
                       >
-                        <MapPin
-                          size={14}
-                          className="text-[#17294F] shrink-0"
-                        />
+                        <MapPin size={14} className="text-[#17294F] shrink-0" />
                         <span className="font-medium text-neutral-900 text-sm">
                           {loc}
                         </span>

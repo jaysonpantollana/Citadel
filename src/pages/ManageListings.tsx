@@ -3,7 +3,7 @@
 // @behavior: Filters Supabase listings by current user; opens EditListingModal for editing; tab/page navigation
 // @dependencies: Navbar, Footer, useAuth, EditListingModal, Listing type, react-router-dom
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { useAuth } from "../lib/AuthContext";
@@ -25,7 +25,7 @@ export default function ManageListings() {
   const [editingListing, setEditingListing] = useState<Listing | null>(null);
   const navigate = useNavigate();
 
-  const fetchMyListings = async () => {
+  const fetchMyListings = useCallback(async () => {
     setLoading(true);
     try {
       const sb = getSupabase();
@@ -33,7 +33,7 @@ export default function ManageListings() {
         .from("properties")
         .select("id")
         .eq("owner_id", user!.id);
-      const myIds = new Set((myProps ?? []).map((x: any) => x.id));
+      const myIds = new Set((myProps ?? []).map((x: { id: string }) => x.id));
       const { getListings } = await import("../lib/api/listings");
       const { data } = await getListings();
       setListings((data || []).filter((l) => myIds.has(l.id)));
@@ -41,7 +41,7 @@ export default function ManageListings() {
       setListings([]);
     }
     setLoading(false);
-  };
+  }, [user]);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -53,7 +53,7 @@ export default function ManageListings() {
     if (user) {
       fetchMyListings();
     }
-  }, [user]);
+  }, [user, fetchMyListings]);
 
   if (authLoading || loading) {
     return (

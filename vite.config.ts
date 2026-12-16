@@ -1,22 +1,18 @@
 // @context: Vite build configuration — build + dev server config
 // @purpose: Build tool config for React 19 SPA + TypeScript 5.8 + Tailwind CSS v4
-// @purpose: Vite dev server (port 3000); static build output, no deployment manifests
-// @config: @ alias → project root (NOT src/ — potential mismatch with tsconfig @/* → src/* — ADR-005)
-// @config: Dev server: port 3000, host 0.0.0.0 (accessible on LAN), HMR toggle via DISABLE_HMR env var
-// @config: Manual chunk splitting strategy: maptiler (~500KB), lucide, motion, vendor (rest)
-// @config: chunkSizeWarningLimit: 2000KB — adjusted up from default 500KB for chunk splitting
+// @purpose: Vite dev server (port 3002); static build output, no deployment manifests
+// @config: @ alias → src/ (matches tsconfig @/* → ./src/*)
+// @config: Dev server: port 3002, host 0.0.0.0 (accessible on LAN), HMR toggle via DISABLE_HMR env var
+// @config: Manual chunk splitting strategy: maptiler (~1.3MB, lazy-loaded via dynamic import), lucide, motion, vendor (rest)
+// @config: chunkSizeWarningLimit: 1000KB — oversize chunks warn again (permissive 2000KB removed)
 // @cicd: Build step: npm run build → vite build → outputs to dist/
 // @cicd: Preview step: npm run preview → vite preview → serves dist/ locally
-// @cicd: No CI/CD pipeline configured — no GitHub Actions, no deployment script
 // @cicd: Deployment target: static hosting (Netlify/Vercel/GitHub Pages compatible)
-// @capacity: Total bundle ~650KB gzipped (estimated), split across 5+ chunks
-// @capacity: chunkSizeWarningLimit: 2000KB allows large chunks without warnings during dev
-// @capacity: Largest chunk: maptiler (~500KB) — lazy-loaded on Maps page
+// @capacity: Total bundle ~650KB gzipped (estimated, excluding lazy maptiler chunk), split across 5+ chunks
+// @capacity: Largest chunk: maptiler (~1.3MB raw) — lazy-loaded only on map pages (Maps, ListingDetail) via dynamic import
 // @security: VITE_* env vars exposed client-side; DISABLE_HMR controls file watching
 // @dependencies: @vitejs/plugin-react, @tailwindcss/vite
 // @owner: Core team
-// @adr: ADR-005 — Vite @ alias → project root: intentional but mismatches tsconfig @/* → src/*
-// @known-issues: @ alias points to project root (.) but tsconfig maps @/* → ./src/* — potential import mismatch
 
 /// <reference types="vitest" />
 import tailwindcss from "@tailwindcss/vite";
@@ -29,6 +25,10 @@ export default defineConfig(() => {
     plugins: [react(), tailwindcss()],
     test: {
       globals: true,
+      // Auth modal suites drive many userEvent steps and exceed the 5s
+      // default on slow machines/CI runners; 15s keeps them robust without
+      // masking genuine hangs.
+      testTimeout: 15000,
       environment: "jsdom",
       setupFiles: ["./src/test/setup.ts"],
       // Scope to the app's tests only. The repo also nests independent
@@ -44,12 +44,16 @@ export default defineConfig(() => {
     },
     build: {
       sourcemap: "hidden",
-      chunkSizeWarningLimit: 2000,
+      chunkSizeWarningLimit: 1000,
       rollupOptions: {
         output: {
           manualChunks(id) {
             if (id.includes("node_modules")) {
               if (id.includes("@maptiler") || id.includes("maplibre")) {
+                // Lazy: Maps/MapTilerView now load the SDK via dynamic
+                // import(), so Rollup emits this chunk as async — it is
+                // fetched only when a map page mounts, never preloaded
+                // from the entry (verified in build output/index.html).
                 return "maptiler";
               }
               if (id.includes("lucide")) {

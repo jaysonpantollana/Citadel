@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Star, BadgeCheck } from 'lucide-react';
+import { Star, BadgeCheck } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import { HostInfo, Listing } from '../types';
 import { getListings } from '../lib/api/listings';
@@ -39,7 +39,7 @@ export const LandlordListingsModal: React.FC<LandlordListingsModalProps> = ({
         return;
       }
       const { data: myProps } = await sb.from('properties').select('id').eq('owner_id', profile.id);
-      const myIds = new Set((myProps ?? []).map((x: any) => x.id));
+      const myIds = new Set((myProps ?? []).map((x: { id: string }) => x.id));
       const { data } = await getListings();
       setListings((data || []).filter((l) => myIds.has(l.id)));
       setLoading(false);

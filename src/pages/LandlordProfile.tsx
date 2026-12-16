@@ -9,6 +9,7 @@ import { Star, BadgeCheck, Users, MapPin } from "lucide-react";
 import BackButton from "../components/ui/BackButton";
 import PageHeader from "../components/ui/PageHeader";
 import { Listing, HostInfo } from "../types";
+import type { Room } from "../types/db";
 import { getListings } from "../lib/api/listings";
 import { getSupabase } from "../lib/supabaseClient";
 
@@ -77,7 +78,7 @@ export default function LandlordProfile() {
         .from("properties")
         .select("id")
         .eq("owner_id", profile.id);
-      const myIds = new Set((myProps ?? []).map((x: any) => x.id));
+      const myIds = new Set((myProps ?? []).map((x: { id: string }) => x.id));
       const { data } = await getListings();
       const filtered = (data || []).filter((l) => myIds.has(l.id));
       setListings(filtered);
@@ -86,10 +87,17 @@ export default function LandlordProfile() {
           .from("rooms")
           .select("id, property_id")
           .in("property_id", [...myIds]);
-        const roomToProperty = new Map(
-          (rooms ?? []).map((r: any) => [r.id, r.property_id]),
+        const roomToProperty = new Map<string, string>(
+          (rooms ?? []).map(
+            (r: Pick<Room, "id" | "property_id">): [string, string] => [
+              r.id,
+              r.property_id,
+            ],
+          ),
         );
-        const roomIds = (rooms ?? []).map((r: any) => r.id);
+        const roomIds = (rooms ?? []).map(
+          (r: Pick<Room, "id" | "property_id">) => r.id,
+        );
         if (roomIds.length > 0) {
           const { data: bookings } = await sb
             .from("bookings")

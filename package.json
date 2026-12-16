@@ -1,14 +1,15 @@
 {
   "name": "citadel",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "license": "MIT",
   "type": "module",
-  "description": "Accommodation & roommate finder platform (Iligan City). React 19 + TypeScript 5.8 + Vite 6.2. Migration history: v0.0.0 = initial scaffold from AI Studio (Staybnb rename). Dependencies: react (UI), react-router-dom (routing), @maptiler/sdk (maps), lucide-react (icons), clsx+tailwind-merge (styling). DevDeps: vite, tailwindcss, typescript, eslint, prettier, autoprefixer.",
+  "description": "Accommodation & roommate finder for Iligan City — React, TypeScript, Vite, Supabase.",
   "scripts": {
     "dev": "vite --port=3002 --host=0.0.0.0 --strictPort",
-    "dev:detached": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 -Action Start",
-    "dev:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 -Action Stop",
-    "dev:status": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev.ps1 -Action Status",
+    "dev:detached": "node scripts/dev.mjs start",
+    "dev:stop": "node scripts/dev.mjs stop",
+    "dev:status": "node scripts/dev.mjs status",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
@@ -16,23 +17,23 @@
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:debug": "playwright test --debug",
-    "clean": "rm -rf dist",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "eslint . && tsc --noEmit",
     "lint:eslint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write src/"
   },
   "dependencies": {
-    "@maptiler/sdk": "^4.0.1",
+    "@maptiler/sdk": "^5.0.0",
     "@supabase/supabase-js": "^2.120.0",
     "clsx": "^2.1.1",
     "framer-motion": "^15.0.2",
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
-    "react-router-dom": "^7.14.2",
+    "react-router-dom": "^7.18.7",
     "tailwind-merge": "^3.5.0",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

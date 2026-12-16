@@ -38,9 +38,6 @@ export function StickySearchBar({
   setSelectedStickyLocation,
   selectedStickyBudget,
   setSelectedStickyBudget,
-  listings,
-  onListingClick,
-  onSearch,
 }: StickySearchBarProps) {
   const stickyDropdownRef = useRef<HTMLDivElement>(null);
 

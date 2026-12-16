@@ -41,7 +41,7 @@ export default function LandlordProperties() {
         .from("properties")
         .select("id")
         .eq("owner_id", user.id);
-      const myIds = new Set((myProps ?? []).map((x: any) => x.id));
+      const myIds = new Set((myProps ?? []).map((x: { id: string }) => x.id));
       const { getListings } = await import("../lib/api/listings");
       const { data } = await getListings();
       const mine = (data || []).filter((l) => myIds.has(l.id));

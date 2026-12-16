@@ -1,9 +1,9 @@
 // @context: App root — routing and global layout
-// @purpose: HashRouter with lazy-loaded routes for all pages; wraps app in providers (Auth, Theme, Toast, ErrorBoundary)
+// @purpose: BrowserRouter with lazy-loaded routes for all pages; wraps app in providers (Auth, Theme, Toast, ErrorBoundary)
 // @behavior: Route definitions for /, /category/:categoryId, /listing/:id, /maps, /profile, /manage-listings
 // @dependencies: react-router-dom, AuthProvider, ThemeProvider, ToastProvider, ErrorBoundary, ScrollToTop
 //
-// @adr: ADR-001 — HashRouter over BrowserRouter: chosen for static hosting without server URL rewriting
+// @adr: ADR-001 (superseded) — BrowserRouter now that vercel.json rewrites /(.*) -> /index.html for SPA fallback
 // @adr: ADR-003 — Context API over Redux: only 3 global concerns, no complex state interactions
 // @adr: ADR-005 — Vite @ alias → project root: intentional but mismatches tsconfig @/* → src/*
 // @dataflow: User Action → Route Match → Lazy Load Page → Hook Fetch → API Layer (Supabase) → Render
@@ -24,7 +24,7 @@
 // @feature-flags: DARK_MODE — toggled via ThemeContext; no backend gating
 // @feature-flags: SUPABASE — auth/data via VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY
 
-import { HashRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import React, { Suspense, lazy } from "react";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { ThemeProvider } from "./lib/ThemeContext";
@@ -46,6 +46,10 @@ const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const LandlordProperties = lazy(() => import("./pages/LandlordProperties"));
 const LandlordTenants = lazy(() => import("./pages/LandlordTenants"));
 const LandlordReviews = lazy(() => import("./pages/LandlordReviews"));
+const ForgotPasswordPage = lazy(
+  () => import("./pages/auth/ForgotPasswordPage"),
+);
+const ResetPasswordPage = lazy(() => import("./pages/auth/ResetPasswordPage"));
 const ToRate = lazy(() => import("./pages/ToRate"));
 const LandlordProfile = lazy(() => import("./pages/LandlordProfile"));
 
@@ -114,6 +118,18 @@ export default function App() {
                       <Route
                         path="/manage-listings"
                         element={<ManageListings />}
+                      />
+                      <Route
+                        path="/auth/forgot-password"
+                        element={<ForgotPasswordPage />}
+                      />
+                      <Route
+                        path="/landlord/forgot-password"
+                        element={<ForgotPasswordPage />}
+                      />
+                      <Route
+                        path="/auth/reset-password"
+                        element={<ResetPasswordPage />}
                       />
                       <Route path="/terms" element={<TermsOfService />} />
                       <Route path="/privacy" element={<PrivacyPolicy />} />

@@ -16,6 +16,15 @@ interface InquiriesModalProps {
   onClose: () => void;
 }
 
+/** Row shape returned by the viewing_requests select with tenant/property joins. */
+interface ViewingRequestRow {
+  id: string;
+  status: string;
+  note: string | null;
+  profiles: { full_name: string } | null;
+  properties: { title: string; owner_id: string } | null;
+}
+
 
 export function InquiriesModal({ isOpen, onClose }: InquiriesModalProps) {
   const [filter, setFilter] = useState<string>('All');
@@ -28,7 +37,7 @@ export function InquiriesModal({ isOpen, onClose }: InquiriesModalProps) {
         const { data: userData } = await sb.auth.getUser();
         if (!userData.user) { setInquiries([]); return; }
         const { data } = await sb.from('viewing_requests').select('*, profiles:tenant_id(full_name), properties:property_id(title, owner_id)').order('created_at', { ascending: false });
-        setInquiries((data ?? []).filter((r: any) => r.properties?.owner_id === userData.user!.id).map((r: any) => ({
+        setInquiries((data ?? []).filter((r: ViewingRequestRow) => r.properties?.owner_id === userData.user!.id).map((r: ViewingRequestRow) => ({
           id: r.id,
           name: r.profiles?.full_name ?? 'Tenant',
           property: r.properties?.title ?? '',

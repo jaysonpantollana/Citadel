@@ -9,10 +9,16 @@ import {
 import { BARANGAY_LOCATIONS, CATEGORIES } from "./constants";
 
 describe("resolveMockFlag", () => {
-  it("enables on ?mock=1 and ?mock=profile (search or hash)", () => {
+  it("enables on ?mock=1 and ?mock=profile (search, or legacy hash)", () => {
     expect(resolveMockFlag("?mock=1", "", null)).toBe(true);
     expect(resolveMockFlag("?mock=profile", "", null)).toBe(true);
+    // Legacy HashRouter links carried the flag inside the hash.
     expect(resolveMockFlag("", "#/profile?mock=1", null)).toBe(true);
+  });
+
+  it("prefers search over a conflicting legacy hash param", () => {
+    expect(resolveMockFlag("?mock=0", "#/profile?mock=1", "1")).toBe(false);
+    expect(resolveMockFlag("?mock=1", "#/profile?mock=0", null)).toBe(true);
   });
 
   it("disables on ?mock=0 even if previously stored", () => {

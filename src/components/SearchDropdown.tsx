@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { Search, TrendingUp } from 'lucide-react';
+import React, { useMemo } from "react";
+import { Search } from "lucide-react";
 
 interface SearchDropdownProps {
   searchQuery: string;
@@ -16,7 +16,6 @@ export default function SearchDropdown({
   onClose,
   trendingTags,
   scrollAnchorId,
-  trendingTitle = 'Trending Searches',
 }: SearchDropdownProps) {
   const query = searchQuery.trim().toLowerCase();
 
@@ -25,15 +24,17 @@ export default function SearchDropdown({
       return trendingTags.slice(0, 6);
     }
     return trendingTags
-      .filter(tag => tag.toLowerCase().includes(query))
+      .filter((tag) => tag.toLowerCase().includes(query))
       .slice(0, 4);
   }, [query, trendingTags]);
 
   const handleSuggestionClick = (text: string) => {
     setSearchQuery(text);
     setTimeout(() => {
-      const resultsDiv = document.getElementById(scrollAnchorId) || document.querySelector('main');
-      resultsDiv?.scrollIntoView({ behavior: 'smooth' });
+      const resultsDiv =
+        document.getElementById(scrollAnchorId) ||
+        document.querySelector("main");
+      resultsDiv?.scrollIntoView({ behavior: "smooth" });
     }, 100);
     onClose();
   };
@@ -52,7 +53,9 @@ export default function SearchDropdown({
           </button>
         ))}
         {popular.length === 0 && (
-          <span className="text-xs text-neutral-400 italic">No matching tags</span>
+          <span className="text-xs text-neutral-400 italic">
+            No matching tags
+          </span>
         )}
       </div>
     </div>

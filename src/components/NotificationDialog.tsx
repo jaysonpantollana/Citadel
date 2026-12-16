@@ -1,8 +1,7 @@
-import { Bell, Clock } from 'lucide-react';
-import { ToastType } from './Toast';
-import type { NotificationItem } from './ToastProvider';
-import { Modal } from './ui/Modal';
-import { TOAST_CONFIG } from '../lib/toastConfig';
+import { Bell, Clock } from "lucide-react";
+import type { NotificationItem } from "./ToastProvider";
+import { Modal } from "./ui/Modal";
+import { TOAST_CONFIG } from "../lib/toastConfig";
 
 interface NotificationDialogProps {
   isOpen: boolean;
@@ -11,7 +10,12 @@ interface NotificationDialogProps {
   onClear: () => void;
 }
 
-export function NotificationDialog({ isOpen, onClose, notifications, onClear }: NotificationDialogProps) {
+export function NotificationDialog({
+  isOpen,
+  onClose,
+  notifications,
+  onClear,
+}: NotificationDialogProps) {
   return (
     <Modal
       isOpen={isOpen}
@@ -27,8 +31,13 @@ export function NotificationDialog({ isOpen, onClose, notifications, onClear }: 
             <Bell size={20} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-neutral-900">Notifications</h2>
-            <p className="text-xs text-neutral-500">{notifications.length} notification{notifications.length !== 1 ? 's' : ''}</p>
+            <h2 className="text-lg font-bold text-neutral-900">
+              Notifications
+            </h2>
+            <p className="text-xs text-neutral-500">
+              {notifications.length} notification
+              {notifications.length !== 1 ? "s" : ""}
+            </p>
           </div>
         </div>
       </div>
@@ -43,14 +52,23 @@ export function NotificationDialog({ isOpen, onClose, notifications, onClear }: 
           {notifications.map((n) => {
             const { icon: Icon, iconColor, label } = TOAST_CONFIG[n.type];
             return (
-              <div key={n.id} className="flex items-start gap-3 p-4 bg-neutral-50 transition-colors">
-                <div className={`p-1.5 rounded-full bg-neutral-100 shrink-0 ${iconColor}`}>
+              <div
+                key={n.id}
+                className="flex items-start gap-3 p-4 bg-neutral-50 transition-colors"
+              >
+                <div
+                  className={`p-1.5 rounded-full bg-neutral-100 shrink-0 ${iconColor}`}
+                >
                   <Icon size={16} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-neutral-800">{n.message}</p>
+                  <p className="text-sm font-medium text-neutral-800">
+                    {n.message}
+                  </p>
                   <div className="flex items-center gap-1 mt-1">
-                    <span className={`text-[10px] font-semibold uppercase tracking-wider ${iconColor}`}>
+                    <span
+                      className={`text-[10px] font-semibold uppercase tracking-wider ${iconColor}`}
+                    >
                       {label}
                     </span>
                     <span className="text-[10px] text-neutral-400 flex items-center gap-0.5">
@@ -83,7 +101,7 @@ function formatTime(date: Date): string {
   const now = new Date();
   const diff = now.getTime() - date.getTime();
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'Just now';
+  if (mins < 1) return "Just now";
   if (mins < 60) return `${mins}m ago`;
   const hours = Math.floor(mins / 60);
   if (hours < 24) return `${hours}h ago`;

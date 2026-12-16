@@ -97,7 +97,8 @@ export function UserProfileActivityCard({
               user?.name
             )}
           </h3>
-          <p className="flex h-5 items-center text-sm leading-5 text-neutral-500">
+          {/* div, not p: the loading <Bar> renders a <div>, which cannot nest in <p> */}
+          <div className="flex h-5 items-center text-sm leading-5 text-neutral-500">
             {isLoading ? (
               <Bar className="h-4 w-40 max-w-full rounded-md" />
             ) : (
@@ -107,7 +108,7 @@ export function UserProfileActivityCard({
                 {user?.location}
               </>
             )}
-          </p>
+          </div>
         </div>
       </div>
 

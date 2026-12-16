@@ -71,7 +71,7 @@ export default function Hero({
             className="flex items-center justify-center overflow-hidden shrink-0 w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-xl transition-transform duration-150 ease-out active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <img
-              src="/citadel Logo.png"
+              src="/citadel-logo.png"
               alt="CITADEL Logo"
               fetchPriority="high"
               className="w-full h-full object-contain"

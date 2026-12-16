@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { X } from 'lucide-react';
-import { OnboardingModal } from './OnboardingModal';
-import { OccupationStep } from './OccupationStep';
-import { VerificationStep } from './VerificationStep';
-import { ReviewProfile } from './ReviewProfile';
-import { FocusTrap } from './ui/FocusTrap';
+import { useState } from "react";
+import { X } from "lucide-react";
+import { OnboardingModal } from "./OnboardingModal";
+import { OccupationStep } from "./OccupationStep";
+import { VerificationStep } from "./VerificationStep";
+import { ReviewProfile } from "./ReviewProfile";
+import { FocusTrap } from "./ui/FocusTrap";
 
 export interface OnboardingData {
   username: string;
@@ -26,23 +26,38 @@ interface OnboardingFlowProps {
 }
 
 const defaultData: OnboardingData = {
-  username: '',
-  email: '',
-  phone: '',
-  bio: '',
-  city: '',
-  barangay: '',
-  streetAddress: '',
-  gender: '',
+  username: "",
+  email: "",
+  phone: "",
+  bio: "",
+  city: "",
+  barangay: "",
+  streetAddress: "",
+  gender: "",
   profilePhoto: null,
   occupation: null,
 };
 
-function AlmostDoneStep({ onBack, onClose, onComplete }: { onBack?: () => void; onClose?: () => void; onComplete?: () => void }) {
+function AlmostDoneStep({
+  onBack,
+  onClose,
+  onComplete,
+}: {
+  onBack?: () => void;
+  onClose?: () => void;
+  onComplete?: () => void;
+}) {
   return (
     <div className="fixed inset-0 z-1000 flex items-center justify-center p-4">
-      <div onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-      <FocusTrap onClose={onClose} ariaLabel="Onboarding" className="relative w-full max-w-3xl bg-white rounded-4xl overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90dvh]">
+      <div
+        onClick={onClose}
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+      />
+      <FocusTrap
+        onClose={onClose}
+        ariaLabel="Onboarding"
+        className="relative w-full max-w-3xl bg-white rounded-4xl overflow-hidden shadow-2xl z-10 flex flex-col max-h-[90dvh]"
+      >
         <button
           onClick={onClose}
           className="absolute top-5 right-5 p-2 bg-neutral-100 rounded-full transition-colors z-20 cursor-pointer"
@@ -56,7 +71,7 @@ function AlmostDoneStep({ onBack, onClose, onComplete }: { onBack?: () => void; 
               <div
                 key={s}
                 className={`h-1.5 rounded-full flex-1 transition-all duration-500 ${
-                  s <= 5 ? 'bg-[#17294F]' : 'bg-neutral-200'
+                  s <= 5 ? "bg-[#17294F]" : "bg-neutral-200"
                 }`}
               />
             ))}
@@ -76,14 +91,27 @@ function AlmostDoneStep({ onBack, onClose, onComplete }: { onBack?: () => void; 
 
           <div className="flex flex-col items-center justify-center py-10">
             <div className="w-20 h-20 rounded-full bg-green-50 flex items-center justify-center mb-4">
-              <svg className="w-10 h-10 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                className="w-10 h-10 text-green-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
             </div>
-            <p className="text-base font-bold text-[#17294F] mb-2">Welcome to CITADEL!</p>
+            <p className="text-base font-bold text-[#17294F] mb-2">
+              Welcome to CITADEL!
+            </p>
             <p className="text-sm text-neutral-500 font-medium max-w-md leading-relaxed">
-              Thank you for choosing CITADEL and for taking the time to complete your profile.
-              We're excited to have you on board! Start exploring properties and find your perfect roommate today.
+              Thank you for choosing CITADEL and for taking the time to complete
+              your profile. We're excited to have you on board! Start exploring
+              properties and find your perfect roommate today.
             </p>
           </div>
         </div>
@@ -112,18 +140,21 @@ function AlmostDoneStep({ onBack, onClose, onComplete }: { onBack?: () => void; 
   );
 }
 
-export function OnboardingFlow({ isOpen, onClose, onComplete }: OnboardingFlowProps) {
+export function OnboardingFlow({
+  isOpen,
+  onClose,
+  onComplete,
+}: OnboardingFlowProps) {
   const [step, setStep] = useState(1);
   const [data, setData] = useState<OnboardingData>(defaultData);
 
   const updateData = (partial: Partial<OnboardingData>) => {
-    setData(prev => ({ ...prev, ...partial }));
+    setData((prev) => ({ ...prev, ...partial }));
   };
 
   const handleFlowComplete = () => {
-    if (data.occupation) {
-      localStorage.setItem('user_occupation', data.occupation);
-    }
+    // Occupation stays in component state only; legacy user_occupation /
+    // user_profile_* localStorage keys are purged on Profile mount.
     onComplete();
     onClose();
     setStep(1);
@@ -139,7 +170,10 @@ export function OnboardingFlow({ isOpen, onClose, onComplete }: OnboardingFlowPr
           isOpen={true}
           data={data}
           onClose={onClose}
-          onComplete={(d) => { updateData(d); setStep(2); }}
+          onComplete={(d) => {
+            updateData(d);
+            setStep(2);
+          }}
         />
       );
     case 2:
@@ -148,7 +182,10 @@ export function OnboardingFlow({ isOpen, onClose, onComplete }: OnboardingFlowPr
           data={data}
           onBack={() => setStep(1)}
           onClose={onClose}
-          onContinue={(occ) => { updateData({ occupation: occ }); setStep(3); }}
+          onContinue={(occ) => {
+            updateData({ occupation: occ });
+            setStep(3);
+          }}
         />
       );
     case 3:
