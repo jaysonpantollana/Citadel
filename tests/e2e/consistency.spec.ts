@@ -28,27 +28,31 @@ async function expectBackButtonUsable(
   labels: string[],
 ) {
   // Both responsive twins (pill + floating icon) exist in the DOM; pick the
-  // one actually rendered at this viewport.
-  const box = await page.evaluate((wanted) => {
-    const candidates = [...document.querySelectorAll("button")].filter(
-      (b) =>
-        b.textContent.trim() === "Back" ||
-        wanted.includes(b.getAttribute("aria-label") ?? ""),
-    );
-    for (const b of candidates) {
-      const r = b.getBoundingClientRect();
-      const cs = getComputedStyle(b);
-      if (
-        cs.display !== "none" &&
-        cs.visibility !== "hidden" &&
-        r.width > 0 &&
-        r.height > 0
-      ) {
-        return { x: r.x, y: r.y, width: r.width, height: r.height };
+  // one actually rendered at this viewport. Poll: page data (e.g. listing
+  // details) may still be loading when the fixed sleeps expire under load.
+  const getBox = () =>
+    page.evaluate((wanted) => {
+      const candidates = [...document.querySelectorAll("button")].filter(
+        (b) =>
+          b.textContent.trim() === "Back" ||
+          wanted.includes(b.getAttribute("aria-label") ?? ""),
+      );
+      for (const b of candidates) {
+        const r = b.getBoundingClientRect();
+        const cs = getComputedStyle(b);
+        if (
+          cs.display !== "none" &&
+          cs.visibility !== "hidden" &&
+          r.width > 0 &&
+          r.height > 0
+        ) {
+          return { x: r.x, y: r.y, width: r.width, height: r.height };
+        }
       }
-    }
-    return null;
-  }, labels);
+      return null;
+    }, labels);
+  await expect.poll(getBox, { timeout: 15000 }).not.toBeNull();
+  const box = await getBox();
   expect(box, "no visible back button found").not.toBeNull();
   expect(box!.height).toBeGreaterThanOrEqual(44);
   expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -68,7 +72,7 @@ async function expectBackButtonUsable(
 for (const viewport of WIDTHS) {
   test(`home: no overflow, fits ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto("/#/");
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2500);
     await expectNoHorizontalOverflow(page);
   });
@@ -77,7 +81,9 @@ for (const viewport of WIDTHS) {
     page,
   }) => {
     await page.setViewportSize(viewport);
-    await page.goto("/#/category/recommended");
+    await page.goto("/category/recommended", {
+      waitUntil: "domcontentloaded",
+    });
     await page.waitForTimeout(2500);
     await expectNoHorizontalOverflow(page);
     await expectBackButtonUsable(page, ["Go back"]);
@@ -87,7 +93,7 @@ for (const viewport of WIDTHS) {
     page,
   }) => {
     await page.setViewportSize(viewport);
-    await page.goto("/#/maps");
+    await page.goto("/maps", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(3000);
     await expectNoHorizontalOverflow(page);
     await expectBackButtonUsable(page, ["Go back"]);
@@ -98,7 +104,7 @@ test("listing detail: floating/header back button usable (mobile + desktop)", as
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/#/");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(3000);
   const card = page.getByRole("button", { name: /View details for/ }).first();
   test.skip((await card.count()) === 0, "no listing card to open");
