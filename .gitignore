@@ -17,6 +17,8 @@ playwright-results.xml
 .gemini/
 .claude/
 .opencode
+.agents/
+.worktrees/
 .agents/skills/frontend-design-review
 .github/instructions
 
