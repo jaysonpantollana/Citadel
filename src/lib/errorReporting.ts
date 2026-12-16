@@ -1,9 +1,10 @@
 // @context: Centralised error/warning reporting — single entry point for
-//           app-wide error reporting, independent of any vendor SDK.
+//           app-wide error reporting; call sites stay vendor-agnostic.
 // @purpose: In development, log to the console; always (for errors) notify
-//           listeners via a `citadel:error` CustomEvent on `window` so a
-//           future Sentry/analytics integration can subscribe without
-//           call sites changing. Warnings are dropped entirely in prod.
+//           listeners via a `citadel:error` CustomEvent on `window`. When
+//           VITE_SENTRY_DSN is set, optionally forward to Sentry (errors
+//           only, lazily loaded — see Sentry section below) without call
+//           sites changing. Warnings are dropped entirely in prod.
 // @behavior: reportError: dev console.error + dispatch in all envs.
 //           reportWarning: dev console.warn + dispatch; no-op in prod.
 
@@ -24,22 +25,73 @@ export interface ErrorReportDetail {
   timestamp: string;
 }
 
-/** Window event name subscribers (e.g. a future Sentry bridge) should listen for. */
+/** Window event name subscribers (e.g. the Sentry bridge below) should listen for. */
 export const CITadel_ERROR_EVENT = "citadel:error";
 
-// TODO(sentry): Wire to Sentry once the user provides a DSN and
-// `@sentry/react` is installed (do not fake a DSN or add an uninstalled
-// import here). Intended wiring, sketched for whoever does it:
-//   import * as Sentry from "@sentry/react";
-//   const dsn = import.meta.env.VITE_SENTRY_DSN;
-//   if (dsn) Sentry.init({ dsn, ... });
-//   window.addEventListener(CITadel_ERROR_EVENT, (event) => {
-//     const { error, context, level } = (event as CustomEvent<ErrorReportDetail>).detail;
-//     if (level === "error") Sentry.captureException(error, { extra: context });
-//     else Sentry.captureMessage(message, { level: "warning", extra: context });
-//   });
-// Until then, errors are only observable via the console (dev) and via
-// any `citadel:error` listeners registered by app code.
+// --- Optional Sentry bridge (errors only) --------------------------------
+// Sentry is loaded lazily via dynamic import, and ONLY when
+// VITE_SENTRY_DSN is set: the DSN guard runs BEFORE the import call, so
+// with no DSN configured the `@sentry/react` chunk is never fetched and
+// reportError/reportWarning behave exactly as they did pre-Sentry
+// (console in dev + window event). Tracing/perf is disabled
+// (tracesSampleRate: 0) — this is error reporting only.
+//
+// Init is triggered by the first report after page load and happens at
+// most once: concurrent reports share the module-level `sentryPromise`.
+// Reports dispatched while the import is still in flight predate the
+// window listener registered on init, so they are forwarded directly
+// once init resolves (`forwardDirectly`, captured synchronously at
+// report time); reports after registration go through the listener
+// exactly once. The flag check prevents both dropped and doubled events.
+
+type SentryModule = typeof import("@sentry/react");
+
+let sentryPromise: Promise<SentryModule> | null = null;
+let sentryListenerRegistered = false;
+
+function forwardToSentry(
+  sentry: SentryModule,
+  detail: ErrorReportDetail,
+): void {
+  if (detail.level === "error") {
+    sentry.captureException(detail.error, { extra: detail.context });
+  } else {
+    sentry.captureMessage(detail.message, {
+      level: "warning",
+      extra: detail.context,
+    });
+  }
+}
+
+async function ensureSentry(detail: ErrorReportDetail): Promise<void> {
+  const dsn = import.meta.env.VITE_SENTRY_DSN;
+  if (!dsn) return;
+  const forwardDirectly = !sentryListenerRegistered;
+  if (!sentryPromise) {
+    sentryPromise = (async (): Promise<SentryModule> => {
+      const Sentry = await import("@sentry/react");
+      Sentry.init({ dsn, tracesSampleRate: 0 });
+      if (typeof window !== "undefined" && !sentryListenerRegistered) {
+        sentryListenerRegistered = true;
+        window.addEventListener(CITadel_ERROR_EVENT, (event) => {
+          forwardToSentry(
+            Sentry,
+            (event as CustomEvent<ErrorReportDetail>).detail,
+          );
+        });
+      }
+      return Sentry;
+    })();
+  }
+  try {
+    const sentry = await sentryPromise;
+    if (forwardDirectly) forwardToSentry(sentry, detail);
+  } catch {
+    // Chunk load/init failed: clear the cached promise so a later report
+    // can retry. Reporting itself must never throw into app code.
+    sentryPromise = null;
+  }
+}
 
 function toMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
@@ -57,9 +109,9 @@ function dispatch(detail: ErrorReportDetail): void {
 }
 
 /**
- * Report an error. Logs to the console in development and dispatches a
+ * Report an error. Logs to the console in development, dispatches a
  * `citadel:error` CustomEvent (detail: ErrorReportDetail) in all
- * environments, so a future Sentry/analytics subscriber receives it.
+ * environments, and forwards to Sentry when VITE_SENTRY_DSN is set.
  */
 export function reportError(
   error: unknown,
@@ -76,6 +128,7 @@ export function reportError(
     console.error("Citadel error:", error, context);
   }
   dispatch(detail);
+  void ensureSentry(detail);
 }
 
 /**
@@ -96,4 +149,5 @@ export function reportWarning(
   };
   console.warn("Citadel warning:", error, context);
   dispatch(detail);
+  void ensureSentry(detail);
 }

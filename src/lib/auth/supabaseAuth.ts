@@ -20,7 +20,8 @@ import {
 } from "./types";
 
 type Client = ReturnType<typeof getSupabase>;
-// ponytail: untyped client — Database generic in types/db.ts collapses to never with this supabase-js version; rows are still checked by RLS/PostgREST.
+// Typed client: createClient<Database> in supabaseClient (db.ts Rows are
+// type aliases with Relationships, so supabase-js generics resolve).
 
 function toAuthUser(user: User): AuthUser {
   const meta = user.app_metadata as { account_type?: string } | undefined;

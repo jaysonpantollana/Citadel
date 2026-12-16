@@ -1,10 +1,12 @@
 // @context: Profile page data hook — localStorage-free profile state
 // @purpose: Owns profile fields + edit-form temp state for Profile.tsx.
-// @behavior: DB-backed fields (full_name, avatar_url, bio, *_url socials) are
-//            fetched from / saved to public.profiles via getSupabase — same
-//            pattern Profile.tsx used before. Fields with no DB column
-//            (location, tags, occupation, details) live in component state
-//            only and are lost on reload until a migration adds columns.
+// @behavior: DB-backed fields (full_name, avatar_url, bio, *_url socials,
+//            plus location, details, occupation, tags) are fetched from /
+//            saved to public.profiles via getSupabase — same pattern
+//            Profile.tsx used before. The extra columns come from
+//            supabase/migrations/20261216120000_profile_extra_fields.sql;
+//            until that migration is applied, both the load and the save
+//            below fall back to the legacy column set (see fallbacks).
 // @side-effects: Purges legacy user_profile_* / user_occupation keys on mount.
 
 import { useEffect, useMemo, useState } from "react";
@@ -16,6 +18,7 @@ import { MOCK_DATA_ENABLED, MOCK_PROFILE } from "../../lib/mockData";
 import { getSupabase } from "../../lib/supabaseClient";
 import { isSafeSocialUrl } from "../../components/tenantSchemas";
 import { useToast } from "../../components/ToastProvider";
+import { reportError } from "../../lib/errorReporting";
 import { purgeLegacyProfileKeys } from "./legacyProfileKeys";
 
 const EMPTY_SOCIALS: Record<keyof LandlordSocials, string> = {
@@ -24,6 +27,30 @@ const EMPTY_SOCIALS: Record<keyof LandlordSocials, string> = {
   x: "",
   tiktok: "",
 };
+
+// Column list for the initial load. The extended list depends on
+// 20261216120000_profile_extra_fields.sql being applied; the legacy list
+// is the pre-migration fallback (identical to what this hook selected
+// before the extra-fields columns existed).
+const PROFILE_SELECT_WITH_EXTRAS =
+  "full_name, avatar_url, bio, facebook_url, instagram_url, x_url, tiktok_url, location, details, occupation, tags";
+const PROFILE_SELECT_LEGACY =
+  "full_name, avatar_url, bio, facebook_url, instagram_url, x_url, tiktok_url";
+
+/** True when PostgREST/Postgres rejected a query for a missing column —
+ *  e.g. the profile extra-fields migration has not been applied to this
+ *  database yet (Postgres 42703, or PostgREST PGRST204 schema-cache miss). */
+function isMissingColumnError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const { code, message, details } = error as {
+    code?: string;
+    message?: string;
+    details?: string;
+  };
+  if (code === "42703" || code === "PGRST204") return true;
+  const text = `${message ?? ""} ${details ?? ""}`.toLowerCase();
+  return text.includes("does not exist") || text.includes("could not find the");
+}
 
 export function useProfileData(user: LegacyUser | null) {
   const { showToast } = useToast();
@@ -76,17 +103,29 @@ export function useProfileData(user: LegacyUser | null) {
           data: { user: authUser },
         } = await sb.auth.getUser();
         if (!authUser) return;
-        const { data: myProfile } = await sb
+        let { data: myProfile, error: profileError } = await sb
           .from("profiles")
-          .select(
-            "full_name, avatar_url, bio, facebook_url, instagram_url, x_url, tiktok_url",
-          )
+          .select(PROFILE_SELECT_WITH_EXTRAS)
           .eq("id", authUser.id)
           .maybeSingle();
+        if (profileError) {
+          // Pre-migration database (extra columns missing): retry with the
+          // legacy column list so name/avatar/bio/socials still load.
+          reportError(profileError, { scope: "profile-load" });
+          ({ data: myProfile } = await sb
+            .from("profiles")
+            .select(PROFILE_SELECT_LEGACY)
+            .eq("id", authUser.id)
+            .maybeSingle());
+        }
         if (!myProfile) return;
         if (myProfile.full_name) setProfileName(myProfile.full_name);
         if (myProfile.avatar_url) setProfileAvatar(myProfile.avatar_url);
         if (myProfile.bio) setProfileBio(myProfile.bio);
+        if (myProfile.location) setProfileLocation(myProfile.location);
+        if (myProfile.details) setProfileDetails(myProfile.details);
+        if (myProfile.occupation) setProfileOccupation(myProfile.occupation);
+        if (Array.isArray(myProfile.tags)) setProfileTags(myProfile.tags);
         setProfileSocials((prev) => ({
           facebook: myProfile.facebook_url ?? prev.facebook,
           instagram: myProfile.instagram_url ?? prev.instagram,
@@ -135,17 +174,38 @@ export function useProfileData(user: LegacyUser | null) {
     setProfileOccupation(tempOccupation);
     setProfileSocials(tempSocials);
     if (user) {
-      void getSupabase()
-        .from("profiles")
-        .update({
-          full_name: tempName,
-          bio: tempBio,
-          facebook_url: tempSocials.facebook.trim() || null,
-          instagram_url: tempSocials.instagram.trim() || null,
-          x_url: tempSocials.x.trim() || null,
-          tiktok_url: tempSocials.tiktok.trim() || null,
-        })
-        .eq("id", user.id);
+      const baseProfileUpdate = {
+        full_name: tempName,
+        bio: tempBio,
+        facebook_url: tempSocials.facebook.trim() || null,
+        instagram_url: tempSocials.instagram.trim() || null,
+        x_url: tempSocials.x.trim() || null,
+        tiktok_url: tempSocials.tiktok.trim() || null,
+      };
+      void (async () => {
+        const sb = getSupabase();
+        const { error } = await sb
+          .from("profiles")
+          .update({
+            ...baseProfileUpdate,
+            // Extra-fields columns (20261216120000_profile_extra_fields.sql).
+            // Tags have no temp* state — the hero edits profileTags
+            // directly — so persist the current list at save time.
+            location: tempLocation,
+            details: tempDetails,
+            occupation: tempOccupation,
+            tags: profileTags,
+          })
+          .eq("id", user.id);
+        if (error && isMissingColumnError(error)) {
+          // Migration not applied on this database yet: retry without the
+          // new columns so saving the existing fields never breaks.
+          reportError(error, { scope: "profile-save" });
+          await sb.from("profiles").update(baseProfileUpdate).eq("id", user.id);
+        }
+        // Any other error keeps the previous behavior: swallowed (the
+        // update was fire-and-forget; local state already reflects the edit).
+      })();
     }
     setIsOnline(tempIsOnline);
     setIsEditProfileOpen(false);

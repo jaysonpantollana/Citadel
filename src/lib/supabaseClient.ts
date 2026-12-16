@@ -5,9 +5,9 @@
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { authStorage } from "./auth/storage";
+import type { Database } from "../types/db";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type Supabase = SupabaseClient<any, any, any>;
+export type Supabase = SupabaseClient<Database>;
 
 let client: Supabase | null = null;
 
@@ -20,8 +20,7 @@ export function getSupabase(): Supabase {
       "Supabase is not configured: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env",
     );
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  client = createClient<any>(url, anonKey, {
+  client = createClient<Database>(url, anonKey, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,

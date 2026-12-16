@@ -45,7 +45,7 @@ interface BookingPropertyRow {
     monthly_price: number | null;
     property_id: string | null;
     properties: {
-      id: string;
+      id?: string;
       title: string | null;
       address: string | null;
       barangay: string | null;
@@ -122,7 +122,8 @@ export default function ToRate() {
         const mapped: Reservation[] = [];
         for (const b of (bookings ?? []) as BookingPropertyRow[]) {
           const prop = b.rooms?.properties;
-          if (!prop) continue;
+          const roomPropertyId = b.rooms?.property_id;
+          if (!prop || !roomPropertyId) continue;
           const [
             { data: images },
             { data: roomBookings },
@@ -131,16 +132,13 @@ export default function ToRate() {
             sb
               .from("property_images")
               .select("*")
-              .eq("property_id", prop.id ?? b.rooms?.property_id)
+              .eq("property_id", prop.id ?? roomPropertyId)
               .order("sort_order"),
             sb
               .from("bookings")
               .select("tenant_id, profiles:tenant_id(full_name, avatar_url)")
               .eq("room_id", b.room_id),
-            sb
-              .from("rooms")
-              .select("id")
-              .eq("property_id", b.rooms?.property_id),
+            sb.from("rooms").select("id").eq("property_id", roomPropertyId),
           ]);
           const gallery = (images ?? []).map((i) => storageUrl(i.storage_path));
           const roomIds = (propertyRooms ?? []).map((r) => r.id);
@@ -154,7 +152,7 @@ export default function ToRate() {
           mapped.push({
             id: prop.id ?? b.id,
             bookingId: b.id,
-            propertyId: prop.id ?? b.rooms?.property_id,
+            propertyId: prop.id ?? roomPropertyId,
             title: prop.title ?? "Property",
             location: [prop.address, prop.barangay, prop.city]
               .filter(Boolean)

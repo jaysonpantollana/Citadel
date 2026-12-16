@@ -2,7 +2,7 @@
 // @purpose: Maps DB rows onto the UI Listing shape; no local fallback data.
 
 import { Listing } from "../../types";
-import type { PropertyCard, PropertyType } from "../../types/db";
+import type { Property, PropertyCard, PropertyType } from "../../types/db";
 import { getSupabase, storageUrl } from "../supabaseClient";
 import { isSafeSocialUrl } from "../../components/tenantSchemas";
 
@@ -328,7 +328,7 @@ export async function createListing(
 export async function updateListing(id: string, updates: Partial<Listing>) {
   try {
     const sb = getSupabase();
-    const patch: Record<string, unknown> = {};
+    const patch: Partial<Property> = {};
     if (updates.title !== undefined) patch.title = updates.title;
     if (updates.description !== undefined)
       patch.description = updates.description;
@@ -337,9 +337,9 @@ export async function updateListing(id: string, updates: Partial<Listing>) {
     if (updates.lng !== undefined) patch.lng = updates.lng;
     if (updates.category !== undefined) {
       patch.property_type =
-        Object.entries(CATEGORY_LABEL).find(
+        (Object.entries(CATEGORY_LABEL).find(
           ([, v]) => v === updates.category,
-        )?.[0] ?? "boarding_house";
+        )?.[0] as PropertyType | undefined) ?? "boarding_house";
     }
     if (updates.isActive !== undefined)
       patch.status = updates.isActive ? "published" : "archived";

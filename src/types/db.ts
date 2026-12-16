@@ -58,12 +58,16 @@ export type NotificationType =
 // ------------------------------------------------------------
 // Table rows (public schema, 20261204134928_init.sql §3)
 // ------------------------------------------------------------
-export interface Profile {
+export type Profile = {
   id: string;
   full_name: string;
   avatar_url: string | null;
   phone: string | null;
   bio: string | null;
+  location: string | null;
+  details: string | null;
+  occupation: string | null;
+  tags: string[] | null;
   facebook_url: string | null;
   instagram_url: string | null;
   x_url: string | null;
@@ -72,9 +76,9 @@ export interface Profile {
   is_verified: boolean;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface Amenity {
+export type Amenity = {
   id: string;
   slug: string;
   name: string;
@@ -83,9 +87,9 @@ export interface Amenity {
   sort_order: number;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface Property {
+export type Property = {
   id: string;
   owner_id: string;
   title: string;
@@ -110,9 +114,9 @@ export interface Property {
   deleted_at: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface Room {
+export type Room = {
   id: string;
   property_id: string;
   name: string;
@@ -129,9 +133,9 @@ export interface Room {
   status: RoomStatus;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface PropertyImage {
+export type PropertyImage = {
   id: string;
   property_id: string;
   storage_path: string;
@@ -139,9 +143,9 @@ export interface PropertyImage {
   is_cover: boolean;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface RoomImage {
+export type RoomImage = {
   id: string;
   room_id: string;
   storage_path: string;
@@ -149,42 +153,42 @@ export interface RoomImage {
   is_cover: boolean;
   created_at: string;
   updated_at: string;
-}
+};
 
 /** Composite PK (property_id, amenity_id) — no surrogate id. */
-export interface PropertyAmenity {
+export type PropertyAmenity = {
   property_id: string;
   amenity_id: string;
   created_at: string;
   updated_at: string;
-}
+};
 
 /** Composite PK (room_id, amenity_id) — no surrogate id. */
-export interface RoomAmenity {
+export type RoomAmenity = {
   room_id: string;
   amenity_id: string;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface HouseRule {
+export type HouseRule = {
   id: string;
   property_id: string;
   rule_text: string;
   sort_order: number;
   created_at: string;
   updated_at: string;
-}
+};
 
 /** Composite PK (user_id, property_id) — no surrogate id. */
-export interface Favorite {
+export type Favorite = {
   user_id: string;
   property_id: string;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface ViewingRequest {
+export type ViewingRequest = {
   id: string;
   tenant_id: string;
   property_id: string;
@@ -193,9 +197,9 @@ export interface ViewingRequest {
   note: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface Booking {
+export type Booking = {
   id: string;
   room_id: string;
   tenant_id: string;
@@ -208,9 +212,9 @@ export interface Booking {
   decided_at: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface Payment {
+export type Payment = {
   id: string;
   booking_id: string;
   amount: number;
@@ -223,9 +227,9 @@ export interface Payment {
   paid_at: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface Review {
+export type Review = {
   id: string;
   booking_id: string;
   reviewer_id: string;
@@ -238,28 +242,28 @@ export interface Review {
   landlord_reply: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface Conversation {
+export type Conversation = {
   id: string;
   property_id: string | null;
   created_by: string;
   last_message_at: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
 /** Composite PK (conversation_id, user_id) — no surrogate id. */
-export interface ConversationParticipant {
+export type ConversationParticipant = {
   conversation_id: string;
   user_id: string;
   last_read_at: string | null;
   joined_at: string;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface Message {
+export type Message = {
   id: string;
   conversation_id: string;
   sender_id: string;
@@ -267,9 +271,9 @@ export interface Message {
   read_at: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface Notification {
+export type Notification = {
   id: string;
   user_id: string;
   type: NotificationType;
@@ -279,9 +283,9 @@ export interface Notification {
   is_read: boolean;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface Report {
+export type Report = {
   id: string;
   reporter_id: string;
   /** Polymorphic target (profile/property/room/review/message). */
@@ -291,9 +295,9 @@ export interface Report {
   status: ReportStatus;
   created_at: string;
   updated_at: string;
-}
+};
 
-export interface VerificationDocument {
+export type VerificationDocument = {
   id: string;
   user_id: string;
   doc_type: VerificationDocType;
@@ -303,12 +307,12 @@ export interface VerificationDocument {
   review_note: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
 // ------------------------------------------------------------
 // Views (20261204134928_init.sql §8)
 // ------------------------------------------------------------
-export interface PropertyCard {
+export type PropertyCard = {
   id: string;
   title: string;
   property_type: PropertyType;
@@ -327,9 +331,9 @@ export interface PropertyCard {
   cover_image_path: string | null;
   min_monthly_price: number | null;
   available_room_count: number;
-}
+};
 
-export interface PublicProfile {
+export type PublicProfile = {
   id: string;
   full_name: string;
   avatar_url: string | null;
@@ -342,20 +346,20 @@ export interface PublicProfile {
   instagram_url: string | null;
   x_url: string | null;
   tiktok_url: string | null;
-}
+};
 
 // ------------------------------------------------------------
 // RPC contracts (20261204134928_init.sql §7 / §9)
 // ------------------------------------------------------------
-export interface CreateBookingArgs {
+export type CreateBookingArgs = {
   p_room_id: string;
   p_tenant_id: string;
   p_move_in_date: string;
   p_duration_months?: number;
   p_note?: string | null;
-}
+};
 
-export interface SearchPropertiesArgs {
+export type SearchPropertiesArgs = {
   p_city?: string | null;
   p_min_price?: number | null;
   p_max_price?: number | null;
@@ -369,9 +373,9 @@ export interface SearchPropertiesArgs {
   p_limit?: number;
   p_offset?: number;
   p_query?: string | null;
-}
+};
 
-export interface SearchPropertiesRow {
+export type SearchPropertiesRow = {
   id: string;
   title: string;
   description: string;
@@ -391,46 +395,336 @@ export interface SearchPropertiesRow {
   available_room_count: number;
   distance_km: number | null;
   created_at: string;
-}
+};
 
 // ------------------------------------------------------------
 // Supabase client contract — createClient<Database>() works as-is.
 // Insert/Update are Partial<Row>: columns with defaults (id, created_at,
 // updated_at, generated search_tsv) become optional, which matches PostgREST.
 // ------------------------------------------------------------
-export interface TableDefinition<Row> {
+// Rows/Args above are type aliases (not interfaces): supabase-js 2.120's
+// GenericSchema check requires Record<string, unknown>, which plain
+// interfaces fail (no implicit index signature) — collapsing to never.
+// Relationships mirror the FKs in 20261204134928_init.sql (default
+// Postgres names <table>_<column>_fkey); profiles.id -> auth.users is
+// cross-schema and omitted, reports.target_id is polymorphic (no FK).
+export type Relationship = {
+  foreignKeyName: string;
+  columns: string[];
+  isOneToOne: boolean;
+  referencedRelation: string;
+  referencedColumns: string[];
+};
+
+export type TableDefinition<Row, Rels extends Relationship[] = []> = {
   Row: Row;
   Insert: Partial<Row>;
   Update: Partial<Row>;
-}
+  Relationships: Rels;
+};
 
-export interface Database {
+export type Database = {
   public: {
     Tables: {
-      profiles: TableDefinition<Profile>;
-      amenities: TableDefinition<Amenity>;
-      properties: TableDefinition<Property>;
-      rooms: TableDefinition<Room>;
-      property_images: TableDefinition<PropertyImage>;
-      room_images: TableDefinition<RoomImage>;
-      property_amenities: TableDefinition<PropertyAmenity>;
-      room_amenities: TableDefinition<RoomAmenity>;
-      house_rules: TableDefinition<HouseRule>;
-      favorites: TableDefinition<Favorite>;
-      viewing_requests: TableDefinition<ViewingRequest>;
-      bookings: TableDefinition<Booking>;
-      payments: TableDefinition<Payment>;
-      reviews: TableDefinition<Review>;
-      conversations: TableDefinition<Conversation>;
-      conversation_participants: TableDefinition<ConversationParticipant>;
-      messages: TableDefinition<Message>;
-      notifications: TableDefinition<Notification>;
-      reports: TableDefinition<Report>;
-      verification_documents: TableDefinition<VerificationDocument>;
+      profiles: TableDefinition<Profile, []>;
+      amenities: TableDefinition<Amenity, []>;
+      properties: TableDefinition<
+        Property,
+        [
+          {
+            foreignKeyName: "properties_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      rooms: TableDefinition<
+        Room,
+        [
+          {
+            foreignKeyName: "rooms_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      property_images: TableDefinition<
+        PropertyImage,
+        [
+          {
+            foreignKeyName: "property_images_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      room_images: TableDefinition<
+        RoomImage,
+        [
+          {
+            foreignKeyName: "room_images_room_id_fkey";
+            columns: ["room_id"];
+            isOneToOne: false;
+            referencedRelation: "rooms";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      property_amenities: TableDefinition<
+        PropertyAmenity,
+        [
+          {
+            foreignKeyName: "property_amenities_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "property_amenities_amenity_id_fkey";
+            columns: ["amenity_id"];
+            isOneToOne: false;
+            referencedRelation: "amenities";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      room_amenities: TableDefinition<
+        RoomAmenity,
+        [
+          {
+            foreignKeyName: "room_amenities_room_id_fkey";
+            columns: ["room_id"];
+            isOneToOne: false;
+            referencedRelation: "rooms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "room_amenities_amenity_id_fkey";
+            columns: ["amenity_id"];
+            isOneToOne: false;
+            referencedRelation: "amenities";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      house_rules: TableDefinition<
+        HouseRule,
+        [
+          {
+            foreignKeyName: "house_rules_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      favorites: TableDefinition<
+        Favorite,
+        [
+          {
+            foreignKeyName: "favorites_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "favorites_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      viewing_requests: TableDefinition<
+        ViewingRequest,
+        [
+          {
+            foreignKeyName: "viewing_requests_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "viewing_requests_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      bookings: TableDefinition<
+        Booking,
+        [
+          {
+            foreignKeyName: "bookings_room_id_fkey";
+            columns: ["room_id"];
+            isOneToOne: false;
+            referencedRelation: "rooms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "bookings_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      payments: TableDefinition<
+        Payment,
+        [
+          {
+            foreignKeyName: "payments_booking_id_fkey";
+            columns: ["booking_id"];
+            isOneToOne: false;
+            referencedRelation: "bookings";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      reviews: TableDefinition<
+        Review,
+        [
+          {
+            foreignKeyName: "reviews_booking_id_fkey";
+            columns: ["booking_id"];
+            isOneToOne: true;
+            referencedRelation: "bookings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reviews_reviewer_id_fkey";
+            columns: ["reviewer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reviews_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      conversations: TableDefinition<
+        Conversation,
+        [
+          {
+            foreignKeyName: "conversations_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversations_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      conversation_participants: TableDefinition<
+        ConversationParticipant,
+        [
+          {
+            foreignKeyName: "conversation_participants_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversation_participants_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      messages: TableDefinition<
+        Message,
+        [
+          {
+            foreignKeyName: "messages_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey";
+            columns: ["sender_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      notifications: TableDefinition<
+        Notification,
+        [
+          {
+            foreignKeyName: "notifications_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      reports: TableDefinition<
+        Report,
+        [
+          {
+            foreignKeyName: "reports_reporter_id_fkey";
+            columns: ["reporter_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      verification_documents: TableDefinition<
+        VerificationDocument,
+        [
+          {
+            foreignKeyName: "verification_documents_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "verification_documents_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
     };
     Views: {
-      property_cards: { Row: PropertyCard };
-      public_profiles: { Row: PublicProfile };
+      property_cards: { Row: PropertyCard; Relationships: [] };
+      public_profiles: { Row: PublicProfile; Relationships: [] };
     };
     Functions: {
       create_booking: { Args: CreateBookingArgs; Returns: Booking };
@@ -471,4 +765,4 @@ export interface Database {
     };
     CompositeTypes: Record<string, never>;
   };
-}
+};

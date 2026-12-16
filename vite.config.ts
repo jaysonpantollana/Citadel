@@ -62,6 +62,12 @@ export default defineConfig(() => {
               if (id.includes("motion")) {
                 return "motion";
               }
+              if (id.includes("@sentry")) {
+                // Sentry is only reached via dynamic import (and only when
+                // VITE_SENTRY_DSN is set); keep it out of the preloaded
+                // vendor chunk.
+                return "sentry";
+              }
               return "vendor";
             }
           },
