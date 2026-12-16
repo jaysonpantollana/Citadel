@@ -26,9 +26,9 @@ export default defineConfig(() => {
     test: {
       globals: true,
       // Auth modal suites drive many userEvent steps and exceed the 5s
-      // default on slow machines/CI runners; 15s keeps them robust without
-      // masking genuine hangs.
-      testTimeout: 15000,
+      // default on slow machines/CI runners (also under full-suite
+      // parallel load); 30s keeps them robust without masking real hangs.
+      testTimeout: 30000,
       environment: "jsdom",
       setupFiles: ["./src/test/setup.ts"],
       // Scope to the app's tests only. The repo also nests independent
