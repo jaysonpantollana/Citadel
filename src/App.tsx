@@ -24,7 +24,12 @@
 // @feature-flags: DARK_MODE — toggled via ThemeContext; no backend gating
 // @feature-flags: SUPABASE — auth/data via VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY
 
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Navigate,
+  Routes,
+  Route,
+} from "react-router-dom";
 import React, { Suspense, lazy } from "react";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { ThemeProvider } from "./lib/ThemeContext";
@@ -131,6 +136,7 @@ export default function App() {
                         path="/auth/reset-password"
                         element={<ResetPasswordPage />}
                       />
+                      <Route path="*" element={<Navigate to="/" replace />} />
                       <Route path="/terms" element={<TermsOfService />} />
                       <Route path="/privacy" element={<PrivacyPolicy />} />
                     </Routes>

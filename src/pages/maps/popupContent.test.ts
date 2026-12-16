@@ -41,6 +41,7 @@ describe("buildPopupHtml", () => {
     expect(html).toContain("₱2,500");
     expect(html).toContain("★ 4.50");
     expect(html).toContain("<img src=");
+    expect(html).not.toContain("onerror");
   });
 
   it("shows the No photo fallback and omits rating when unrated", () => {

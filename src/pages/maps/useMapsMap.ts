@@ -107,9 +107,11 @@ export function useMapsMap({
       if (listing.lat && listing.lng) {
         const el = buildMarkerElement(listing);
 
-        const marker = new sdk.Marker({ element: el, anchor: "bottom" })
-          .setLngLat([listing.lng, listing.lat])
-          .addTo(map);
+        const marker = new sdk.Marker({
+          element: el,
+          anchor: "bottom",
+        }).setLngLat([listing.lng, listing.lat]);
+        map.addMarker(marker);
 
         const popup = new sdk.Popup({
           closeButton: false,
@@ -128,10 +130,34 @@ export function useMapsMap({
           e.stopPropagation();
           openListing();
         };
-        popup.getElement()?.addEventListener("click", handlePopupActivate);
-        popup.getElement()?.addEventListener("keydown", (e: KeyboardEvent) => {
-          if (e.key === "Enter" || e.key === " ") handlePopupActivate(e);
-        });
+        // Popup content DOM is (re)created on open, so attach handlers
+        // there — setup-time getElement() listeners miss the live nodes.
+        // The dataset guard prevents duplicates across repeated opens.
+        // Broken cover images hide via a capture-phase error listener
+        // (no inline onerror — CSP script-src-attr would block it).
+        const attachPopupHandlers = () => {
+          const popupEl = popup.getElement();
+          if (!popupEl || popupEl.dataset.handlersAttached === "true") return;
+          popupEl.dataset.handlersAttached = "true";
+          popupEl.addEventListener("click", handlePopupActivate);
+          popupEl.addEventListener("keydown", (e: KeyboardEvent) => {
+            if (e.key === "Enter" || e.key === " ") handlePopupActivate(e);
+          });
+          popupEl.addEventListener(
+            "error",
+            (e) => {
+              const target = e.target as HTMLElement | null;
+              if (target?.tagName === "IMG") target.style.display = "none";
+            },
+            true,
+          );
+          const popupImg = popupEl.querySelector("img");
+          if (popupImg?.complete && popupImg.naturalWidth === 0) {
+            popupImg.style.display = "none";
+          }
+        };
+        popup.on("open", attachPopupHandlers);
+        attachPopupHandlers();
 
         el.addEventListener("click", () => {
           if (selectedListingRef.current === listing.id) {
@@ -170,11 +196,15 @@ export function useMapsMap({
 
     (async () => {
       try {
-        // Self-host the MapLibre worker (Vite ?worker&url) so the CSP
-        // script-src 'self' in vercel.json doesn't block the SDK's
-        // default CDN worker import. Must run before `new Map`.
-        await import("@maptiler/sdk/vite-worker");
         const sdk = await import("@maptiler/sdk");
+        // Self-host the MapLibre worker from public/ (vendored verbatim
+        // from maplibre-gl@6.11.2 — the version @maptiler/sdk 5 pins;
+        // re-copy both files on upgrade) so CSP script-src 'self'
+        // allows it. The SDK's ?worker&url helper crashes Vite's
+        // Windows dep-scan in dev, and a plain ?url import breaks in
+        // prod (the worker's ./maplibre-gl-shared.mjs import is not
+        // copied). Must run before `new Map`.
+        sdk.setWorkerUrl("/maplibre-gl-worker.mjs");
         if (cancelled || mapRef.current || !mapContainerRef.current) return;
         sdkRef.current = sdk;
 

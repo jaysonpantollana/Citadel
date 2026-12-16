@@ -103,11 +103,13 @@ export function useProfileData(user: LegacyUser | null) {
           data: { user: authUser },
         } = await sb.auth.getUser();
         if (!authUser) return;
-        let { data: myProfile, error: profileError } = await sb
+        const profileResult = await sb
           .from("profiles")
           .select(PROFILE_SELECT_WITH_EXTRAS)
           .eq("id", authUser.id)
           .maybeSingle();
+        let myProfile = profileResult.data;
+        const profileError = profileResult.error;
         if (profileError) {
           // Pre-migration database (extra columns missing): retry with the
           // legacy column list so name/avatar/bio/socials still load.

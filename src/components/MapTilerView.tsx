@@ -48,12 +48,12 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
 
     (async () => {
       try {
-        // Self-host the MapLibre worker so CSP script-src 'self' allows it
-        // (see useMapsMap). Must run before `new Map`.
-        await import("@maptiler/sdk/vite-worker");
-        const { Map, Marker, MapStyle, config } = await import("@maptiler/sdk");
+        const { Map, Marker, MapStyle, config, setWorkerUrl } =
+          await import("@maptiler/sdk");
         if (cancelled || map.current || !mapContainer.current) return;
 
+        // Self-hosted worker from public/ (see useMapsMap) — before `new Map`.
+        setWorkerUrl("/maplibre-gl-worker.mjs");
         config.apiKey = apiKey;
 
         map.current = new Map({
@@ -101,9 +101,11 @@ const MapTilerView: React.FC<MapTilerViewProps> = ({
         </div>
       `;
 
-        new Marker({ element: el, anchor: "bottom" })
-          .setLngLat([lng, lat])
-          .addTo(map.current);
+        const marker = new Marker({ element: el, anchor: "bottom" }).setLngLat([
+          lng,
+          lat,
+        ]);
+        map.current?.addMarker(marker);
 
         // Scale marker with zoom level
         const markerInner = el.querySelector(".marker-pin") as HTMLElement;

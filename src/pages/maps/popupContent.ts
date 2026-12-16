@@ -39,7 +39,7 @@ export function buildMarkerElement(listing: MapsListing): HTMLDivElement {
 /** HTML for the listing preview popup shown when a pin is selected. */
 export function buildPopupHtml(listing: MapsListing): string {
   const popupImage = listing.image
-    ? `<img src="${escapeHtml(listing.image)}" alt="${escapeHtml(listing.title)}" onerror="this.style.display='none'" style="width: 100%; height: 104px; object-fit: cover; background: #f5f5f7; display: block;" />`
+    ? `<img src="${escapeHtml(listing.image)}" alt="${escapeHtml(listing.title)}" style="width: 100%; height: 104px; object-fit: cover; background: #f5f5f7; display: block;" />`
     : `<div style="width: 100%; height: 104px; background: #f5f5f7; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: #86868b;">No photo</div>`;
   return `
     <div role="button" tabindex="0" aria-label="View details for ${escapeHtml(listing.title)}" style="background: white; border-radius: 18px; overflow: hidden; box-shadow: 0 0 2px rgba(0,0,0,0.08), 0 0 32px rgba(0,0,0,0.18); width: 220px; cursor: pointer; font-family: inherit;">

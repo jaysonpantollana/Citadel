@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useCallback } from "react";
-import { Map, Marker, MapStyle, config } from "@maptiler/sdk";
-import "@maptiler/sdk/vite-worker";
+import { Map, Marker, MapStyle, config, setWorkerUrl } from "@maptiler/sdk";
 import "@maptiler/sdk/dist/maptiler-sdk.css";
 import { MapPin } from "lucide-react";
+
+// Self-hosted MapLibre worker from public/ for CSP script-src 'self'
+// (vendored maplibre-gl@6.11.2 files — see useMapsMap for rationale).
+setWorkerUrl("/maplibre-gl-worker.mjs");
 
 interface MapPickerProps {
   lat: number | null;
@@ -65,9 +68,8 @@ const MapPicker: React.FC<MapPickerProps> = ({
         marker.current = new Marker({
           element: createMarkerElement(),
           anchor: "bottom",
-        })
-          .setLngLat([lngVal, latVal])
-          .addTo(mapInst);
+        }).setLngLat([lngVal, latVal]);
+        mapInst.addMarker(marker.current);
       }
     },
     [createMarkerElement],
@@ -125,9 +127,8 @@ const MapPicker: React.FC<MapPickerProps> = ({
         marker.current = new Marker({
           element: createMarkerElement(),
           anchor: "bottom",
-        })
-          .setLngLat([clickedLng, clickedLat])
-          .addTo(map.current!);
+        }).setLngLat([clickedLng, clickedLat]);
+        map.current!.addMarker(marker.current);
       }
 
       onLocationSelectRef.current(clickedLat, clickedLng);
