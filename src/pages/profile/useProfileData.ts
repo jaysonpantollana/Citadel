@@ -19,7 +19,7 @@ import { getSupabase } from "../../lib/supabaseClient";
 import { isSafeSocialUrl } from "../../components/tenantSchemas";
 import { useToast } from "../../components/ToastProvider";
 import { reportError } from "../../lib/errorReporting";
-import { purgeLegacyProfileKeys } from "./legacyProfileKeys";
+import { purgeLegacyProfileKeys } from "../../lib/legacyProfileKeys";
 
 const EMPTY_SOCIALS: Record<keyof LandlordSocials, string> = {
   facebook: "",

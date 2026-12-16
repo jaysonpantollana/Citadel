@@ -19,7 +19,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run lint:eslint
-      - run: npm run typecheck
+      - run: npm run lint
       - run: npm test
       - run: npm run build
+
+# No e2e job yet: tests/e2e/consistency.spec.ts exists, but it navigates via
+# legacy hash routes (app is BrowserRouter now) and the dev server needs
+# VITE_SUPABASE_*/VITE_MAPTILER_API_KEY at runtime — add the job (with
+# placeholder env) once the spec/env are aligned, or it would fail in CI.

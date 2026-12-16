@@ -116,6 +116,33 @@ npm run dev                  # http://localhost:3002
 Before submitting changes, run `npm run typecheck`, `npm test`, and
 `npm run build`.
 
+## Deploy
+
+Citadel deploys as a static Vite SPA on Vercel. [`vercel.json`](vercel.json)
+already provides the SPA rewrite (`/(.*)` → `/index.html`) that
+BrowserRouter deep links such as `/listing/:id` depend on, sets security
+headers (CSP, `X-Content-Type-Options`, `X-Frame-Options`,
+`Referrer-Policy`, `Permissions-Policy`, HSTS) on all routes, and applies
+long-lived immutable caching to hashed `/assets/` files.
+
+1. Import the repository in Vercel (Vite defaults: build `npm run build`,
+   output `dist/` — matching the `build`/`preview` scripts in
+   `package.json`).
+2. Set the environment variables in the Vercel dashboard:
+   `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and
+   `VITE_MAPTILER_API_KEY` are required; `VITE_SENTRY_DSN` is optional
+   (leave it unset/empty to disable Sentry). `VITE_*` values are inlined
+   at build time, so redeploy after changing them. Never add
+   `PENSYVE_API_KEY` to the frontend environment, and never prefix it
+   with `VITE_` — it is a server-only secret (see Environment setup).
+3. Restrict the MapTiler key by domain in the MapTiler dashboard to your
+   deployed origin (and `localhost` for development) — the key ships to
+   the browser.
+4. In the Supabase Auth URL configuration, allowlist
+   `<your-origin>/auth/reset-password` (production origin, plus
+   `http://localhost:3002/auth/reset-password` for local development) so
+   password-reset emails return to the reset page.
+
 ## Routes
 
 Routes are defined in `src/App.tsx` (HashRouter, lazy-loaded pages):

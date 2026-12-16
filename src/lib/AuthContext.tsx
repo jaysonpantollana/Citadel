@@ -8,6 +8,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import { purgeLegacyProfileKeys } from "./legacyProfileKeys";
 import { getSupabase } from "./supabaseClient";
 
 export interface LegacyUser {
@@ -78,6 +79,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    // Purge before the await so legacy PII keys are cleared even if the
+    // Supabase sign-out request fails or throws.
+    purgeLegacyProfileKeys();
     await getSupabase().auth.signOut();
     setSession(null);
     setUser(null);

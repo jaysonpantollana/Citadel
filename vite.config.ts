@@ -4,7 +4,7 @@
 // @config: @ alias → src/ (matches tsconfig @/* → ./src/*)
 // @config: Dev server: port 3002, host 0.0.0.0 (accessible on LAN), HMR toggle via DISABLE_HMR env var
 // @config: Manual chunk splitting strategy: maptiler (~1.3MB, lazy-loaded via dynamic import), lucide, motion, vendor (rest)
-// @config: chunkSizeWarningLimit: 1000KB — oversize chunks warn again (permissive 2000KB removed)
+// @config: chunkSizeWarningLimit: 500KB — oversize chunks warn again (permissive 2000KB removed)
 // @cicd: Build step: npm run build → vite build → outputs to dist/
 // @cicd: Preview step: npm run preview → vite preview → serves dist/ locally
 // @cicd: Deployment target: static hosting (Netlify/Vercel/GitHub Pages compatible)
@@ -44,7 +44,7 @@ export default defineConfig(() => {
     },
     build: {
       sourcemap: "hidden",
-      chunkSizeWarningLimit: 1000,
+      chunkSizeWarningLimit: 500,
       rollupOptions: {
         output: {
           manualChunks(id) {

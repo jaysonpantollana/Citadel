@@ -13,7 +13,7 @@ import { Roommate } from "../types";
 import { FocusTrap } from "./ui/FocusTrap";
 import { useAuth } from "../lib/AuthContext";
 import { getSupabase } from "../lib/supabaseClient";
-import { purgeLegacyProfileKeys } from "../pages/profile/legacyProfileKeys";
+import { purgeLegacyProfileKeys } from "../lib/legacyProfileKeys";
 
 interface CreatePostModalProps {
   isOpen: boolean;

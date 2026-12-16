@@ -7,6 +7,7 @@ import type {
   Session,
   User,
 } from "@supabase/supabase-js";
+import { purgeLegacyProfileKeys } from "../legacyProfileKeys";
 import { getSupabase } from "../supabaseClient";
 import { MIN_PASSWORD_LENGTH } from "./schemas";
 import { authStorage } from "./storage";
@@ -159,6 +160,9 @@ export function createSupabaseAuthService(client?: Client): AuthService {
     },
 
     async signOut() {
+      // Purge before the await so legacy PII keys are cleared even if the
+      // Supabase sign-out request fails or throws.
+      purgeLegacyProfileKeys();
       const { error } = await sb().auth.signOut();
       if (error) throw toOperationError(error);
     },

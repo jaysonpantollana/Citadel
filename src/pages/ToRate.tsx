@@ -15,7 +15,7 @@ const PhotoCarouselOverlay = lazy(() =>
 import { getSupabase, storageUrl } from "../lib/supabaseClient";
 import { ToRateSkeleton } from "../components/skeleton/ToRateSkeleton";
 import PageHeader from "../components/ui/PageHeader";
-import { purgeLegacyProfileKeys } from "./profile/legacyProfileKeys";
+import { purgeLegacyProfileKeys } from "../lib/legacyProfileKeys";
 
 interface TenantRef {
   name: string;
