@@ -48,18 +48,18 @@ e2e is configured but has no spec files yet.
 
 | Area             | Technology                                                                                          |
 | ---------------- | --------------------------------------------------------------------------------------------------- |
-| UI               | React 19, React Router 7 (HashRouter, lazy-loaded pages)                                            |
+| UI               | React 19, React Router 7 (BrowserRouter, lazy-loaded pages)                                            |
 | Language / build | TypeScript 5.8, Vite 6.2                                                                            |
 | Styling          | Tailwind CSS 4 (CSS-first config in `src/index.css`), lucide-react icons, `clsx` + `tailwind-merge` |
 | Backend services | Supabase (Auth, Postgres, Storage) via `@supabase/supabase-js`                                      |
 | Maps             | MapTiler SDK (`@maptiler/sdk`)                                                                      |
 | Validation       | Zod                                                                                                 |
-| Tests            | Vitest + Testing Library (jsdom); Playwright (configured, no specs yet)                             |
+| Tests            | Vitest + Testing Library (jsdom); Playwright (tests/e2e)                             |
 | Tooling          | ESLint 9, Prettier                                                                                  |
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 18 or newer, and npm
+- [Node.js](https://nodejs.org/) 22 (LTS), and npm
 - A [Supabase](https://supabase.com/) project (project URL + anon key)
 - A [MapTiler](https://www.maptiler.com/) API key (for maps)
 
@@ -75,6 +75,7 @@ cp .env.example .env.local
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 VITE_MAPTILER_API_KEY=your-maptiler-key
+VITE_SENTRY_DSN=
 PENSYVE_API_KEY=
 ```
 
@@ -102,16 +103,21 @@ npm run dev                  # http://localhost:3002
 | Command               | Description                                                           |
 | --------------------- | --------------------------------------------------------------------- |
 | `npm run dev`         | Dev server on port 3002 (strict port)                                 |
+| `npm run dev:detached` | Dev server detached via supervisor (cross-platform `scripts/dev.mjs`) |
+| `npm run dev:stop`     | Stop the detached dev server                                           |
+| `npm run dev:status`   | Show supervisor/vite/http status                                       |
 | `npm run build`       | Production build to `dist/`                                           |
 | `npm run preview`     | Preview the production build                                          |
 | `npm test`            | Vitest suite                                                          |
 | `npm run test:watch`  | Vitest in watch mode                                                  |
-| `npm run test:e2e`    | Playwright e2e (configured; no specs in tree yet)                     |
+| `npm run test:e2e`    | Playwright e2e (tests/e2e/consistency.spec.ts)                     |
+| `npm run test:e2e:headed` | Playwright e2e in headed browser                                  |
+| `npm run test:e2e:debug`  | Playwright e2e in debug mode                                        |
 | `npm run typecheck`   | TypeScript check (`tsc --noEmit`)                                     |
 | `npm run lint`        | ESLint + typecheck                                                    |
 | `npm run lint:eslint` | ESLint only                                                           |
 | `npm run format`      | Prettier on `src/`                                                    |
-| `npm run clean`       | Remove `dist/` (POSIX `rm -rf`; on Windows use the shell accordingly) |
+| `npm run clean`       | Remove `dist/` (cross-platform Node `rmSync`) |
 
 Before submitting changes, run `npm run typecheck`, `npm test`, and
 `npm run build`.
@@ -145,11 +151,13 @@ long-lived immutable caching to hashed `/assets/` files.
 
 ## Routes
 
-Routes are defined in `src/App.tsx` (HashRouter, lazy-loaded pages):
+Routes are defined in `src/App.tsx` (BrowserRouter, lazy-loaded pages):
 `/` home, `/listing/:id`, `/category/:categoryId`, `/maps`, `/profile`,
 `/manage-listings`, `/landlord/properties`, `/landlord/tenants`,
 `/landlord/reviews`, `/landlord/profile/:name`, `/to-rate`, `/terms`,
-`/privacy`. There is no `/roommate` route (see limitations above).
+`/privacy`, `/auth/forgot-password`, `/landlord/forgot-password`,
+`/auth/reset-password`. Unknown paths redirect to `/`. There is no
+`/roommate` route (see limitations above).
 
 ## Project structure
 
@@ -173,7 +181,7 @@ src/
 supabase/migrations/  # SQL schema, RLS/storage policies, seed
 db/                   # ERD + migration history notes
 docs/                 # Skeleton system, bundle report, TDD evidence, historical specs
-tests/e2e/            # Playwright specs (none yet)
+tests/e2e/            # Playwright specs (consistency: overflow/back-button layout)
 ```
 
 ## Documentation
