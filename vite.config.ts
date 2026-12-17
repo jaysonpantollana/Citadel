@@ -3,7 +3,7 @@
 // @purpose: Vite dev server (port 3002); static build output, no deployment manifests
 // @config: @ alias → src/ (matches tsconfig @/* → ./src/*)
 // @config: Dev server: port 3002, host 0.0.0.0 (accessible on LAN), HMR toggle via DISABLE_HMR env var
-// @config: Manual chunk splitting strategy: maptiler (~1.3MB, lazy-loaded via dynamic import), lucide, motion, vendor (rest)
+// @config: Manual chunk splitting strategy: maptiler (~1.3MB, lazy-loaded via dynamic import), lucide, motion, sentry, vendor (rest)
 // @config: chunkSizeWarningLimit: 500KB — oversize chunks warn again (permissive 2000KB removed)
 // @cicd: Build step: npm run build → vite build → outputs to dist/
 // @cicd: Preview step: npm run preview → vite preview → serves dist/ locally

@@ -5,7 +5,7 @@
 //
 // @adr: ADR-001 (superseded) — BrowserRouter now that vercel.json rewrites /(.*) -> /index.html for SPA fallback
 // @adr: ADR-003 — Context API over Redux: only 3 global concerns, no complex state interactions
-// @adr: ADR-005 — Vite @ alias → project root: intentional but mismatches tsconfig @/* → src/*
+// @adr: ADR-005 (superseded) — Vite @ alias → src/, matching tsconfig @/* → ./src/*
 // @dataflow: User Action → Route Match → Lazy Load Page → Hook Fetch → API Layer (Supabase) → Render
 // @dataflow: Listing Search: Home.tsx → useListings({search, category}) → getListings() → Supabase property_cards → ListingCard[]
 // @dataflow: Auth Flow: AuthModal → AuthContext.signIn(email, password) → Supabase session → Conditional UI render
