@@ -1,6 +1,7 @@
 // @context: Profile page modals — extracted from Profile.tsx (markup unchanged, actions via callbacks)
 
 import { lazy, Suspense, type Dispatch, type SetStateAction } from "react";
+import { useNavigate } from "react-router-dom";
 import type {
   Listing,
   Roommate,
@@ -76,6 +77,7 @@ interface ProfileModalsProps {
 }
 
 export function ProfileModals(props: ProfileModalsProps) {
+  const navigate = useNavigate();
   const {
     editingListing,
     fetchMyListings,
@@ -212,7 +214,10 @@ export function ProfileModals(props: ProfileModalsProps) {
         onItemClick={(listing) => onOpenListingDetail(listing)}
         emptyText="No saved houses yet."
         renderItem={(listing) => (
-          <ListingCard listing={listing} onClick={() => {}} />
+          <ListingCard
+            listing={listing}
+            onClick={() => onOpenListingDetail(listing)}
+          />
         )}
       />
 
@@ -233,10 +238,22 @@ export function ProfileModals(props: ProfileModalsProps) {
         onClose={() => onCloseStatModal()}
         title="Saved Landlords"
         items={effectiveSavedLandlords}
-        onItemClick={() => {}}
+        onItemClick={(landlord) => {
+          onCloseStatModal();
+          navigate(`/landlord/profile/${encodeURIComponent(landlord.name)}`);
+        }}
         emptyText="No saved landlords yet."
         renderItem={(landlord) => (
-          <div className="bg-white rounded-2xl p-5 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] border border-neutral-100 flex flex-col items-center text-center">
+          <button
+            type="button"
+            onClick={() => {
+              onCloseStatModal();
+              navigate(
+                `/landlord/profile/${encodeURIComponent(landlord.name)}`,
+              );
+            }}
+            className="w-full bg-white rounded-2xl p-5 shadow-[0_0_2px_rgb(0,0,0,0.04),0_0_30px_rgb(0,0,0,0.05)] border border-neutral-100 flex flex-col items-center text-center cursor-pointer"
+          >
             <img
               src={landlord.image}
               alt={landlord.name}
@@ -246,7 +263,7 @@ export function ProfileModals(props: ProfileModalsProps) {
             <p className="text-sm text-neutral-500">
               {landlord.listings} listings
             </p>
-          </div>
+          </button>
         )}
       />
     </>

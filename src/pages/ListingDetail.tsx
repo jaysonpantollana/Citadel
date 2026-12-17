@@ -6,6 +6,8 @@
 import { useListing } from "../hooks/useListing";
 import { useToast } from "../components/ToastProvider";
 import { useAuth } from "../lib/AuthContext";
+import { getSupabase } from "../lib/supabaseClient";
+import { applyForRoom } from "../lib/api/bookings";
 import { useLandlord } from "../lib/LandlordContext";
 import React, { useState, useEffect, lazy, Suspense } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -130,8 +132,16 @@ export default function ListingDetail() {
     }
   };
 
-  const handleDeleteReview = (reviewId: string) => {
+  const handleDeleteReview = async (reviewId: string) => {
     if (!listing) return;
+    const { error } = await getSupabase()
+      .from("reviews")
+      .delete()
+      .eq("id", reviewId);
+    if (error) {
+      showToast(error.message, "error");
+      return;
+    }
     const updatedReviews = listing.reviews.filter((r) => r.id !== reviewId);
     const totalRating = updatedReviews.reduce((sum, r) => sum + r.rating, 0);
     const newRating =
@@ -141,13 +151,108 @@ export default function ListingDetail() {
     if (selectedReview?.id === reviewId) {
       setSelectedReview(null);
     }
+    showToast("Review deleted", "success");
   };
+
+  // Saved state comes from the favorites table, not component state.
+  useEffect(() => {
+    if (!user || !listing) return;
+    let cancelled = false;
+    void (async () => {
+      const { data } = await getSupabase()
+        .from("favorites")
+        .select("property_id")
+        .eq("user_id", user.id)
+        .eq("property_id", listing.id)
+        .maybeSingle();
+      if (!cancelled) setIsSaved(Boolean(data));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, listing?.id]);
 
   const handleToggleSave = () => {
     requireAuth(() => {
-      setIsSaved(!isSaved);
-      if (!isSaved) showToast("Listing saved to your wishlist!");
+      if (!listing || !user) return;
+      const next = !isSaved;
+      setIsSaved(next);
+      void (async () => {
+        const sb = getSupabase();
+        const { error } = next
+          ? await sb
+              .from("favorites")
+              .insert({ user_id: user.id, property_id: listing.id })
+          : await sb
+              .from("favorites")
+              .delete()
+              .eq("user_id", user.id)
+              .eq("property_id", listing.id);
+        if (error) {
+          setIsSaved(!next);
+          showToast(error.message, "error");
+          return;
+        }
+        showToast(
+          next ? "Listing saved to your wishlist!" : "Removed from wishlist",
+          "success",
+        );
+      })();
     });
+  };
+
+  // --- Apply to rent -------------------------------------------------
+  const [isApplyOpen, setIsApplyOpen] = useState(false);
+  const [applyRoomId, setApplyRoomId] = useState("");
+  const [applyMoveIn, setApplyMoveIn] = useState(() =>
+    new Date().toISOString().slice(0, 10),
+  );
+  const [applyDuration, setApplyDuration] = useState("6");
+  const [applying, setApplying] = useState(false);
+
+  const availableRooms = (listing?.rooms ?? []).filter(
+    (r) => r.status !== "maintenance",
+  );
+  const isOwnListing = Boolean(listing && user && listing.ownerId === user.id);
+
+  useEffect(() => {
+    if (availableRooms.length > 0 && !applyRoomId) {
+      setApplyRoomId(availableRooms[0].id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listing?.id]);
+
+  const handleApplyClick = () => {
+    requireAuth(() => setIsApplyOpen(true));
+  };
+
+  const handleApplySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!applyRoomId) {
+      showToast("No rooms available for this listing", "error");
+      return;
+    }
+    const months = parseInt(applyDuration, 10);
+    if (!Number.isInteger(months) || months < 1 || months > 24) {
+      showToast("Duration must be 1–24 months", "error");
+      return;
+    }
+    setApplying(true);
+    const { error } = await applyForRoom({
+      roomId: applyRoomId,
+      moveInDate: applyMoveIn,
+      durationMonths: months,
+    });
+    setApplying(false);
+    if (error) {
+      showToast(error, "error");
+      return;
+    }
+    setIsApplyOpen(false);
+    showToast(
+      "Application sent! The landlord will review and admit you.",
+      "success",
+    );
   };
 
   const handleToggleAmenities = () => {
@@ -312,10 +417,111 @@ export default function ListingDetail() {
               onMessageClick={handleMessageClick}
               onCopyPhoneClick={handleCopyPhoneClick}
               onHostProfileClick={handleHostProfileClick}
+              onApplyClick={
+                !isOwnListing && availableRooms.length > 0
+                  ? handleApplyClick
+                  : undefined
+              }
             />
           </div>
         </div>
       </main>
+
+      {isApplyOpen && (
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => !applying && setIsApplyOpen(false)}
+          />
+          <form
+            onSubmit={handleApplySubmit}
+            className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 space-y-4"
+            aria-label="Apply to rent"
+          >
+            <h2 className="text-xl font-bold text-neutral-900">
+              Apply to rent
+            </h2>
+            <p className="text-sm text-neutral-500">
+              The landlord reviews your application and admits you as a tenant.
+              You’ll be notified of their decision.
+            </p>
+            <div>
+              <label
+                htmlFor="apply-room"
+                className="block text-sm font-semibold text-neutral-800 mb-1.5"
+              >
+                Room
+              </label>
+              <select
+                id="apply-room"
+                value={applyRoomId}
+                onChange={(e) => setApplyRoomId(e.target.value)}
+                className="w-full px-4 py-3 text-base border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] bg-white"
+              >
+                {availableRooms.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name} — ₱{r.price.toLocaleString()}/mo ({r.capacity} bed
+                    {r.capacity === 1 ? "" : "s"})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="apply-movein"
+                  className="block text-sm font-semibold text-neutral-800 mb-1.5"
+                >
+                  Move-in date
+                </label>
+                <input
+                  id="apply-movein"
+                  type="date"
+                  required
+                  value={applyMoveIn}
+                  onChange={(e) => setApplyMoveIn(e.target.value)}
+                  className="w-full px-4 py-3 text-base border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F]"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="apply-duration"
+                  className="block text-sm font-semibold text-neutral-800 mb-1.5"
+                >
+                  Months
+                </label>
+                <input
+                  id="apply-duration"
+                  type="number"
+                  min={1}
+                  max={24}
+                  required
+                  value={applyDuration}
+                  onChange={(e) => setApplyDuration(e.target.value)}
+                  className="w-full px-4 py-3 text-base border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F]"
+                />
+              </div>
+            </div>
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsApplyOpen(false)}
+                disabled={applying}
+                className="flex-1 px-4 py-3 rounded-xl border border-neutral-200 text-sm font-bold text-neutral-600 hover:bg-neutral-50 transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={applying}
+                className="flex-1 px-4 py-3 rounded-xl bg-[#17294F] text-white text-sm font-bold hover:bg-[#1e3466] transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {applying ? "Sending…" : "Send application"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       <ListingModal
         isOpen={isModalOpen}

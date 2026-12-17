@@ -3,6 +3,10 @@ import React, { useEffect, useState } from "react";
 import { X, Megaphone } from "lucide-react";
 import { FocusTrap } from "./ui/FocusTrap";
 import { getSupabase } from "../lib/supabaseClient";
+import {
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "../lib/api/bookings";
 
 interface AnnouncementsOverlayProps {
   isOpen: boolean;
@@ -22,6 +26,7 @@ export function AnnouncementsOverlay({
   onClose,
 }: AnnouncementsOverlayProps) {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -31,13 +36,16 @@ export function AnnouncementsOverlay({
         const { data: userData } = await sb.auth.getUser();
         if (!userData.user) {
           setAnnouncements([]);
+          setUserId(null);
           return;
         }
+        setUserId(userData.user.id);
+        // Every notification for this user — booking decisions sent by
+        // the notify_booking_change trigger included, not just system.
         const { data } = await sb
           .from("notifications")
           .select("*")
           .eq("user_id", userData.user.id)
-          .eq("type", "system")
           .order("created_at", { ascending: false });
         setAnnouncements(
           (data ?? []).map((n) => ({
@@ -53,6 +61,23 @@ export function AnnouncementsOverlay({
       }
     })();
   }, [isOpen]);
+
+  const handleMarkAllRead = async () => {
+    if (!userId) return;
+    const { error } = await markAllNotificationsRead(userId);
+    if (!error) {
+      setAnnouncements((prev) => prev.map((a) => ({ ...a, isNew: false })));
+    }
+  };
+
+  const handleOpenItem = (id: string) => {
+    setAnnouncements((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, isNew: false } : a)),
+    );
+    void markNotificationRead(id);
+  };
+
+  const unreadCount = announcements.filter((a) => a.isNew).length;
 
   return (
     <>
@@ -70,8 +95,22 @@ export function AnnouncementsOverlay({
             <div className="flex items-center justify-between p-6 border-b border-neutral-100 shrink-0">
               <h3 className="text-xl font-bold font-display flex items-center gap-2">
                 <Megaphone size={24} className="text-black" />
-                Announcements
+                Notifications
+                {unreadCount > 0 && (
+                  <span className="rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white">
+                    {unreadCount} new
+                  </span>
+                )}
               </h3>
+              {unreadCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => void handleMarkAllRead()}
+                  className="text-sm font-bold text-[#17294F] hover:underline cursor-pointer"
+                >
+                  Mark all read
+                </button>
+              )}
               <button
                 onClick={onClose}
                 className="p-2 bg-neutral-100 rounded-full transition-colors"
@@ -82,13 +121,15 @@ export function AnnouncementsOverlay({
             <div className="p-6 overflow-y-auto space-y-4 bg-neutral-50">
               {announcements.length === 0 && (
                 <p className="text-center text-neutral-500 text-sm py-8">
-                  No announcements yet.
+                  No notifications yet.
                 </p>
               )}
               {announcements.map((announcement) => (
-                <div
+                <button
+                  type="button"
                   key={announcement.id}
-                  className="bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm relative overflow-hidden"
+                  onClick={() => handleOpenItem(announcement.id)}
+                  className="block w-full text-left bg-white p-5 rounded-2xl border border-neutral-100 shadow-sm relative overflow-hidden cursor-pointer"
                 >
                   {announcement.isNew && (
                     <div className="absolute top-0 right-0">
@@ -110,7 +151,7 @@ export function AnnouncementsOverlay({
                       day: "numeric",
                     })}
                   </p>
-                </div>
+                </button>
               ))}
             </div>
           </FocusTrap>

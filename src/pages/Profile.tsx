@@ -9,12 +9,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import type { Listing, TenantInfo } from "../types";
-import { MessageSquare, Star, Settings, Bell } from "lucide-react";
+import { MessageSquare, Star, Settings, Bell, Mail } from "lucide-react";
 import BottomNav from "../components/BottomNav";
 import Footer from "../components/Footer";
 import { useAuth } from "../lib/AuthContext";
 import { useLandlord } from "../lib/LandlordContext";
-import { useToast } from "../components/ToastProvider";
 import { ProfileSkeleton } from "../components/skeleton/ProfileSkeleton";
 import { useProfileData } from "./profile/useProfileData";
 import { useProfileListings } from "./profile/useProfileListings";
@@ -28,7 +27,6 @@ export default function Profile() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { isLandlord } = useLandlord();
-  const { showToast } = useToast();
   const profile = useProfileData(user);
 
   const [isInquiriesModalOpen, setIsInquiriesModalOpen] = useState(false);
@@ -52,6 +50,11 @@ export default function Profile() {
             icon: MessageSquare,
             action: () => navigate("/landlord/reviews"),
           },
+          {
+            title: "Viewing inquiries",
+            icon: Mail,
+            action: () => setIsInquiriesModalOpen(true),
+          },
         ]
       : []),
     {
@@ -62,7 +65,9 @@ export default function Profile() {
     {
       title: "Account settings",
       icon: Settings,
-      action: () => showToast("Account settings clicked", "info"),
+      // Opens the profile editor — the same form that persists name,
+      // bio, location, occupation and socials to Supabase.
+      action: () => profile.handleOpenEditProfile(),
     },
   ];
 
@@ -84,6 +89,7 @@ export default function Profile() {
     getTenantsForListing,
     handleOpenGallery,
     handleToggleListing,
+    handleCancelBooking,
     fetchMyListings,
   } = useProfileListings(user, isLandlord);
 
@@ -184,7 +190,7 @@ export default function Profile() {
         occupationIcon={profile.occupationIcon}
         profileLocation={profile.profileLocation}
         profileTags={profile.profileTags}
-        onTagsChange={profile.setProfileTags}
+        onTagsChange={profile.handleTagsChange}
         profileBio={profile.profileBio}
         onOpenEditProfile={profile.handleOpenEditProfile}
         onOpenAnnouncements={() => setIsAnnouncementsOpen(true)}
@@ -216,6 +222,7 @@ export default function Profile() {
           onSelectTenants={setSelectedTenants}
           onToggleShowAllProperties={() => setShowAllProperties((v) => !v)}
           onAddListing={() => navigate("/landlord/properties")}
+          onCancelBooking={handleCancelBooking}
         />
 
         <ProfileSettings

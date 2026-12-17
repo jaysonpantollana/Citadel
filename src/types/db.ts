@@ -728,6 +728,23 @@ export type Database = {
     };
     Functions: {
       create_booking: { Args: CreateBookingArgs; Returns: Booking };
+      set_booking_status: {
+        Args: { p_booking_id: string; p_status: BookingStatus };
+        Returns: Booking;
+      };
+      landlord_find_tenant: {
+        Args: { p_email: string };
+        Returns: { id: string; full_name: string; phone: string | null }[];
+      };
+      landlord_add_tenant: {
+        Args: {
+          p_room_id: string;
+          p_tenant_id: string;
+          p_move_in_date: string;
+          p_duration_months?: number;
+        };
+        Returns: Booking;
+      };
       search_properties: {
         Args: SearchPropertiesArgs;
         Returns: SearchPropertiesRow[];

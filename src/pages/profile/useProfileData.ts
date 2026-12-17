@@ -163,11 +163,83 @@ export function useProfileData(user: LegacyUser | null) {
     setIsEditProfileOpen(true);
   };
 
-  const handleSaveProfile = () => {
+  /** Hero tag chips persist immediately (not only on profile save). */
+  const handleTagsChange = (next: string[]) => {
+    const previous = profileTags;
+    setProfileTags(next);
+    if (!user) return;
+    void (async () => {
+      try {
+        const { error } = await getSupabase()
+          .from("profiles")
+          .update({ tags: next })
+          .eq("id", user.id);
+        if (error) {
+          if (isMissingColumnError(error)) {
+            reportError(error, { scope: "profile-tags" });
+            return; // pre-migration DB: tags are local-only there
+          }
+          setProfileTags(previous);
+          showToast(error.message, "error");
+        }
+      } catch {
+        setProfileTags(previous);
+      }
+    })();
+  };
+
+  const handleSaveProfile = async () => {
     const socialValues = Object.values(tempSocials);
     if (!socialValues.every((v) => isSafeSocialUrl(v))) {
-      showToast("Social links must be http:// or https:// URLs");
+      showToast("Social links must be http:// or https:// URLs", "error");
       return;
+    }
+    const baseProfileUpdate = {
+      full_name: tempName,
+      bio: tempBio,
+      facebook_url: tempSocials.facebook.trim() || null,
+      instagram_url: tempSocials.instagram.trim() || null,
+      x_url: tempSocials.x.trim() || null,
+      tiktok_url: tempSocials.tiktok.trim() || null,
+    };
+    if (user) {
+      try {
+        const sb = getSupabase();
+        const { error } = await sb
+          .from("profiles")
+          .update({
+            ...baseProfileUpdate,
+            // Extra-fields columns (20261216120000_profile_extra_fields.sql).
+            location: tempLocation,
+            details: tempDetails,
+            occupation: tempOccupation,
+            tags: profileTags,
+          })
+          .eq("id", user.id);
+        if (error) {
+          if (!isMissingColumnError(error)) {
+            showToast(error.message, "error");
+            return; // keep the form open; nothing was saved
+          }
+          // Pre-migration database: retry without the new columns so
+          // saving the existing fields never breaks.
+          reportError(error, { scope: "profile-save" });
+          const { error: retryError } = await sb
+            .from("profiles")
+            .update(baseProfileUpdate)
+            .eq("id", user.id);
+          if (retryError) {
+            showToast(retryError.message, "error");
+            return;
+          }
+        }
+      } catch (e) {
+        showToast(
+          e instanceof Error ? e.message : "Could not save profile",
+          "error",
+        );
+        return;
+      }
     }
     setProfileName(tempName);
     setProfileDetails(tempDetails);
@@ -175,42 +247,9 @@ export function useProfileData(user: LegacyUser | null) {
     setProfileBio(tempBio);
     setProfileOccupation(tempOccupation);
     setProfileSocials(tempSocials);
-    if (user) {
-      const baseProfileUpdate = {
-        full_name: tempName,
-        bio: tempBio,
-        facebook_url: tempSocials.facebook.trim() || null,
-        instagram_url: tempSocials.instagram.trim() || null,
-        x_url: tempSocials.x.trim() || null,
-        tiktok_url: tempSocials.tiktok.trim() || null,
-      };
-      void (async () => {
-        const sb = getSupabase();
-        const { error } = await sb
-          .from("profiles")
-          .update({
-            ...baseProfileUpdate,
-            // Extra-fields columns (20261216120000_profile_extra_fields.sql).
-            // Tags have no temp* state — the hero edits profileTags
-            // directly — so persist the current list at save time.
-            location: tempLocation,
-            details: tempDetails,
-            occupation: tempOccupation,
-            tags: profileTags,
-          })
-          .eq("id", user.id);
-        if (error && isMissingColumnError(error)) {
-          // Migration not applied on this database yet: retry without the
-          // new columns so saving the existing fields never breaks.
-          reportError(error, { scope: "profile-save" });
-          await sb.from("profiles").update(baseProfileUpdate).eq("id", user.id);
-        }
-        // Any other error keeps the previous behavior: swallowed (the
-        // update was fire-and-forget; local state already reflects the edit).
-      })();
-    }
     setIsOnline(tempIsOnline);
     setIsEditProfileOpen(false);
+    showToast("Profile saved", "success");
   };
 
   return {
@@ -221,6 +260,7 @@ export function useProfileData(user: LegacyUser | null) {
     profileBio,
     profileTags,
     setProfileTags,
+    handleTagsChange,
     profileOccupation,
     occupationLabel,
     occupationIcon,

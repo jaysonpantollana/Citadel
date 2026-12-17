@@ -22,7 +22,37 @@ export interface OnboardingData {
 interface OnboardingFlowProps {
   isOpen: boolean;
   onClose: () => void;
-  onComplete: () => void;
+  onComplete: (data: OnboardingData) => void;
+}
+
+/** Persists onboarding answers to the signed-in user's profile row. */
+export async function saveOnboardingProfile(
+  data: OnboardingData,
+): Promise<{ error: string | null }> {
+  const { getSupabase } = await import("../lib/supabaseClient");
+  const sb = getSupabase();
+  const {
+    data: { user },
+  } = await sb.auth.getUser();
+  if (!user) return { error: "Not signed in" };
+  const location = [data.streetAddress, data.barangay, data.city]
+    .filter(Boolean)
+    .join(", ");
+  const { error } = await sb
+    .from("profiles")
+    .update({
+      full_name: data.username.trim() || undefined,
+      phone: data.phone.trim() || undefined,
+      bio: data.bio.trim() || undefined,
+      location: location || undefined,
+      occupation: data.occupation ?? undefined,
+      avatar_url:
+        data.profilePhoto && !data.profilePhoto.startsWith("blob:")
+          ? data.profilePhoto
+          : undefined,
+    })
+    .eq("id", user.id);
+  return { error: error?.message ?? null };
 }
 
 const defaultData: OnboardingData = {
@@ -153,9 +183,9 @@ export function OnboardingFlow({
   };
 
   const handleFlowComplete = () => {
-    // Occupation stays in component state only; legacy user_occupation /
-    // user_profile_* localStorage keys are purged on Profile mount.
-    onComplete();
+    // Hand the collected answers to the caller, which persists them to
+    // the profiles row (saveOnboardingProfile).
+    onComplete(data);
     onClose();
     setStep(1);
     setData(defaultData);

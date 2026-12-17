@@ -1,10 +1,12 @@
 // @context: Landlord Tenants page — full-page tenant management
-// @purpose: Shows list of current tenants with room, payment status, tenancy status, contact info
-// @behavior: Loads tenant bookings from Supabase; status badges (Paid/Unpaid) derive from booking status
-// @behavior: Each row shows client name, room number, email, payment status, and tenancy status
-// @dependencies: lucide-react, useNavigate
+// @purpose: Real booking management for the landlord's listings: admit
+//           (pending -> active), reject, move out, and mark rent paid.
+//           Everything persists via lib/api/bookings (set_booking_status /
+//           payments); status changes notify the tenant from Postgres.
+// @behavior: Pending applications sort first. Add Tenant looks up a
+//           registered tenant by email and admits them directly.
 
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ChevronLeft,
@@ -14,62 +16,67 @@ import {
   Plus,
   Check,
   MoreVertical,
-  Pencil,
+  UserCheck,
+  UserX,
+  LogOut,
 } from "lucide-react";
 import { AddTenantModal } from "../components/AddTenantModal";
-import { EditTenantModal } from "../components/EditTenantModal";
-import type { SocialLink } from "../components/tenantSchemas";
 import ConfirmDialog from "../components/ConfirmDialog";
+import { useToast } from "../components/ToastProvider";
 import { copyText } from "../lib/utils";
-import { getSupabase } from "../lib/supabaseClient";
 import PageHeader from "../components/ui/PageHeader";
 import { TableSkeleton } from "../components/skeleton/TableSkeleton";
+import {
+  fetchLandlordBookings,
+  setBookingPaid,
+  setBookingStatus,
+  type LandlordBookingRow,
+} from "../lib/api/bookings";
+import type { BookingStatus } from "../types/db";
 
-type TenantRow = {
-  id: number;
-  client: string;
-  room: string;
-  property: string;
-  balance: string;
-  tenancyStatus: string;
-  email: string;
-  phone: string;
-  social: { instagram: string; x: string; facebook: string };
+const STATUS_LABEL: Record<BookingStatus, string> = {
+  pending: "Applying",
+  approved: "Approved",
+  active: "Staying",
+  completed: "Moved out",
+  cancelled: "Cancelled",
+  rejected: "Declined",
 };
-/** Row shape returned by the bookings select with tenant/room/property joins. */
-interface BookingRow {
-  status: string;
-  profiles: { full_name: string; phone: string | null } | null;
-  rooms: {
-    name: string;
-    properties: { title: string; owner_id: string } | null;
-  } | null;
+
+const STATUS_CLASS: Record<BookingStatus, string> = {
+  pending: "bg-amber-100 text-amber-700",
+  approved: "bg-blue-100 text-blue-700",
+  active: "bg-green-100 text-green-700",
+  completed: "bg-neutral-200 text-neutral-600",
+  cancelled: "bg-red-100 text-red-700",
+  rejected: "bg-red-100 text-red-700",
+};
+
+interface StatusConfirm {
+  bookingId: string;
+  client: string;
+  status: "active" | "rejected" | "completed" | "cancelled";
+  title: string;
+  message: string;
 }
-
-const initialTenants: TenantRow[] = [];
-
-const propertyTags: string[] = [];
 
 export default function LandlordTenants() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const [selectedProperty, setSelectedProperty] = useState<string | null>(null);
-  const [additionalProperties, setAdditionalProperties] = useState<string[]>(
-    [],
-  );
-  const [isAddingRoom, setIsAddingRoom] = useState(false);
-  const [newRoomValue, setNewRoomValue] = useState("");
   const [isAddTenantOpen, setIsAddTenantOpen] = useState(false);
-  const [tenants, setTenants] = useState(initialTenants);
+  const [tenants, setTenants] = useState<LandlordBookingRow[]>([]);
   const [loadingTenants, setLoadingTenants] = useState(true);
   const [confirmBalance, setConfirmBalance] = useState<{
-    id: number;
+    row: LandlordBookingRow;
     newStatus: string;
   } | null>(null);
+  const [confirmStatus, setConfirmStatus] = useState<StatusConfirm | null>(
+    null,
+  );
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [editingTenant, setEditingTenant] = useState<
-    (typeof initialTenants)[number] | null
-  >(null);
-  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const copyToClipboard = (text: string, id: string) => {
@@ -84,129 +91,101 @@ export default function LandlordTenants() {
     document.title = "Tenants | CITADEL";
   }, []);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const sb = getSupabase();
-        const { data: userData } = await sb.auth.getUser();
-        if (!userData.user) return;
-        const { data } = await sb
-          .from("bookings")
-          .select(
-            "*, profiles:tenant_id(full_name, phone), rooms:room_id(name, properties:property_id(title, owner_id))",
-          )
-          .order("created_at", { ascending: false });
-        const rows = (data ?? []).filter(
-          (b: BookingRow) =>
-            b.rooms?.properties?.owner_id === userData.user!.id,
-        );
-        setTenants(
-          rows.map((b: BookingRow, i: number) => ({
-            id: i + 1,
-            client: b.profiles?.full_name ?? "Tenant",
-            room: b.rooms?.name ?? "",
-            property: b.rooms?.properties?.title ?? "",
-            balance:
-              b.status === "active" || b.status === "completed"
-                ? "Paid"
-                : "Unpaid",
-            tenancyStatus:
-              b.status === "cancelled"
-                ? "Moved out"
-                : b.status === "active"
-                  ? "Staying"
-                  : "Leaving",
-            email: "",
-            phone: b.profiles?.phone ?? "",
-            social: { instagram: "", x: "", facebook: "" },
-          })),
-        );
-      } catch {
-        /* no tenants */
-      } finally {
-        setLoadingTenants(false);
-      }
-    })();
-  }, []);
+  const loadTenants = useCallback(async () => {
+    setLoadingTenants(true);
+    const { data, error } = await fetchLandlordBookings();
+    if (error) showToast(error, "error");
+    setTenants(data);
+    setLoadingTenants(false);
+  }, [showToast]);
 
-  const allPropertyTags = [
-    ...new Set([...propertyTags, ...additionalProperties]),
+  useEffect(() => {
+    void loadTenants();
+  }, [loadTenants]);
+
+  const propertyTags = [
+    ...new Set(tenants.map((t) => t.property).filter(Boolean)),
   ];
 
-  const scrollLeft = () => {
+  const scrollLeft = () =>
     scrollContainerRef.current?.scrollBy({ left: -200, behavior: "smooth" });
-  };
-
-  const scrollRight = () => {
+  const scrollRight = () =>
     scrollContainerRef.current?.scrollBy({ left: 200, behavior: "smooth" });
+
+  const toggleBalance = (row: LandlordBookingRow) => {
+    setConfirmBalance({ row, newStatus: row.paid ? "Unpaid" : "Paid" });
   };
 
-  const toggleBalance = (id: number) => {
-    const tenant = tenants.find((t) => t.id === id);
-    if (!tenant) return;
-    const newStatus = tenant.balance === "Paid" ? "Unpaid" : "Paid";
-    setConfirmBalance({ id, newStatus });
-  };
-
-  const confirmToggleBalance = () => {
+  const confirmToggleBalance = async () => {
     if (!confirmBalance) return;
-    setTenants((prev) =>
-      prev.map((t) =>
-        t.id === confirmBalance.id
-          ? { ...t, balance: confirmBalance.newStatus }
-          : t,
-      ),
-    );
+    const { row, newStatus } = confirmBalance;
     setConfirmBalance(null);
+    setBusyId(row.bookingId);
+    const { error } = await setBookingPaid(row, newStatus === "Paid");
+    setBusyId(null);
+    if (error) {
+      showToast(error, "error");
+      return;
+    }
+    showToast(`Rent marked ${newStatus}`, "success");
+    void loadTenants();
   };
 
-  const startEditing = (id: number) => {
-    const tenant = tenants.find((t) => t.id === id);
-    if (tenant) setEditingTenant(tenant);
-    setOpenMenuId(null);
-  };
-
-  const saveEditing = (
-    id: number,
-    data: {
-      client: string;
-      room: string;
-      email: string;
-      phone: string;
-      social: { instagram: string; x: string; facebook: string };
-    },
+  const askStatus = (
+    row: LandlordBookingRow,
+    action: StatusConfirm["status"],
   ) => {
-    setTenants((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, ...data } : t)),
-    );
+    setOpenMenuId(null);
+    const copy: Record<StatusConfirm["status"], [string, string]> = {
+      active: [
+        "Admit tenant",
+        `Admit ${row.client} as a tenant of ${row.property}? They will be notified and count toward occupancy.`,
+      ],
+      rejected: [
+        "Decline application",
+        `Decline ${row.client}'s application for ${row.property}? They will be notified.`,
+      ],
+      completed: [
+        "Mark moved out",
+        `Mark ${row.client} as moved out of ${row.property}? Their bed becomes available again.`,
+      ],
+      cancelled: [
+        "Cancel booking",
+        `Cancel ${row.client}'s booking for ${row.property}? They will be notified.`,
+      ],
+    };
+    const [title, message] = copy[action];
+    setConfirmStatus({
+      bookingId: row.bookingId,
+      client: row.client,
+      status: action,
+      title,
+      message,
+    });
   };
 
-  const handleAddTenant = (data: {
-    name: string;
-    email: string;
-    phone: string;
-    room: string;
-    property: string;
-    socialLinks: SocialLink[];
-  }) => {
-    const social = { instagram: "", x: "", facebook: "" };
-    data.socialLinks.forEach((link) => {
-      if (link.platform === "Instagram") social.instagram = link.url;
-      else if (link.platform === "X") social.x = link.url;
-      else if (link.platform === "Facebook") social.facebook = link.url;
-    });
-    const newTenant = {
-      id: Date.now(),
-      client: data.name,
-      room: data.room,
-      property: data.property,
-      balance: "Unpaid",
-      tenancyStatus: "Staying",
-      email: data.email,
-      phone: data.phone,
-      social,
-    };
-    setTenants((prev) => [...prev, newTenant]);
+  const confirmStatusAction = async () => {
+    if (!confirmStatus) return;
+    const { bookingId, status } = confirmStatus;
+    setConfirmStatus(null);
+    setBusyId(bookingId);
+    const { error } = await setBookingStatus(bookingId, status);
+    setBusyId(null);
+    if (error) {
+      showToast(error, "error");
+      return;
+    }
+    showToast(
+      status === "active"
+        ? "Tenant admitted"
+        : status === "rejected"
+          ? "Application declined"
+          : status === "completed"
+            ? "Tenant marked as moved out"
+            : "Booking cancelled",
+      "success",
+    );
+    void loadTenants();
   };
 
   const filteredTenants = selectedProperty
@@ -226,22 +205,20 @@ export default function LandlordTenants() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div className="relative flex items-center flex-1 min-w-0">
-              {!isAddTenantOpen && (
-                <>
-                  <button
-                    onClick={scrollLeft}
-                    className="absolute left-0 z-10 flex items-center justify-center w-8 h-8 rounded-full bg-white/90 border border-neutral-200 shadow-sm bg-neutral-50 transition-colors text-neutral-600"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  <button
-                    onClick={scrollRight}
-                    className="absolute right-0 z-10 flex items-center justify-center w-8 h-8 rounded-full bg-white/90 border border-neutral-200 shadow-sm bg-neutral-50 transition-colors text-neutral-600"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                </>
-              )}
+              <button
+                onClick={scrollLeft}
+                aria-label="Scroll properties left"
+                className="absolute left-0 z-10 flex items-center justify-center w-8 h-8 rounded-full bg-white/90 border border-neutral-200 shadow-sm bg-neutral-50 transition-colors text-neutral-600"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                onClick={scrollRight}
+                aria-label="Scroll properties right"
+                className="absolute right-0 z-10 flex items-center justify-center w-8 h-8 rounded-full bg-white/90 border border-neutral-200 shadow-sm bg-neutral-50 transition-colors text-neutral-600"
+              >
+                <ChevronRight size={16} />
+              </button>
               <div
                 ref={scrollContainerRef}
                 className="flex items-center gap-2 overflow-x-auto flex-nowrap no-scrollbar px-10"
@@ -256,7 +233,7 @@ export default function LandlordTenants() {
                 >
                   All Properties
                 </button>
-                {allPropertyTags.map((prop) => (
+                {propertyTags.map((prop) => (
                   <button
                     key={prop}
                     onClick={() => setSelectedProperty(prop)}
@@ -269,45 +246,11 @@ export default function LandlordTenants() {
                     {prop}
                   </button>
                 ))}
-                {isAddingRoom ? (
-                  <input
-                    autoFocus
-                    type="text"
-                    value={newRoomValue}
-                    onChange={(e) => setNewRoomValue(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && newRoomValue.trim()) {
-                        const val = newRoomValue.trim();
-                        if (!allPropertyTags.includes(val)) {
-                          setAdditionalProperties((prev) => [...prev, val]);
-                        }
-                        setNewRoomValue("");
-                        setIsAddingRoom(false);
-                      } else if (e.key === "Escape") {
-                        setNewRoomValue("");
-                        setIsAddingRoom(false);
-                      }
-                    }}
-                    onBlur={() => {
-                      setNewRoomValue("");
-                      setIsAddingRoom(false);
-                    }}
-                    placeholder="Property name"
-                    className="px-3 py-1.5 rounded-full text-xs font-bold border-2 border-[#17294F] outline-none w-36 bg-white text-neutral-700 shrink-0"
-                  />
-                ) : (
-                  <button
-                    onClick={() => setIsAddingRoom(true)}
-                    className="px-3 py-1.5 rounded-full text-xs font-bold transition-colors border-2 border-dashed border-neutral-300 text-neutral-500 border-[#17294F] hover:text-[#17294F] shrink-0"
-                  >
-                    + Add Property
-                  </button>
-                )}
               </div>
             </div>
             <button
               onClick={() => setIsAddTenantOpen(true)}
-              className="flex items-center gap-1.5 px-4 py-2 bg-[#17294F] text-white text-sm font-bold rounded-full hover:bg-[#1a3058] transition-colors shrink-0"
+              className="flex items-center justify-center gap-1.5 px-4 py-2 bg-[#17294F] text-white text-sm font-bold rounded-full hover:bg-[#1a3058] transition-colors shrink-0 cursor-pointer"
             >
               <Plus size={16} />
               Add Tenant
@@ -321,9 +264,9 @@ export default function LandlordTenants() {
                 "Client",
                 "Room No.",
                 "Property",
-                "Email",
+                "Status",
+                "Move-in",
                 "Phone",
-                "Social",
                 "Balance",
                 "",
               ]}
@@ -343,13 +286,13 @@ export default function LandlordTenants() {
                       Property
                     </th>
                     <th className="p-4 whitespace-nowrap text-neutral-500 font-bold text-sm">
-                      Email
+                      Status
+                    </th>
+                    <th className="p-4 whitespace-nowrap text-neutral-500 font-bold text-sm">
+                      Move-in
                     </th>
                     <th className="p-4 whitespace-nowrap text-neutral-500 font-bold text-sm">
                       Phone
-                    </th>
-                    <th className="p-4 whitespace-nowrap text-neutral-500 font-bold text-sm">
-                      Social
                     </th>
                     <th className="p-4 whitespace-nowrap text-neutral-500 font-bold text-sm">
                       Balance
@@ -363,7 +306,7 @@ export default function LandlordTenants() {
                   {filteredTenants.length > 0 ? (
                     filteredTenants.map((tenant, index) => (
                       <tr
-                        key={tenant.id}
+                        key={tenant.bookingId}
                         className={`${index !== filteredTenants.length - 1 ? "border-b border-neutral-50" : ""} hover:bg-neutral-50/50 transition-colors`}
                       >
                         <td className="p-4 pl-6 whitespace-nowrap font-bold text-[#0A2B4E]">
@@ -375,133 +318,138 @@ export default function LandlordTenants() {
                         <td className="p-4 whitespace-nowrap text-neutral-500 font-medium">
                           {tenant.property}
                         </td>
-                        <td className="p-4 whitespace-nowrap text-neutral-500 font-medium">
-                          <span className="flex items-center gap-1.5">
-                            {tenant.email}
-                            <button
-                              onClick={() =>
-                                copyToClipboard(
-                                  tenant.email,
-                                  `email-${tenant.id}`,
-                                )
-                              }
-                              className="p-1 hover:bg-neutral-100 rounded transition-colors text-neutral-400 hover:text-neutral-600"
-                            >
-                              {copiedId === `email-${tenant.id}` ? (
-                                <Check size={16} className="text-green-500" />
-                              ) : (
-                                <Copy size={16} />
-                              )}
-                            </button>
+                        <td className="p-4 whitespace-nowrap">
+                          <span
+                            className={`px-2 py-1 rounded text-xs font-bold ${STATUS_CLASS[tenant.status]}`}
+                          >
+                            {STATUS_LABEL[tenant.status]}
                           </span>
                         </td>
                         <td className="p-4 whitespace-nowrap text-neutral-500 font-medium">
-                          <span className="flex items-center gap-1.5">
-                            <Phone size={14} className="text-neutral-400" />
-                            {tenant.phone}
-                            <button
-                              onClick={() =>
-                                copyToClipboard(
-                                  tenant.phone,
-                                  `phone-${tenant.id}`,
-                                )
-                              }
-                              className="p-1 hover:bg-neutral-100 rounded transition-colors text-neutral-400 hover:text-neutral-600"
-                            >
-                              {copiedId === `phone-${tenant.id}` ? (
-                                <Check size={16} className="text-green-500" />
-                              ) : (
-                                <Copy size={16} />
-                              )}
-                            </button>
-                          </span>
+                          {tenant.moveInDate}
                         </td>
-                        <td className="p-4 whitespace-nowrap font-medium">
-                          <div className="flex items-center gap-3">
-                            <a
-                              href={tenant.social.instagram}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-neutral-400 hover:text-pink-500 transition-colors"
-                            >
-                              <svg
-                                viewBox="0 0 24 24"
-                                fill="currentColor"
-                                className="w-5 h-5"
+                        <td className="p-4 whitespace-nowrap text-neutral-500 font-medium">
+                          {tenant.phone ? (
+                            <span className="flex items-center gap-1.5">
+                              <Phone size={14} className="text-neutral-400" />
+                              {tenant.phone}
+                              <button
+                                onClick={() =>
+                                  copyToClipboard(
+                                    tenant.phone,
+                                    `phone-${tenant.bookingId}`,
+                                  )
+                                }
+                                className="p-1 hover:bg-neutral-100 rounded transition-colors text-neutral-400 hover:text-neutral-600"
+                                aria-label={`Copy ${tenant.client}'s phone number`}
                               >
-                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
-                              </svg>
-                            </a>
-                            <a
-                              href={tenant.social.x}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-neutral-400 hover:text-black transition-colors"
-                            >
-                              <svg
-                                viewBox="0 0 24 24"
-                                fill="currentColor"
-                                className="w-5 h-5"
-                              >
-                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                              </svg>
-                            </a>
-                            <a
-                              href={tenant.social.facebook}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-neutral-400 hover:text-[#17294F] transition-colors"
-                            >
-                              <svg
-                                viewBox="0 0 24 24"
-                                fill="currentColor"
-                                className="w-5 h-5"
-                              >
-                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                              </svg>
-                            </a>
-                          </div>
+                                {copiedId === `phone-${tenant.bookingId}` ? (
+                                  <Check size={16} className="text-green-500" />
+                                ) : (
+                                  <Copy size={16} />
+                                )}
+                              </button>
+                            </span>
+                          ) : (
+                            "—"
+                          )}
                         </td>
-                        <td className="p-4 text-neutral-500 font-medium whitespace-nowrap">
+                        <td className="p-4 whitespace-nowrap text-neutral-500 font-medium">
                           <button
-                            onClick={() => toggleBalance(tenant.id)}
-                            className={`px-2 py-1 rounded text-xs font-bold cursor-pointer transition-colors ${
-                              tenant.balance === "Paid"
+                            onClick={() => toggleBalance(tenant)}
+                            disabled={busyId === tenant.bookingId}
+                            className={`px-2 py-1 rounded text-xs font-bold cursor-pointer transition-colors disabled:opacity-50 ${
+                              tenant.paid
                                 ? "bg-green-100 text-green-700 hover:bg-green-200"
                                 : "bg-red-100 text-red-700 hover:bg-red-200"
                             }`}
                           >
-                            {tenant.balance}
+                            {tenant.paid ? "Paid" : "Unpaid"}
                           </button>
                         </td>
                         <td className="p-4 pr-6 whitespace-nowrap relative text-neutral-400">
                           <button
                             onClick={() =>
                               setOpenMenuId(
-                                openMenuId === tenant.id ? null : tenant.id,
+                                openMenuId === tenant.bookingId
+                                  ? null
+                                  : tenant.bookingId,
                               )
                             }
-                            className="p-1.5 rounded hover:text-[#17294F] hover:bg-neutral-100 transition-colors"
+                            disabled={busyId === tenant.bookingId}
+                            className="p-1.5 rounded hover:text-[#17294F] hover:bg-neutral-100 transition-colors disabled:opacity-50"
                             aria-label={`Actions for ${tenant.client}`}
                             aria-haspopup="menu"
-                            aria-expanded={openMenuId === tenant.id}
+                            aria-expanded={openMenuId === tenant.bookingId}
                           >
                             <MoreVertical size={16} />
                           </button>
-                          {openMenuId === tenant.id && (
+                          {openMenuId === tenant.bookingId && (
                             <>
                               <div
                                 className="fixed inset-0 z-10"
                                 onClick={() => setOpenMenuId(null)}
                               />
-                              <div className="absolute right-0 top-full mt-1 z-20 min-w-32 bg-white border border-neutral-200 rounded-lg shadow-lg py-1">
-                                <button
-                                  onClick={() => startEditing(tenant.id)}
-                                  className="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50 hover:text-[#17294F] transition-colors"
-                                >
-                                  <Pencil size={14} />
-                                  Edit
-                                </button>
+                              <div
+                                role="menu"
+                                className="absolute right-0 top-full mt-1 z-20 min-w-44 bg-white border border-neutral-200 rounded-lg shadow-lg py-1"
+                              >
+                                {(tenant.status === "pending" ||
+                                  tenant.status === "approved") && (
+                                  <button
+                                    role="menuitem"
+                                    onClick={() => askStatus(tenant, "active")}
+                                    className="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50 hover:text-[#17294F] transition-colors cursor-pointer"
+                                  >
+                                    <UserCheck size={14} />
+                                    Admit tenant
+                                  </button>
+                                )}
+                                {tenant.status === "pending" && (
+                                  <button
+                                    role="menuitem"
+                                    onClick={() =>
+                                      askStatus(tenant, "rejected")
+                                    }
+                                    className="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                  >
+                                    <UserX size={14} />
+                                    Decline application
+                                  </button>
+                                )}
+                                {tenant.status === "active" && (
+                                  <button
+                                    role="menuitem"
+                                    onClick={() =>
+                                      askStatus(tenant, "completed")
+                                    }
+                                    className="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50 hover:text-[#17294F] transition-colors cursor-pointer"
+                                  >
+                                    <LogOut size={14} />
+                                    Mark moved out
+                                  </button>
+                                )}
+                                {(tenant.status === "pending" ||
+                                  tenant.status === "approved" ||
+                                  tenant.status === "active") && (
+                                  <button
+                                    role="menuitem"
+                                    onClick={() =>
+                                      askStatus(tenant, "cancelled")
+                                    }
+                                    className="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                  >
+                                    <UserX size={14} />
+                                    Cancel booking
+                                  </button>
+                                )}
+                                {tenant.status === "completed" ||
+                                tenant.status === "cancelled" ||
+                                tenant.status === "rejected" ? (
+                                  <span className="block px-3 py-2 text-xs text-neutral-400">
+                                    No actions — booking ended
+                                  </span>
+                                ) : null}
                               </div>
                             </>
                           )}
@@ -528,20 +476,21 @@ export default function LandlordTenants() {
       <AddTenantModal
         isOpen={isAddTenantOpen}
         onClose={() => setIsAddTenantOpen(false)}
-        onSuccess={handleAddTenant}
-      />
-      <EditTenantModal
-        isOpen={!!editingTenant}
-        onClose={() => setEditingTenant(null)}
-        tenant={editingTenant}
-        onSave={saveEditing}
+        onSuccess={() => void loadTenants()}
       />
       <ConfirmDialog
         isOpen={!!confirmBalance}
         onClose={() => setConfirmBalance(null)}
-        onConfirm={confirmToggleBalance}
+        onConfirm={() => void confirmToggleBalance()}
         title="Update Balance"
         message={`Are you sure you want to change this tenant's balance to ${confirmBalance?.newStatus}?`}
+      />
+      <ConfirmDialog
+        isOpen={!!confirmStatus}
+        onClose={() => setConfirmStatus(null)}
+        onConfirm={() => void confirmStatusAction()}
+        title={confirmStatus?.title ?? "Confirm"}
+        message={confirmStatus?.message ?? ""}
       />
     </div>
   );

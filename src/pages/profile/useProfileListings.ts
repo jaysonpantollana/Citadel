@@ -71,7 +71,7 @@ export function useProfileListings(
   const [savedHouses, setSavedHouses] = useState<Listing[]>([]);
   const [savedRoommates] = useState<Roommate[]>([]);
   const [bookingListings, setBookingListings] = useState<Listing[]>([]);
-  const [savedLandlords] = useState<
+  const [savedLandlords, setSavedLandlords] = useState<
     {
       id: string;
       name: string;
@@ -114,7 +114,52 @@ export function useProfileListings(
           const favIds = new Set(
             (favs ?? []).map((f: FavoriteRow) => f.property_id),
           );
-          setSavedHouses(listings.filter((l) => favIds.has(l.id)));
+          const saved = listings.filter((l) => favIds.has(l.id));
+          setSavedHouses(saved);
+          // Saved landlords = distinct owners of favorited listings.
+          if (favIds.size > 0) {
+            const { data: favProps } = await sb
+              .from("properties")
+              .select("id, owner_id, rating_avg")
+              .in("id", [...favIds]);
+            const ownerIds = [
+              ...new Set((favProps ?? []).map((p) => p.owner_id)),
+            ];
+            if (ownerIds.length > 0) {
+              const { data: owners } = await sb
+                .from("public_profiles")
+                .select("id, full_name, avatar_url")
+                .in("id", ownerIds);
+              const countByOwner = new Map<string, number>();
+              const ratingByOwner = new Map<string, number[]>();
+              for (const p of favProps ?? []) {
+                countByOwner.set(
+                  p.owner_id,
+                  (countByOwner.get(p.owner_id) ?? 0) + 1,
+                );
+                if (p.rating_avg) {
+                  ratingByOwner.set(p.owner_id, [
+                    ...(ratingByOwner.get(p.owner_id) ?? []),
+                    Number(p.rating_avg),
+                  ]);
+                }
+              }
+              setSavedLandlords(
+                (owners ?? []).map((o) => ({
+                  id: o.id,
+                  name: o.full_name ?? "Landlord",
+                  image: o.avatar_url ?? "",
+                  listings: countByOwner.get(o.id) ?? 0,
+                  rating: (() => {
+                    const rs = ratingByOwner.get(o.id) ?? [];
+                    return rs.length
+                      ? rs.reduce((a, b) => a + b, 0) / rs.length
+                      : 0;
+                  })(),
+                })),
+              );
+            }
+          }
         }
       } catch {
         /* empty */
@@ -149,6 +194,7 @@ export function useProfileListings(
                       ? "active"
                       : "leaving",
                 paymentStatus: "pending" as const,
+                bookingStatus: b.status ?? undefined,
                 propertyId:
                   b.rooms?.properties?.id ?? b.rooms?.property_id ?? undefined,
               })),
@@ -249,19 +295,41 @@ export function useProfileListings(
     [listingVisibility, showToast],
   );
 
+  /** Tenant cancels their own pending/approved application (guarded by
+   *  the guard_booking_decision trigger; landlord gets notified). */
+  const handleCancelBooking = useCallback(
+    async (bookingId: string) => {
+      const previous = tenantInfos;
+      setTenantInfos((prev) =>
+        prev.map((t) =>
+          t.id === bookingId
+            ? { ...t, status: "moved_out" as const, bookingStatus: "cancelled" }
+            : t,
+        ),
+      );
+      const { error } = await getSupabase()
+        .from("bookings")
+        .update({ status: "cancelled" })
+        .eq("id", bookingId);
+      if (error) {
+        setTenantInfos(previous);
+        showToast(error.message, "error");
+        return;
+      }
+      showToast("Application cancelled", "success");
+    },
+    [tenantInfos, showToast],
+  );
+
   const fetchMyListings = useCallback(async () => {
     if (!user) return;
     setLoadingListings(true);
-    const { getListings } = await import("../../lib/api/listings");
-    const { data } = await getListings();
     try {
-      const sb = getSupabase();
-      const { data: myProps } = await sb
-        .from("properties")
-        .select("id")
-        .eq("owner_id", user.id);
-      const myIds = new Set((myProps ?? []).map((x: OwnedPropertyRow) => x.id));
-      setMyListings((data || []).filter((l) => myIds.has(l.id)) as Listing[]);
+      // Includes archived listings so the visibility toggle can bring
+      // them back; property_cards only returns published ones.
+      const { getOwnerListings } = await import("../../lib/api/listings");
+      const { data } = await getOwnerListings(user.id);
+      setMyListings(data);
     } catch {
       setMyListings([]);
     }
@@ -308,6 +376,7 @@ export function useProfileListings(
     getTenantsForListing,
     handleOpenGallery,
     handleToggleListing,
+    handleCancelBooking,
     fetchMyListings,
   };
 }

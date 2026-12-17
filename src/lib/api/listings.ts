@@ -116,20 +116,32 @@ export async function getListings(params?: {
 export async function getListing(id: string) {
   try {
     const sb = getSupabase();
-    const [propRes, imagesRes, roomsRes, reviewsRes] = await Promise.all([
-      sb.from("properties").select("*").eq("id", id).maybeSingle(),
-      sb
-        .from("property_images")
-        .select("*")
-        .eq("property_id", id)
-        .order("sort_order"),
-      sb.from("rooms").select("*").eq("property_id", id),
-      sb
-        .from("reviews")
-        .select("*, profiles:reviewer_id(full_name, avatar_url)")
-        .eq("property_id", id)
-        .order("created_at", { ascending: false }),
-    ]);
+    const [propRes, imagesRes, roomsRes, reviewsRes, amenitiesRes] =
+      await Promise.all([
+        sb.from("properties").select("*").eq("id", id).maybeSingle(),
+        sb
+          .from("property_images")
+          .select("*")
+          .eq("property_id", id)
+          .order("sort_order"),
+        sb.from("rooms").select("*").eq("property_id", id),
+        sb
+          .from("reviews")
+          .select("*, profiles:reviewer_id(full_name, avatar_url)")
+          .eq("property_id", id)
+          .order("created_at", { ascending: false }),
+        sb
+          .from("property_amenities")
+          .select("amenities:amenity_id(name)")
+          .eq("property_id", id),
+      ]);
+    const amenityNames = (
+      (amenitiesRes.data ?? []) as Array<{
+        amenities?: { name: string } | null;
+      }>
+    )
+      .map((r) => r.amenities?.name)
+      .filter((n): n is string => Boolean(n));
     if (propRes.error) return { data: null, error: propRes.error.message };
     if (!propRes.data) return { data: null, error: null };
     const p = propRes.data;
@@ -165,17 +177,19 @@ export async function getListing(id: string) {
         : Promise.resolve({ data: [] as never[] }),
     ]);
     const owner = ownerRes.data;
-    const tenantBookings = (bookingsRes.data ?? []) as Array<{
-      id: string;
-      tenant_id: string;
-      move_in_date: string;
-      status: string;
-      profiles?: {
-        full_name?: string;
-        avatar_url?: string | null;
-        phone?: string | null;
-      } | null;
-    }>;
+    const tenantBookings = (
+      (bookingsRes.data ?? []) as Array<{
+        id: string;
+        tenant_id: string;
+        move_in_date: string;
+        status: string;
+        profiles?: {
+          full_name?: string;
+          avatar_url?: string | null;
+          phone?: string | null;
+        } | null;
+      }>
+    ).filter((b) => b.status !== "rejected" && b.status !== "cancelled");
     const listing: Listing = {
       id: p.id,
       title: p.title,
@@ -191,7 +205,16 @@ export async function getListing(id: string) {
         CATEGORY_LABEL[p.property_type as PropertyType] ??
         (p.property_type as string),
       date: `${available} available`,
-      amenities: [],
+      amenities: amenityNames,
+      rooms: (roomsRes.data ?? []).map((r) => ({
+        id: r.id,
+        name: r.name,
+        price: Number(r.monthly_price),
+        capacity: r.capacity ?? 1,
+        occupiedCount: r.occupied_count ?? 0,
+        status: r.status,
+      })),
+      isActive: p.status === "published",
       lat: p.lat ?? undefined,
       lng: p.lng ?? undefined,
       reviews: (reviewsRes.data ?? []).map((r) => ({
@@ -205,6 +228,7 @@ export async function getListing(id: string) {
         date: r.created_at,
         comment: r.comment,
         rating: r.rating_overall,
+        landlordReply: r.landlord_reply ?? undefined,
       })),
       ownerId: p.owner_id,
       reviewCount: p.review_count ?? reviewsRes.data?.length ?? 0,
@@ -281,7 +305,9 @@ export async function createListing(
         province: parts[3] ?? "",
         lat: listing.lat ?? null,
         lng: listing.lng ?? null,
-        status: "pending_review",
+        // Landlord-created listings go live immediately; the owner can
+        // hide them again with the profile visibility toggle (archived).
+        status: "published",
       })
       .select("*")
       .single();
@@ -291,16 +317,45 @@ export async function createListing(
         error: error?.message ?? "Failed to create listing",
       };
     // Price lives on rooms in the schema — create one room carrying it.
-    await sb.from("rooms").insert({
+    const { error: roomError } = await sb.from("rooms").insert({
       property_id: data.id,
       name: listing.title,
       room_type: "private",
-      capacity: 1,
+      capacity: Math.max(1, Math.floor(listing.capacity ?? 1)),
       monthly_price: listing.price,
-      deposit_amount: 0,
+      deposit_amount: Math.max(0, listing.depositAmount ?? 0),
       advance_months: listing.advancePaymentMonths ?? 0,
       status: "available",
     });
+    if (roomError) {
+      await sb.from("properties").delete().eq("id", data.id);
+      return { data: null, error: roomError.message };
+    }
+    // Persist amenity picks by linking existing amenity rows (the
+    // amenities table is admin-write reference data; the create form
+    // offers only real rows, so every pick resolves to a slug here).
+    const amenityNames = (listing.amenities ?? [])
+      .map((a) => a.trim())
+      .filter(Boolean);
+    if (amenityNames.length > 0) {
+      const slugify = (n: string) =>
+        n
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+      const { data: existing } = await sb
+        .from("amenities")
+        .select("id, slug")
+        .in("slug", amenityNames.map(slugify));
+      const bySlug = new Map((existing ?? []).map((a) => [a.slug, a.id]));
+      const links = amenityNames
+        .map((n) => bySlug.get(slugify(n)))
+        .filter((id): id is string => Boolean(id))
+        .map((amenity_id) => ({ property_id: data.id, amenity_id }));
+      if (links.length > 0) {
+        await sb.from("property_amenities").insert(links);
+      }
+    }
     const paths = galleryStoragePaths(listing.gallery, listing.image);
     if (paths.length) {
       await sb.from("property_images").insert(
@@ -383,6 +438,44 @@ export async function updateListing(id: string, updates: Partial<Listing>) {
     return {
       data: null,
       error: e instanceof Error ? e.message : "Failed to update listing",
+    };
+  }
+}
+
+/**
+ * Every listing the owner has — including drafts/archived ones that
+ * property_cards (published-only) hides. Used by landlord management
+ * pages so hidden listings stay editable and re-publishable.
+ */
+export async function getOwnerListings(ownerId: string) {
+  try {
+    const sb = getSupabase();
+    const { data: props, error } = await sb
+      .from("properties")
+      .select("id, status")
+      .eq("owner_id", ownerId)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false });
+    if (error) return { data: [] as Listing[], error: error.message };
+    const statusById = new Map((props ?? []).map((p) => [p.id, p.status]));
+    const details = await Promise.all(
+      (props ?? []).map((p) => getListing(p.id)),
+    );
+    const listings = details
+      .map((d, i) => {
+        const base = d.data;
+        if (!base) return null;
+        return {
+          ...base,
+          isActive: statusById.get((props ?? [])[i].id) === "published",
+        };
+      })
+      .filter((l): l is Listing & { isActive: boolean } => l !== null);
+    return { data: listings, error: null };
+  } catch (e) {
+    return {
+      data: [] as Listing[],
+      error: e instanceof Error ? e.message : "Failed to load your listings",
     };
   }
 }

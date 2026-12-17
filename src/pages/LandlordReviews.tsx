@@ -21,10 +21,15 @@ import { Modal } from "../components/ui/Modal";
 import { LandlordReviewsSkeleton } from "../components/skeleton/LandlordReviewsSkeleton";
 import { SkeletonBox } from "../components/skeleton/SkeletonPrimitives";
 import PageHeader from "../components/ui/PageHeader";
+import { useToast } from "../components/ToastProvider";
 
 export default function LandlordReviews() {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const { user, isLoading: authLoading } = useAuth();
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [savingReplyId, setSavingReplyId] = useState<string | null>(null);
 
   const [displayListings, setDisplayListings] = useState<Listing[]>([]);
   const [loadingListings, setLoadingListings] = useState(true);
@@ -87,10 +92,14 @@ export default function LandlordReviews() {
   const handleDeleteReview = useCallback(
     async (listingId: string, reviewId: string) => {
       setDeletingReview(reviewId);
-      try {
-        await getSupabase().from("reviews").delete().eq("id", reviewId);
-      } catch {
-        /* still remove locally below */
+      const { error } = await getSupabase()
+        .from("reviews")
+        .delete()
+        .eq("id", reviewId);
+      setDeletingReview(null);
+      if (error) {
+        showToast(error.message, "error");
+        return;
       }
       setDisplayListings((prev) =>
         prev.map((l) =>
@@ -99,9 +108,44 @@ export default function LandlordReviews() {
             : l,
         ),
       );
-      setDeletingReview(null);
+      showToast("Review deleted", "success");
     },
-    [],
+    [showToast],
+  );
+
+  const handleSaveReply = useCallback(
+    async (listingId: string, reviewId: string) => {
+      const text = replyText.trim();
+      if (!text) return;
+      setSavingReplyId(reviewId);
+      const { error } = await getSupabase()
+        .from("reviews")
+        .update({ landlord_reply: text.slice(0, 1500) })
+        .eq("id", reviewId);
+      setSavingReplyId(null);
+      if (error) {
+        showToast(error.message, "error");
+        return;
+      }
+      setDisplayListings((prev) =>
+        prev.map((l) =>
+          l.id === listingId
+            ? {
+                ...l,
+                reviews: l.reviews.map((r) =>
+                  r.id === reviewId
+                    ? { ...r, landlordReply: text.slice(0, 1500) }
+                    : r,
+                ),
+              }
+            : l,
+        ),
+      );
+      setReplyingTo(null);
+      setReplyText("");
+      showToast("Reply saved", "success");
+    },
+    [replyText, showToast],
   );
 
   const toggleListing = useCallback((listingId: string) => {
@@ -275,6 +319,77 @@ export default function LandlordReviews() {
                                   <p className="text-sm text-neutral-600 mt-1 leading-relaxed">
                                     {review.comment}
                                   </p>
+                                  {review.landlordReply && (
+                                    <div className="mt-2 rounded-xl bg-neutral-50 border border-neutral-100 px-3 py-2">
+                                      <p className="text-[11px] font-bold uppercase tracking-wide text-neutral-400">
+                                        Your reply
+                                      </p>
+                                      <p className="text-sm text-neutral-600">
+                                        {review.landlordReply}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {replyingTo === review.id ? (
+                                    <div className="mt-2 space-y-2">
+                                      <textarea
+                                        value={replyText}
+                                        onChange={(e) =>
+                                          setReplyText(e.target.value)
+                                        }
+                                        rows={3}
+                                        maxLength={1500}
+                                        placeholder="Write a reply…"
+                                        aria-label="Reply to review"
+                                        className="w-full px-3 py-2 rounded-xl border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#17294F]"
+                                      />
+                                      <div className="flex gap-2">
+                                        <button
+                                          type="button"
+                                          disabled={
+                                            savingReplyId === review.id ||
+                                            !replyText.trim()
+                                          }
+                                          onClick={() =>
+                                            void handleSaveReply(
+                                              listing.id,
+                                              review.id,
+                                            )
+                                          }
+                                          className="px-3 py-1.5 rounded-full bg-[#17294F] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                                        >
+                                          {savingReplyId === review.id
+                                            ? "Saving…"
+                                            : "Save reply"}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setReplyingTo(null);
+                                            setReplyText("");
+                                          }}
+                                          className="px-3 py-1.5 rounded-full border border-neutral-200 text-xs font-bold text-neutral-600 cursor-pointer"
+                                        >
+                                          Cancel
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setReplyingTo(review.id);
+                                        setReplyText(
+                                          review.landlordReply ?? "",
+                                        );
+                                      }}
+                                      className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#17294F] hover:underline cursor-pointer"
+                                    >
+                                      <MessageSquare size={12} />
+                                      {review.landlordReply
+                                        ? "Edit reply"
+                                        : "Reply"}
+                                    </button>
+                                  )}
                                 </div>
                                 <button
                                   onClick={() =>

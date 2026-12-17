@@ -30,10 +30,15 @@ export function LandlordModeToggle() {
   // applies no session itself; status flips via onAuthChange), so this
   // watches status + awaitingLandlord only — never the modal being open.
   useEffect(() => {
-    if (status === "landlord" && awaitingLandlord) {
+    if (status === "landlord") {
+      // A landlord account lands in landlord mode directly (persisting
+      // across reloads via the resolved role), not only after flipping
+      // the switch during this visit.
       setIsLandlord(true);
-      setAwaitingLandlord(false);
-      setGate("none");
+      if (awaitingLandlord) {
+        setAwaitingLandlord(false);
+        setGate("none");
+      }
     }
   }, [status, awaitingLandlord, setIsLandlord]);
 

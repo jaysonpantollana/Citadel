@@ -230,8 +230,14 @@ export default function Navbar() {
       <OnboardingFlow
         isOpen={isOnboardingOpen}
         onClose={() => setIsOnboardingOpen(false)}
-        onComplete={() => {
-          showToast("Welcome to CITADEL! Your profile has been created.");
+        onComplete={async (data) => {
+          const { saveOnboardingProfile } = await import("./OnboardingFlow");
+          const { error } = await saveOnboardingProfile(data);
+          if (error) {
+            showToast(error, "error");
+          } else {
+            showToast("Welcome to CITADEL! Your profile has been created.");
+          }
         }}
       />
       <CreateListingModal

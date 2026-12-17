@@ -214,7 +214,8 @@ describe("LandlordModeToggle", () => {
     renderToggle(fake);
     await awaitStatus("landlord");
 
-    await user.click(screen.getByRole("switch", { name: /Landlord Mode/ }));
+    // A resolved landlord session enables landlord mode on its own —
+    // no click or popup needed (returning landlords land in mode).
     await waitFor(() =>
       expect(screen.getByTestId("landlord-on")).toHaveTextContent("true"),
     );

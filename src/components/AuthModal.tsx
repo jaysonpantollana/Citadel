@@ -8,7 +8,8 @@ import { createPortal } from "react-dom";
 
 import { X, Mail, Eye, EyeOff, Lock } from "lucide-react";
 import { useAuth } from "../lib/AuthContext";
-import { OnboardingFlow } from "./OnboardingFlow";
+import { OnboardingFlow, saveOnboardingProfile } from "./OnboardingFlow";
+import { useNavigate } from "react-router-dom";
 import { useToast } from "./ToastProvider";
 import { FocusTrap } from "./ui/FocusTrap";
 
@@ -29,6 +30,8 @@ export function AuthModal({
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const navigate = useNavigate();
   const { signIn, signUp } = useAuth();
   const { showToast } = useToast();
   const [mounted, setMounted] = useState(false);
@@ -47,8 +50,17 @@ export function AuthModal({
     setIsLoading(true);
     try {
       if (!isLogin) {
-        await signUp(email, password);
+        const { needsConfirmation } = await signUp(email, password);
         setIsLoading(false);
+        if (needsConfirmation) {
+          // No session until the email is confirmed — onboarding would
+          // have nowhere to save, so tell the user to check their inbox.
+          setNotice(
+            "Account created! Check your email to confirm, then sign in.",
+          );
+          setIsLogin(true);
+          return;
+        }
         if (onSignUp) onSignUp();
         setShowOnboarding(true);
         return;
@@ -57,10 +69,14 @@ export function AuthModal({
       setIsLoading(false);
       if (onLogin) onLogin();
       onClose();
-      showToast('Hey there! Thanks for choosing CITADEL!');
+      showToast("Hey there! Thanks for choosing CITADEL!");
     } catch (err) {
       setIsLoading(false);
-      setError(err instanceof Error ? err.message : 'Authentication failed. Please try again.');
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Authentication failed. Please try again.",
+      );
     }
   };
 
@@ -100,13 +116,20 @@ export function AuthModal({
                 {error}
               </div>
             )}
+            {notice && (
+              <div className="p-3 bg-green-50 border border-green-100 text-green-700 text-sm rounded-xl">
+                {notice}
+              </div>
+            )}
             <div className="flex flex-col gap-3">
               <div className="relative">
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">
                   <Mail size={18} />
                 </div>
                 <input
-                  type="text"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
                   placeholder="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -135,6 +158,18 @@ export function AuthModal({
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
+              {isLogin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    navigate("/auth/forgot-password");
+                  }}
+                  className="self-end text-sm font-bold text-[#17294F] hover:underline cursor-pointer"
+                >
+                  Forgot password?
+                </button>
+              )}
             </div>
 
             <button
@@ -158,6 +193,7 @@ export function AuthModal({
               onClick={() => {
                 setIsLogin(!isLogin);
                 setError(null);
+                setNotice(null);
               }}
               className="font-bold text-[#17294F]"
             >
@@ -177,8 +213,13 @@ export function AuthModal({
           setShowOnboarding(false);
           onClose();
         }}
-        onComplete={() => {
-          showToast("Welcome to CITADEL! Your profile has been created.");
+        onComplete={async (data) => {
+          const { error } = await saveOnboardingProfile(data);
+          if (error) {
+            showToast(error, "error");
+          } else {
+            showToast("Welcome to CITADEL! Your profile has been created.");
+          }
           setShowOnboarding(false);
           onClose();
         }}

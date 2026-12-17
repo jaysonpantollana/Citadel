@@ -41,6 +41,21 @@ export interface Listing {
   isActive?: boolean;
   ownerId?: string;
   reviewCount?: number;
+  /** Rooms of the listing (booking picker + vacancy). */
+  rooms?: ListingRoom[];
+  /** Create-listing only: beds in the single room created with the listing. */
+  capacity?: number;
+  /** Create-listing only: deposit charged on the room. */
+  depositAmount?: number;
+}
+
+export interface ListingRoom {
+  id: string;
+  name: string;
+  price: number;
+  capacity: number;
+  occupiedCount: number;
+  status: string;
 }
 
 export interface Review {
@@ -50,6 +65,7 @@ export interface Review {
   date: string;
   comment: string;
   rating: number;
+  landlordReply?: string;
 }
 
 export interface LandlordSocials {
@@ -82,6 +98,8 @@ export interface TenantInfo {
   status: "active" | "leaving" | "moved_out";
   paymentStatus: "paid" | "pending" | "overdue";
   propertyId?: string;
+  /** Raw bookings.status (pending/approved/active/...) when known. */
+  bookingStatus?: string;
 }
 
 // @context: Listing category

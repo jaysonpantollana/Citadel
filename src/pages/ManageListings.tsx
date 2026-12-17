@@ -11,7 +11,6 @@ import { Star, MapPin, Edit, Users } from "lucide-react";
 import { EditListingModal } from "../components/EditListingModal";
 import { useNavigate } from "react-router-dom";
 import { Listing } from "../types";
-import { getSupabase } from "../lib/supabaseClient";
 import { ManageListingsSkeleton } from "../components/skeleton/ManageListingsSkeleton";
 
 export default function ManageListings() {
@@ -28,15 +27,9 @@ export default function ManageListings() {
   const fetchMyListings = useCallback(async () => {
     setLoading(true);
     try {
-      const sb = getSupabase();
-      const { data: myProps } = await sb
-        .from("properties")
-        .select("id")
-        .eq("owner_id", user!.id);
-      const myIds = new Set((myProps ?? []).map((x: { id: string }) => x.id));
-      const { getListings } = await import("../lib/api/listings");
-      const { data } = await getListings();
-      setListings((data || []).filter((l) => myIds.has(l.id)));
+      const { getOwnerListings } = await import("../lib/api/listings");
+      const { data } = await getOwnerListings(user!.id);
+      setListings(data);
     } catch {
       setListings([]);
     }
@@ -114,8 +107,16 @@ export default function ManageListings() {
                       <h2 className="text-2xl font-bold text-neutral-800 line-clamp-1">
                         {listing.title}
                       </h2>
-                      <span className="bg-neutral-800 text-white px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider shrink-0">
-                        Active Listing
+                      <span
+                        className={`px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider shrink-0 ${
+                          listing.isActive === false
+                            ? "bg-neutral-300 text-neutral-700"
+                            : "bg-neutral-800 text-white"
+                        }`}
+                      >
+                        {listing.isActive === false
+                          ? "Hidden"
+                          : "Active Listing"}
                       </span>
                     </div>
 
@@ -163,7 +164,10 @@ export default function ManageListings() {
                         <Edit size={18} />
                         Edit Listing
                       </button>
-                      <button className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#4CB051] text-white font-bold hover:bg-[#3f9443] transition">
+                      <button
+                        onClick={() => navigate("/landlord/tenants")}
+                        className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#4CB051] text-white font-bold hover:bg-[#3f9443] transition cursor-pointer"
+                      >
                         <Users size={18} />
                         Manage Tenants
                       </button>

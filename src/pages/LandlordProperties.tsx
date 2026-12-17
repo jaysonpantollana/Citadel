@@ -42,9 +42,10 @@ export default function LandlordProperties() {
         .select("id")
         .eq("owner_id", user.id);
       const myIds = new Set((myProps ?? []).map((x: { id: string }) => x.id));
-      const { getListings } = await import("../lib/api/listings");
-      const { data } = await getListings();
-      const mine = (data || []).filter((l) => myIds.has(l.id));
+      // Owner listings include archived/draft rows that the published-only
+      // property_cards view hides, so hidden listings stay manageable.
+      const { getOwnerListings } = await import("../lib/api/listings");
+      const { data: mine } = await getOwnerListings(user.id);
       setMyListings(mine);
       const { data: rooms } = await sb
         .from("rooms")

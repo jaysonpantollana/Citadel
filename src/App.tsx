@@ -34,6 +34,7 @@ import React, { Suspense, lazy } from "react";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { ThemeProvider } from "./lib/ThemeContext";
 import { AuthProvider } from "./lib/AuthContext";
+import { AuthProvider as ServiceAuthProvider } from "./lib/auth/AuthContext";
 import { LandlordProvider } from "./lib/LandlordContext";
 import { ToastProvider } from "./components/ToastProvider";
 import ErrorBoundary from "./components/errors/ErrorBoundary";
@@ -54,6 +55,7 @@ const LandlordReviews = lazy(() => import("./pages/LandlordReviews"));
 const ForgotPasswordPage = lazy(
   () => import("./pages/auth/ForgotPasswordPage"),
 );
+const LoginPage = lazy(() => import("./pages/auth/LoginPage"));
 const ResetPasswordPage = lazy(() => import("./pages/auth/ResetPasswordPage"));
 const ToRate = lazy(() => import("./pages/ToRate"));
 const LandlordProfile = lazy(() => import("./pages/LandlordProfile"));
@@ -123,6 +125,38 @@ export default function App() {
                       <Route
                         path="/manage-listings"
                         element={<ManageListings />}
+                      />
+                      <Route
+                        path="/auth/login"
+                        element={
+                          <ServiceAuthProvider>
+                            <LoginPage mode="tenant" />
+                          </ServiceAuthProvider>
+                        }
+                      />
+                      <Route
+                        path="/landlord/login"
+                        element={
+                          <ServiceAuthProvider>
+                            <LoginPage mode="landlord" />
+                          </ServiceAuthProvider>
+                        }
+                      />
+                      <Route
+                        path="/auth/register"
+                        element={
+                          <ServiceAuthProvider>
+                            <LoginPage mode="tenant" tab="register" />
+                          </ServiceAuthProvider>
+                        }
+                      />
+                      <Route
+                        path="/landlord/register"
+                        element={
+                          <ServiceAuthProvider>
+                            <LoginPage mode="landlord" tab="register" />
+                          </ServiceAuthProvider>
+                        }
                       />
                       <Route
                         path="/auth/forgot-password"
