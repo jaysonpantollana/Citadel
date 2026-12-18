@@ -24,16 +24,13 @@ interface EditListingModalProps {
   listing: Listing;
 }
 
-const CATEGORIES = ["boarding", "apartment", "pad", "condo", "shared"];
-const AMENITIES = [
-  "Wifi",
-  "Kitchen",
-  "AC",
-  "Washer",
-  "Free parking",
-  "Pool",
-  "Gym",
-  "Private bathroom",
+// Must match CATEGORY_LABEL in lib/api/listings.
+const CATEGORIES = [
+  "Boarding House",
+  "Apartment",
+  "Dormitory",
+  "House",
+  "Studio",
 ];
 
 export function EditListingModal({
@@ -50,10 +47,7 @@ export function EditListingModal({
   const [location, setLocation] = useState("");
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
-  const [availableAmenities, setAvailableAmenities] =
-    useState<string[]>(AMENITIES);
-  const [isAddingAmenity, setIsAddingAmenity] = useState(false);
-  const [newAmenityInput, setNewAmenityInput] = useState("");
+  const [availableAmenities, setAvailableAmenities] = useState<string[]>([]);
 
   // For images, we track existing URL strings and new File objects separately
   const [existingImages, setExistingImages] = useState<string[]>([]);
@@ -73,15 +67,26 @@ export function EditListingModal({
       setCategory(listing.category || CATEGORIES[0]);
       setSelectedAmenities(listing.amenities || []);
 
-      // Ensure any existing amenities not in the default list are added to availableAmenities
-      if (listing.amenities && listing.amenities.length > 0) {
-        const uniqueAmenities = Array.from(
-          new Set([...AMENITIES, ...listing.amenities]),
-        );
-        setAvailableAmenities(uniqueAmenities);
-      } else {
-        setAvailableAmenities(AMENITIES);
-      }
+      // Amenity choices are the real DB rows; the listing's current
+      // picks are merged in so nothing selected ever disappears.
+      const current = listing.amenities || [];
+      setAvailableAmenities(current);
+      void (async () => {
+        try {
+          const { getSupabase } = await import("../lib/supabaseClient");
+          const { data } = await getSupabase()
+            .from("amenities")
+            .select("name")
+            .order("sort_order");
+          if (data) {
+            setAvailableAmenities([
+              ...new Set([...data.map((a) => a.name), ...current]),
+            ]);
+          }
+        } catch {
+          /* keep current picks only */
+        }
+      })();
 
       setExistingImages(
         listing.gallery || (listing.image ? [listing.image] : []),
@@ -396,65 +401,6 @@ export function EditListingModal({
                     {amenity}
                   </button>
                 ))}
-                {isAddingAmenity ? (
-                  <div className="flex items-center gap-2">
-                    <input
-                      autoFocus
-                      type="text"
-                      value={newAmenityInput}
-                      onChange={(e) => setNewAmenityInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          if (
-                            newAmenityInput.trim() &&
-                            !availableAmenities.includes(newAmenityInput.trim())
-                          ) {
-                            setAvailableAmenities([
-                              ...availableAmenities,
-                              newAmenityInput.trim(),
-                            ]);
-                            setSelectedAmenities([
-                              ...selectedAmenities,
-                              newAmenityInput.trim(),
-                            ]);
-                          }
-                          setNewAmenityInput("");
-                          setIsAddingAmenity(false);
-                        } else if (e.key === "Escape") {
-                          setIsAddingAmenity(false);
-                        }
-                      }}
-                      className="px-3 py-1.75 border border-neutral-300 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#17294F] w-32"
-                      placeholder="New..."
-                      onBlur={() => {
-                        if (
-                          newAmenityInput.trim() &&
-                          !availableAmenities.includes(newAmenityInput.trim())
-                        ) {
-                          setAvailableAmenities([
-                            ...availableAmenities,
-                            newAmenityInput.trim(),
-                          ]);
-                          setSelectedAmenities([
-                            ...selectedAmenities,
-                            newAmenityInput.trim(),
-                          ]);
-                        }
-                        setNewAmenityInput("");
-                        setIsAddingAmenity(false);
-                      }}
-                    />
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setIsAddingAmenity(true)}
-                    className="px-4 py-2 rounded-full text-sm font-medium transition border border-dashed border-neutral-300 text-neutral-700 bg-neutral-50"
-                  >
-                    + Add
-                  </button>
-                )}
               </div>
             </div>
           </form>

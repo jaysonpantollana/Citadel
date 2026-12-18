@@ -277,6 +277,39 @@ export async function getListing(id: string) {
   }
 }
 
+/**
+ * Replaces a property's amenity links with the given names. The
+ * amenities table is admin-write reference data, and both listing
+ * forms offer only real rows, so names resolve to slugs here;
+ * unknown names are skipped rather than failing the save.
+ */
+async function syncPropertyAmenities(
+  sb: ReturnType<typeof getSupabase>,
+  propertyId: string,
+  names: string[],
+) {
+  const cleaned = names.map((n) => n.trim()).filter(Boolean);
+  const slugify = (n: string) =>
+    n
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  await sb.from("property_amenities").delete().eq("property_id", propertyId);
+  if (cleaned.length === 0) return;
+  const { data: existing } = await sb
+    .from("amenities")
+    .select("id, slug")
+    .in("slug", cleaned.map(slugify));
+  const bySlug = new Map((existing ?? []).map((a) => [a.slug, a.id]));
+  const links = cleaned
+    .map((n) => bySlug.get(slugify(n)))
+    .filter((id): id is string => Boolean(id))
+    .map((amenity_id) => ({ property_id: propertyId, amenity_id }));
+  if (links.length > 0) {
+    await sb.from("property_amenities").insert(links);
+  }
+}
+
 export async function createListing(
   listing: Omit<Listing, "id" | "date" | "reviews">,
 ) {
@@ -331,31 +364,7 @@ export async function createListing(
       await sb.from("properties").delete().eq("id", data.id);
       return { data: null, error: roomError.message };
     }
-    // Persist amenity picks by linking existing amenity rows (the
-    // amenities table is admin-write reference data; the create form
-    // offers only real rows, so every pick resolves to a slug here).
-    const amenityNames = (listing.amenities ?? [])
-      .map((a) => a.trim())
-      .filter(Boolean);
-    if (amenityNames.length > 0) {
-      const slugify = (n: string) =>
-        n
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "");
-      const { data: existing } = await sb
-        .from("amenities")
-        .select("id, slug")
-        .in("slug", amenityNames.map(slugify));
-      const bySlug = new Map((existing ?? []).map((a) => [a.slug, a.id]));
-      const links = amenityNames
-        .map((n) => bySlug.get(slugify(n)))
-        .filter((id): id is string => Boolean(id))
-        .map((amenity_id) => ({ property_id: data.id, amenity_id }));
-      if (links.length > 0) {
-        await sb.from("property_amenities").insert(links);
-      }
-    }
+    await syncPropertyAmenities(sb, data.id, listing.amenities ?? []);
     const paths = galleryStoragePaths(listing.gallery, listing.image);
     if (paths.length) {
       await sb.from("property_images").insert(
@@ -399,7 +408,12 @@ export async function updateListing(id: string, updates: Partial<Listing>) {
     if (updates.isActive !== undefined)
       patch.status = updates.isActive ? "published" : "archived";
     const paths = galleryStoragePaths(updates.gallery, updates.image);
-    if (Object.keys(patch).length === 0 && paths.length === 0) {
+    if (
+      Object.keys(patch).length === 0 &&
+      paths.length === 0 &&
+      updates.amenities === undefined &&
+      updates.price === undefined
+    ) {
       const existing = await getListing(id);
       return existing.data
         ? { data: existing.data, error: null }
@@ -420,6 +434,9 @@ export async function updateListing(id: string, updates: Partial<Listing>) {
         .from("rooms")
         .update({ monthly_price: updates.price })
         .eq("property_id", id);
+    }
+    if (updates.amenities !== undefined) {
+      await syncPropertyAmenities(sb, id, updates.amenities);
     }
     if (paths.length) {
       await sb.from("property_images").delete().eq("property_id", id);
