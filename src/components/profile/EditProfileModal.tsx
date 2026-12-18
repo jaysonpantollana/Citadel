@@ -75,6 +75,10 @@ interface Props {
   onTempBioChange: (v: string) => void;
   onTempIsOnlineChange: (v: boolean) => void;
   onTempOccupationChange: (v: string) => void;
+  tempPhone: string;
+  onTempPhoneChange: (v: string) => void;
+  tempAvatar: string;
+  onAvatarFile: (file: File) => void;
   onSave: () => void;
 }
 
@@ -95,6 +99,10 @@ export default function EditProfileModal({
   onTempBioChange,
   onTempIsOnlineChange,
   onTempOccupationChange,
+  tempPhone,
+  onTempPhoneChange,
+  tempAvatar,
+  onAvatarFile,
   onSave,
 }: Props) {
   if (!isOpen) return null;
@@ -133,6 +141,34 @@ export default function EditProfileModal({
         </div>
 
         <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto">
+          <div className="flex items-center gap-4">
+            {tempAvatar ? (
+              <img
+                src={tempAvatar}
+                alt="Profile"
+                className="w-16 h-16 rounded-full object-cover bg-neutral-100"
+              />
+            ) : (
+              <div className="w-16 h-16 rounded-full bg-[#17294F]/10 flex items-center justify-center text-[#17294F] text-xl font-bold">
+                {(tempName || "?").trim().charAt(0).toUpperCase()}
+              </div>
+            )}
+            <label className="cursor-pointer px-4 py-2.5 rounded-xl border border-neutral-300 text-sm font-bold text-neutral-700 hover:bg-neutral-50 transition-colors">
+              Change photo
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                aria-label="Upload profile photo"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) onAvatarFile(f);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </div>
+
           <div className="space-y-1.5 text-left">
             <label className="text-xs font-bold text-[#17294F] uppercase tracking-wider block">
               Full Name
@@ -143,6 +179,25 @@ export default function EditProfileModal({
               onChange={(e) => onTempNameChange(e.target.value)}
               required
               placeholder="Enter your name"
+              className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800"
+            />
+          </div>
+
+          <div className="space-y-1.5 text-left">
+            <label
+              htmlFor="edit-profile-phone"
+              className="text-xs font-bold text-[#17294F] uppercase tracking-wider block"
+            >
+              Phone (landlords: shown on your listings)
+            </label>
+            <input
+              id="edit-profile-phone"
+              type="tel"
+              name="phone"
+              autoComplete="tel"
+              value={tempPhone}
+              onChange={(e) => onTempPhoneChange(e.target.value)}
+              placeholder="e.g. +63 912 345 6789"
               className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#17294F] focus:border-transparent transition-all bg-neutral-100 focus:bg-white text-base font-medium text-neutral-800"
             />
           </div>

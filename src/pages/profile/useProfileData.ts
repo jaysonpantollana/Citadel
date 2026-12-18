@@ -33,9 +33,9 @@ const EMPTY_SOCIALS: Record<keyof LandlordSocials, string> = {
 // is the pre-migration fallback (identical to what this hook selected
 // before the extra-fields columns existed).
 const PROFILE_SELECT_WITH_EXTRAS =
-  "full_name, avatar_url, bio, facebook_url, instagram_url, x_url, tiktok_url, location, details, occupation, tags";
+  "full_name, avatar_url, phone, bio, facebook_url, instagram_url, x_url, tiktok_url, location, details, occupation, tags";
 const PROFILE_SELECT_LEGACY =
-  "full_name, avatar_url, bio, facebook_url, instagram_url, x_url, tiktok_url";
+  "full_name, avatar_url, phone, bio, facebook_url, instagram_url, x_url, tiktok_url";
 
 /** True when PostgREST/Postgres rejected a query for a missing column —
  *  e.g. the profile extra-fields migration has not been applied to this
@@ -61,6 +61,7 @@ export function useProfileData(user: LegacyUser | null) {
   const [profileDetails, setProfileDetails] = useState("");
   const [profileLocation, setProfileLocation] = useState("");
   const [profileAvatar, setProfileAvatar] = useState("");
+  const [profilePhone, setProfilePhone] = useState("");
   const [profileBio, setProfileBio] = useState("");
   const [profileTags, setProfileTags] = useState<string[]>([]);
   const [profileOccupation, setProfileOccupation] = useState("");
@@ -76,6 +77,8 @@ export function useProfileData(user: LegacyUser | null) {
   const [tempOccupation, setTempOccupation] = useState("");
   const [tempSocials, setTempSocials] =
     useState<Record<keyof LandlordSocials, string>>(EMPTY_SOCIALS);
+  const [tempPhone, setTempPhone] = useState("");
+  const [tempAvatar, setTempAvatar] = useState("");
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
 
   const occupationLabel = useMemo(() => {
@@ -123,6 +126,7 @@ export function useProfileData(user: LegacyUser | null) {
         if (!myProfile) return;
         if (myProfile.full_name) setProfileName(myProfile.full_name);
         if (myProfile.avatar_url) setProfileAvatar(myProfile.avatar_url);
+        if (myProfile.phone) setProfilePhone(myProfile.phone);
         if (myProfile.bio) setProfileBio(myProfile.bio);
         if (myProfile.location) setProfileLocation(myProfile.location);
         if (myProfile.details) setProfileDetails(myProfile.details);
@@ -152,7 +156,37 @@ export function useProfileData(user: LegacyUser | null) {
     setProfileTags(MOCK_PROFILE.tags);
   }, []);
 
+  /** Uploads a new avatar to the avatars bucket (owner folder policy)
+   *  and stages its public URL for the next profile save. */
+  const handleAvatarFile = async (file: File) => {
+    if (!user) {
+      showToast("Sign in to change your photo", "error");
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      showToast("Please choose an image file", "error");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("Image must be under 5 MB", "error");
+      return;
+    }
+    const sb = getSupabase();
+    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+    const { error } = await sb.storage.from("avatars").upload(path, file);
+    if (error) {
+      showToast(error.message, "error");
+      return;
+    }
+    const url = sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+    setTempAvatar(url);
+    showToast("Photo ready — save to apply", "success");
+  };
+
   const handleOpenEditProfile = () => {
+    setTempPhone(profilePhone);
+    setTempAvatar(profileAvatar);
     setTempName(profileName);
     setTempDetails(profileDetails);
     setTempLocation(profileLocation);
@@ -196,6 +230,8 @@ export function useProfileData(user: LegacyUser | null) {
     }
     const baseProfileUpdate = {
       full_name: tempName,
+      avatar_url: tempAvatar || null,
+      phone: tempPhone.trim() || null,
       bio: tempBio,
       facebook_url: tempSocials.facebook.trim() || null,
       instagram_url: tempSocials.instagram.trim() || null,
@@ -242,6 +278,8 @@ export function useProfileData(user: LegacyUser | null) {
       }
     }
     setProfileName(tempName);
+    setProfileAvatar(tempAvatar);
+    setProfilePhone(tempPhone);
     setProfileDetails(tempDetails);
     setProfileLocation(tempLocation);
     setProfileBio(tempBio);
@@ -285,5 +323,9 @@ export function useProfileData(user: LegacyUser | null) {
     setProfileSocials,
     handleOpenEditProfile,
     handleSaveProfile,
+    tempPhone,
+    setTempPhone,
+    tempAvatar,
+    handleAvatarFile,
   };
 }

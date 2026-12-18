@@ -254,6 +254,10 @@ export default function Profile() {
         setTempBio={profile.setTempBio}
         setTempIsOnline={profile.setTempIsOnline}
         setTempOccupation={profile.setTempOccupation}
+        tempPhone={profile.tempPhone}
+        setTempPhone={profile.setTempPhone}
+        tempAvatar={profile.tempAvatar}
+        onAvatarFile={(f) => void profile.handleAvatarFile(f)}
         handleSaveProfile={profile.handleSaveProfile}
         isLogoutModalOpen={isLogoutModalOpen}
         onCloseLogout={() => setIsLogoutModalOpen(false)}

@@ -32,11 +32,10 @@ test("/auth/forgot-password renders email form", async ({ page }) => {
 test("listing detail shows Apply to rent for signed-out (gated)", async ({
   page,
 }) => {
-  await page.goto("/");
-  const first = page.locator("a[href^='/listing/']").first();
-  await expect(first).toBeVisible({ timeout: 20000 });
-  await first.click();
-  await page.waitForURL(/\/listing\//);
+  await page.goto("/listing/10000000-0000-4000-8000-000000000001");
+  await expect(
+    page.getByRole("heading", { name: "Tibanga Transient House" }),
+  ).toBeVisible({ timeout: 20000 });
   await expect(
     page.getByRole("button", { name: /apply to rent/i }),
   ).toBeVisible({

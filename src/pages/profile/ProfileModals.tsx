@@ -47,6 +47,10 @@ interface ProfileModalsProps {
   setTempBio: (v: string) => void;
   setTempIsOnline: (v: boolean) => void;
   setTempOccupation: (v: string) => void;
+  tempPhone: string;
+  setTempPhone: (v: string) => void;
+  tempAvatar: string;
+  onAvatarFile: (file: File) => void;
   handleSaveProfile: () => void;
   isLogoutModalOpen: boolean;
   onCloseLogout: () => void;
@@ -98,6 +102,10 @@ export function ProfileModals(props: ProfileModalsProps) {
     setTempBio,
     setTempIsOnline,
     setTempOccupation,
+    tempPhone,
+    setTempPhone,
+    tempAvatar,
+    onAvatarFile,
     handleSaveProfile,
     isLogoutModalOpen,
     onCloseLogout,
@@ -154,6 +162,10 @@ export function ProfileModals(props: ProfileModalsProps) {
         onTempBioChange={setTempBio}
         onTempIsOnlineChange={setTempIsOnline}
         onTempOccupationChange={setTempOccupation}
+        tempPhone={tempPhone}
+        onTempPhoneChange={setTempPhone}
+        tempAvatar={tempAvatar}
+        onAvatarFile={onAvatarFile}
         onSave={handleSaveProfile}
       />
 

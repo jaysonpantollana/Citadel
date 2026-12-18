@@ -117,4 +117,56 @@ describe("useListingsFilter", () => {
     const { result } = renderHook(() => useListingsFilter([], defaultFilters));
     expect(result.current).toHaveLength(0);
   });
+
+  describe("budget range labels in search query", () => {
+    const boundaryListings: Listing[] = [
+      ...mockListings,
+      {
+        ...mockListings[0],
+        id: "4",
+        title: "Boundary Room",
+        price: 2000,
+        location: "Tibanga, Iligan City",
+      },
+    ];
+
+    it("filters by budget range label when used alone", () => {
+      const { result } = renderHook(() =>
+        useListingsFilter(mockListings, defaultFilters, "₱1k - ₱2k"),
+      );
+      expect(result.current.map((l) => l.id)).toEqual(["1"]);
+    });
+
+    it("applies budget range and remaining location text together", () => {
+      const { result } = renderHook(() =>
+        useListingsFilter(mockListings, defaultFilters, "Tibanga ₱1k - ₱2k"),
+      );
+      expect(result.current.map((l) => l.id)).toEqual(["1"]);
+    });
+
+    it("returns nothing when location matches but budget range excludes it", () => {
+      const { result } = renderHook(() =>
+        useListingsFilter(mockListings, defaultFilters, "Palao ₱1k - ₱2k"),
+      );
+      expect(result.current).toHaveLength(0);
+    });
+
+    it("supports the open-ended ₱10k+ range", () => {
+      const { result } = renderHook(() =>
+        useListingsFilter(mockListings, defaultFilters, "₱10k+"),
+      );
+      expect(result.current.map((l) => l.id)).toEqual(["3"]);
+    });
+
+    it("does not double-count the boundary price across adjacent ranges", () => {
+      const lower = renderHook(() =>
+        useListingsFilter(boundaryListings, defaultFilters, "₱1k - ₱2k"),
+      );
+      const upper = renderHook(() =>
+        useListingsFilter(boundaryListings, defaultFilters, "₱2k - ₱3k"),
+      );
+      expect(lower.result.current.map((l) => l.id)).toEqual(["1"]);
+      expect(upper.result.current.map((l) => l.id)).toEqual(["4"]);
+    });
+  });
 });
