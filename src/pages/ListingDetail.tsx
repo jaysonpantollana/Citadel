@@ -170,7 +170,7 @@ export default function ListingDetail() {
     return () => {
       cancelled = true;
     };
-  }, [user, listing?.id]);
+  }, [user, listing]);
 
   const handleToggleSave = () => {
     requireAuth(() => {

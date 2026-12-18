@@ -45,10 +45,6 @@ interface ProfileBookingRow {
   } | null;
 }
 
-interface OwnedPropertyRow {
-  id: string;
-}
-
 export function useProfileListings(
   user: LegacyUser | null,
   isLandlord: boolean,
