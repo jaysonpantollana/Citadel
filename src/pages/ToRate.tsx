@@ -3,8 +3,16 @@
 // @behavior: Shows reservation list with rating form (stars + comment); submitted ratings shown as review cards
 // @dependencies: lucide-react, useNavigate, BottomNav, ToastProvider, shared reservations
 
-import { useState, useEffect, lazy, Suspense } from "react";
-import { Star, MapPin, Send, Users, ChevronDown, User } from "lucide-react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import {
+  Star,
+  MapPin,
+  Send,
+  Users,
+  ChevronDown,
+  User,
+  Loader2,
+} from "lucide-react";
 
 import { useToast } from "../components/ToastProvider";
 const PhotoCarouselOverlay = lazy(() =>
@@ -97,18 +105,25 @@ export default function ToRate() {
   const [realAvatarUrl, setRealAvatarUrl] = useState("");
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loadingReservations, setLoadingReservations] = useState(true);
+  const [submittedIds, setSubmittedIds] = useState<Record<string, boolean>>({});
+  const [submittingIds, setSubmittingIds] = useState<Record<string, boolean>>(
+    {},
+  );
+  const submittingRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       try {
         const sb = getSupabase();
         const { data: userData } = await sb.auth.getUser();
-        if (!userData.user) return;
+        if (!userData.user || cancelled) return;
         const { data: myProfile } = await sb
           .from("profiles")
           .select("full_name, avatar_url")
           .eq("id", userData.user.id)
           .maybeSingle();
+        if (cancelled) return;
         if (myProfile?.avatar_url) setRealAvatarUrl(myProfile.avatar_url);
         if (myProfile?.full_name) setRealUserName(myProfile.full_name);
         else if (userData.user.email)
@@ -124,22 +139,16 @@ export default function ToRate() {
           const prop = b.rooms?.properties;
           const roomPropertyId = b.rooms?.property_id;
           if (!prop || !roomPropertyId) continue;
-          const [
-            { data: images },
-            { data: roomBookings },
-            { data: propertyRooms },
-          ] = await Promise.all([
-            sb
-              .from("property_images")
-              .select("*")
-              .eq("property_id", prop.id ?? roomPropertyId)
-              .order("sort_order"),
-            sb
-              .from("bookings")
-              .select("tenant_id, profiles:tenant_id(full_name, avatar_url)")
-              .eq("room_id", b.room_id),
-            sb.from("rooms").select("id").eq("property_id", roomPropertyId),
-          ]);
+          const [{ data: images }, { data: propertyRooms }] = await Promise.all(
+            [
+              sb
+                .from("property_images")
+                .select("*")
+                .eq("property_id", prop.id ?? roomPropertyId)
+                .order("sort_order"),
+              sb.from("rooms").select("id").eq("property_id", roomPropertyId),
+            ],
+          );
           const gallery = (images ?? []).map((i) => storageUrl(i.storage_path));
           const roomIds = (propertyRooms ?? []).map((r) => r.id);
           const { data: allBookings } = roomIds.length
@@ -148,7 +157,6 @@ export default function ToRate() {
                 .select("tenant_id, profiles:tenant_id(full_name, avatar_url)")
                 .in("room_id", roomIds)
             : { data: [] };
-          void roomBookings;
           mapped.push({
             id: prop.id ?? b.id,
             bookingId: b.id,
@@ -175,13 +183,17 @@ export default function ToRate() {
             }),
           });
         }
+        if (cancelled) return;
         setReservations(mapped);
       } catch {
         /* signed out / not configured */
       } finally {
-        setLoadingReservations(false);
+        if (!cancelled) setLoadingReservations(false);
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -238,6 +250,9 @@ export default function ToRate() {
       showToast("Please select a star rating", "error");
       return;
     }
+    if (submittingRef.current.has(propertyId)) return;
+    submittingRef.current.add(propertyId);
+    setSubmittingIds((prev) => ({ ...prev, [propertyId]: true }));
     try {
       const sb = getSupabase();
       const { data: userData } = await sb.auth.getUser();
@@ -261,12 +276,20 @@ export default function ToRate() {
         "error",
       );
       return;
+    } finally {
+      submittingRef.current.delete(propertyId);
+      setSubmittingIds((prev) => {
+        const next = { ...prev };
+        delete next[propertyId];
+        return next;
+      });
     }
     const anonymityText = data.isAnonymous ? " (Anonymous)" : "";
     showToast(
       `Rated "${propertyTitle}" — ${data.rating} star${data.rating > 1 ? "s" : ""}${anonymityText}`,
       "success",
     );
+    setSubmittedIds((prev) => ({ ...prev, [propertyId]: true }));
     setIsRatingExpanded((prev) => ({ ...prev, [propertyId]: false }));
   };
 
@@ -289,9 +312,9 @@ export default function ToRate() {
             No reservations to rate yet.
           </p>
         ) : (
-          reservations.slice(0, 1).map((res) => {
-            const submitted =
-              ratings[res.id]?.rating > 0 && ratings[res.id]?.comment;
+          reservations.map((res) => {
+            const submitted = Boolean(submittedIds[res.id]);
+            const submitting = Boolean(submittingIds[res.id]);
             const anon = isAnonymous[res.id] || false;
             const displayName = anon ? getAnonymousName(res.id) : realUserName;
             return (
@@ -441,6 +464,11 @@ export default function ToRate() {
                             delete next[res.id];
                             return next;
                           });
+                          setSubmittedIds((prev) => {
+                            const next = { ...prev };
+                            delete next[res.id];
+                            return next;
+                          });
                         }}
                         className="mt-3 text-xs font-semibold text-green-700 hover:text-green-900 underline cursor-pointer"
                       >
@@ -552,9 +580,15 @@ export default function ToRate() {
                       <div className="flex justify-center">
                         <button
                           onClick={() => handleSubmit(res.id, res.title)}
-                          className="flex items-center justify-center gap-2 px-8 py-3 bg-[#17294F] text-white text-sm font-bold rounded-2xl hover:bg-[#1e3466] transition-all cursor-pointer"
+                          disabled={submitting}
+                          aria-busy={submitting}
+                          className="flex items-center justify-center gap-2 px-8 py-3 bg-[#17294F] text-white text-sm font-bold rounded-2xl hover:bg-[#1e3466] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                         >
-                          <Send size={16} />
+                          {submitting ? (
+                            <Loader2 size={16} className="animate-spin" />
+                          ) : (
+                            <Send size={16} />
+                          )}
                           Submit Rating
                         </button>
                       </div>

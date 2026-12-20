@@ -287,27 +287,36 @@ async function syncPropertyAmenities(
   sb: ReturnType<typeof getSupabase>,
   propertyId: string,
   names: string[],
-) {
+): Promise<{ error: string | null }> {
   const cleaned = names.map((n) => n.trim()).filter(Boolean);
   const slugify = (n: string) =>
     n
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
-  await sb.from("property_amenities").delete().eq("property_id", propertyId);
-  if (cleaned.length === 0) return;
-  const { data: existing } = await sb
+  const { error: deleteError } = await sb
+    .from("property_amenities")
+    .delete()
+    .eq("property_id", propertyId);
+  if (deleteError) return { error: deleteError.message };
+  if (cleaned.length === 0) return { error: null };
+  const { data: existing, error: lookupError } = await sb
     .from("amenities")
     .select("id, slug")
     .in("slug", cleaned.map(slugify));
+  if (lookupError) return { error: lookupError.message };
   const bySlug = new Map((existing ?? []).map((a) => [a.slug, a.id]));
   const links = cleaned
     .map((n) => bySlug.get(slugify(n)))
     .filter((id): id is string => Boolean(id))
     .map((amenity_id) => ({ property_id: propertyId, amenity_id }));
   if (links.length > 0) {
-    await sb.from("property_amenities").insert(links);
+    const { error: insertError } = await sb
+      .from("property_amenities")
+      .insert(links);
+    if (insertError) return { error: insertError.message };
   }
+  return { error: null };
 }
 
 export async function createListing(
@@ -364,10 +373,18 @@ export async function createListing(
       await sb.from("properties").delete().eq("id", data.id);
       return { data: null, error: roomError.message };
     }
-    await syncPropertyAmenities(sb, data.id, listing.amenities ?? []);
+    const { error: amenitiesError } = await syncPropertyAmenities(
+      sb,
+      data.id,
+      listing.amenities ?? [],
+    );
+    if (amenitiesError) {
+      await sb.from("properties").delete().eq("id", data.id);
+      return { data: null, error: amenitiesError };
+    }
     const paths = galleryStoragePaths(listing.gallery, listing.image);
     if (paths.length) {
-      await sb.from("property_images").insert(
+      const { error: imagesError } = await sb.from("property_images").insert(
         paths.map((storage_path, i) => ({
           property_id: data.id,
           storage_path,
@@ -375,6 +392,10 @@ export async function createListing(
           is_cover: i === 0,
         })),
       );
+      if (imagesError) {
+        await sb.from("properties").delete().eq("id", data.id);
+        return { data: null, error: imagesError.message };
+      }
     }
     const full = await getListing(data.id);
     return {
@@ -430,17 +451,27 @@ export async function updateListing(id: string, updates: Partial<Listing>) {
         return { data: null, error: error?.message ?? "Listing not found" };
     }
     if (updates.price !== undefined) {
-      await sb
+      const { error: priceError } = await sb
         .from("rooms")
         .update({ monthly_price: updates.price })
         .eq("property_id", id);
+      if (priceError) return { data: null, error: priceError.message };
     }
     if (updates.amenities !== undefined) {
-      await syncPropertyAmenities(sb, id, updates.amenities);
+      const { error: amenitiesError } = await syncPropertyAmenities(
+        sb,
+        id,
+        updates.amenities,
+      );
+      if (amenitiesError) return { data: null, error: amenitiesError };
     }
     if (paths.length) {
-      await sb.from("property_images").delete().eq("property_id", id);
-      await sb.from("property_images").insert(
+      const { error: deleteError } = await sb
+        .from("property_images")
+        .delete()
+        .eq("property_id", id);
+      if (deleteError) return { data: null, error: deleteError.message };
+      const { error: insertError } = await sb.from("property_images").insert(
         paths.map((storage_path, i) => ({
           property_id: id,
           storage_path,
@@ -448,6 +479,7 @@ export async function updateListing(id: string, updates: Partial<Listing>) {
           is_cover: i === 0,
         })),
       );
+      if (insertError) return { data: null, error: insertError.message };
     }
     const full = await getListing(id);
     return { data: full.data, error: null };

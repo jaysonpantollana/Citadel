@@ -139,6 +139,8 @@ export function AuthProvider({ children, service }: AuthProviderProps) {
 
   // Guards setState against in-flight resolutions that finish after unmount.
   const mountedRef = useRef(true);
+  // Guards applySession against stale resolutions finishing out of order.
+  const generationRef = useRef(0);
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -153,6 +155,7 @@ export function AuthProvider({ children, service }: AuthProviderProps) {
   /** Presents a session (or its absence) as one of the four legal states. */
   const applySession = useCallback(
     async (session: AuthSession | null) => {
+      const generation = ++generationRef.current;
       if (!session) {
         setStateIfMounted(SIGNED_OUT);
         return;
@@ -160,7 +163,7 @@ export function AuthProvider({ children, service }: AuthProviderProps) {
       const resolved = await resolveProfile(session, (userId) =>
         svc.getProfile(userId),
       );
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || generation !== generationRef.current) return;
       if (!resolved) {
         setStateIfMounted(SIGNED_OUT);
         return;

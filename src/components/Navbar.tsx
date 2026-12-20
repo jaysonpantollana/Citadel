@@ -5,20 +5,52 @@
 // @behavior: User menu shows profile link, notifications, and logout options
 // @dependencies: useAuth, useToast, AuthModal, CreateListingModal, react-router-dom, motion, lucide-react
 
-import { useState, useRef, useEffect } from "react";
-import { Search, Globe, Menu, User, LogOut, Bell } from "lucide-react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Search, Menu, User, LogOut, Bell } from "lucide-react";
+import { getSupabase } from "../lib/supabaseClient";
 
 import { useAuth } from "../lib/AuthContext";
 import { AuthModal } from "./AuthModal";
 import { OnboardingFlow } from "./OnboardingFlow";
 import { CreateListingModal } from "./CreateListingModal";
 import { useToast } from "./ToastProvider";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
 
 export default function Navbar() {
   const { user, signOut } = useAuth();
-  const { showToast, openNotifications, notifications } = useToast();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+  const [dbUnread, setDbUnread] = useState(0);
+  const refreshUnread = useCallback(async () => {
+    if (!user) {
+      setDbUnread(0);
+      return;
+    }
+    try {
+      const { count } = await getSupabase()
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("is_read", false);
+      setDbUnread(count ?? 0);
+    } catch {
+      setDbUnread(0);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    void refreshUnread();
+  }, [refreshUnread]);
+
+  const openNotifications = () => {
+    setIsMenuOpen(false);
+    if (!user) {
+      setIsAuthModalOpen(true);
+      return;
+    }
+    navigate("/profile");
+  };
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
   const [isCreateListingOpen, setIsCreateListingOpen] = useState(false);
@@ -109,17 +141,11 @@ export default function Navbar() {
               className="hidden sm:flex relative p-3 bg-black/4 hover:bg-black/8 active:scale-[0.94] rounded-full transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
             >
               <Bell size={18} />
-              {notifications.length > 0 && (
+              {dbUnread > 0 && (
                 <span className="absolute top-2 right-2 w-4 h-4 bg-red-500 text-white text-[9px] font-bold flex items-center justify-center rounded-full border border-white">
-                  {notifications.length > 9 ? "9+" : notifications.length}
+                  {dbUnread > 9 ? "9+" : dbUnread}
                 </span>
               )}
-            </button>
-            <button
-              aria-label="Choose language"
-              className="hidden sm:block p-3 bg-black/4 hover:bg-black/8 active:scale-[0.94] rounded-full transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#17294F]"
-            >
-              <Globe size={18} />
             </button>
             <ThemeToggle />
             <button
@@ -149,12 +175,27 @@ export default function Navbar() {
                       </p>
                     </div>
                     <div className="py-2">
-                      <button className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition">
+                      <Link
+                        to="/profile"
+                        onClick={() => setIsMenuOpen(false)}
+                        className="block w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition"
+                      >
+                        Profile
+                      </Link>
+                      <Link
+                        to="/profile"
+                        onClick={() => setIsMenuOpen(false)}
+                        className="block w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition"
+                      >
                         Trips
-                      </button>
-                      <button className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition">
+                      </Link>
+                      <Link
+                        to="/profile"
+                        onClick={() => setIsMenuOpen(false)}
+                        className="block w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition"
+                      >
                         Wishlists
-                      </button>
+                      </Link>
                     </div>
                     <div className="py-2 border-t border-neutral-100">
                       <button
@@ -211,9 +252,13 @@ export default function Navbar() {
                     >
                       CITADEL your home
                     </button>
-                    <button className="w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition">
+                    <a
+                      href="mailto:support@citadel.com"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="block w-full text-left px-4 min-h-11 py-2.5 text-sm hover:bg-black/4 text-neutral-700 transition"
+                    >
                       Help
-                    </button>
+                    </a>
                   </>
                 )}
               </div>

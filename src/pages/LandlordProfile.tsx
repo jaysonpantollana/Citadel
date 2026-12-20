@@ -38,6 +38,15 @@ import ListingCard from "../components/ListingCard";
 import { LandlordProfileSkeleton } from "../components/skeleton/LandlordProfileSkeleton";
 import { SkeletonBox } from "../components/skeleton/SkeletonPrimitives";
 
+/** decodeURIComponent throws on malformed input (e.g. "%E0%A4%A"); fall back to the raw value. */
+function safeDecodeURIComponent(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 export default function LandlordProfile() {
   const { name } = useParams<{ name: string }>();
   const navigate = useNavigate();
@@ -51,68 +60,87 @@ export default function LandlordProfile() {
 
   useEffect(() => {
     document.title = name
-      ? `${decodeURIComponent(name)} | CITADEL`
+      ? `${safeDecodeURIComponent(name)} | CITADEL`
       : "Landlord | CITADEL";
   }, [name]);
 
   useEffect(() => {
     if (!name) return;
+    let cancelled = false;
     setLoading(true);
     setNotFound(false);
-    const decodedName = decodeURIComponent(name);
 
     (async () => {
-      const sb = getSupabase();
-      const { data: profile } = await sb
-        .from("public_profiles")
-        .select("id, full_name, avatar_url, is_verified, created_at")
-        .eq("full_name", decodedName)
-        .maybeSingle();
-      if (!profile) {
+      try {
+        const sb = getSupabase();
+        const decodedName = safeDecodeURIComponent(name);
+        const { data: profile } = await sb
+          .from("public_profiles")
+          .select("id, full_name, avatar_url, is_verified, created_at")
+          .eq("full_name", decodedName)
+          .maybeSingle();
+        if (cancelled) return;
+        if (!profile) {
+          setHostRow(null);
+          setListings([]);
+          setTenantCountsMap({});
+          setNotFound(true);
+          setLoading(false);
+          return;
+        }
+        setHostRow(profile as HostRow);
+        const { data: myProps } = await sb
+          .from("properties")
+          .select("id")
+          .eq("owner_id", profile.id);
+        const myIds = new Set((myProps ?? []).map((x: { id: string }) => x.id));
+        const { data } = await getListings();
+        if (cancelled) return;
+        const filtered = (data || []).filter((l) => myIds.has(l.id));
+        setListings(filtered);
+        const counts: Record<string, number> = {};
+        if (myIds.size > 0) {
+          const { data: rooms } = await sb
+            .from("rooms")
+            .select("id, property_id")
+            .in("property_id", [...myIds]);
+          const roomToProperty = new Map<string, string>(
+            (rooms ?? []).map(
+              (r: Pick<Room, "id" | "property_id">): [string, string] => [
+                r.id,
+                r.property_id,
+              ],
+            ),
+          );
+          const roomIds = (rooms ?? []).map(
+            (r: Pick<Room, "id" | "property_id">) => r.id,
+          );
+          if (roomIds.length > 0) {
+            const { data: bookings } = await sb
+              .from("bookings")
+              .select("room_id")
+              .in("room_id", roomIds);
+            for (const b of bookings ?? []) {
+              const pid = roomToProperty.get(b.room_id);
+              if (pid) counts[pid] = (counts[pid] ?? 0) + 1;
+            }
+          }
+        }
+        if (cancelled) return;
+        setTenantCountsMap(counts);
+        setLoading(false);
+      } catch {
+        if (cancelled) return;
+        setHostRow(null);
+        setListings([]);
+        setTenantCountsMap({});
         setNotFound(true);
         setLoading(false);
-        return;
       }
-      setHostRow(profile as HostRow);
-      const { data: myProps } = await sb
-        .from("properties")
-        .select("id")
-        .eq("owner_id", profile.id);
-      const myIds = new Set((myProps ?? []).map((x: { id: string }) => x.id));
-      const { data } = await getListings();
-      const filtered = (data || []).filter((l) => myIds.has(l.id));
-      setListings(filtered);
-      if (myIds.size > 0) {
-        const { data: rooms } = await sb
-          .from("rooms")
-          .select("id, property_id")
-          .in("property_id", [...myIds]);
-        const roomToProperty = new Map<string, string>(
-          (rooms ?? []).map(
-            (r: Pick<Room, "id" | "property_id">): [string, string] => [
-              r.id,
-              r.property_id,
-            ],
-          ),
-        );
-        const roomIds = (rooms ?? []).map(
-          (r: Pick<Room, "id" | "property_id">) => r.id,
-        );
-        if (roomIds.length > 0) {
-          const { data: bookings } = await sb
-            .from("bookings")
-            .select("room_id")
-            .in("room_id", roomIds);
-          const counts: Record<string, number> = {};
-          for (const b of bookings ?? []) {
-            const pid = roomToProperty.get(b.room_id);
-            if (pid) counts[pid] = (counts[pid] ?? 0) + 1;
-          }
-          setTenantCountsMap(counts);
-        }
-      }
-      setLoading(false);
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [name]);
 
   const hostInfo = useMemo(() => {

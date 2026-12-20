@@ -155,22 +155,24 @@ export default function ListingDetail() {
   };
 
   // Saved state comes from the favorites table, not component state.
+  const savedUserId = user?.id;
+  const savedListingId = listing?.id;
   useEffect(() => {
-    if (!user || !listing) return;
+    if (!savedUserId || !savedListingId) return;
     let cancelled = false;
     void (async () => {
       const { data } = await getSupabase()
         .from("favorites")
         .select("property_id")
-        .eq("user_id", user.id)
-        .eq("property_id", listing.id)
+        .eq("user_id", savedUserId)
+        .eq("property_id", savedListingId)
         .maybeSingle();
       if (!cancelled) setIsSaved(Boolean(data));
     })();
     return () => {
       cancelled = true;
     };
-  }, [user, listing]);
+  }, [savedUserId, savedListingId]);
 
   const handleToggleSave = () => {
     requireAuth(() => {
@@ -215,12 +217,14 @@ export default function ListingDetail() {
   );
   const isOwnListing = Boolean(listing && user && listing.ownerId === user.id);
 
+  const availableRoomIds = availableRooms.map((r) => r.id).join(",");
   useEffect(() => {
-    if (availableRooms.length > 0 && !applyRoomId) {
+    if (availableRooms.length === 0) return;
+    if (!applyRoomId || !availableRooms.some((r) => r.id === applyRoomId)) {
       setApplyRoomId(availableRooms[0].id);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listing?.id]);
+  }, [listing?.id, availableRoomIds]);
 
   const handleApplyClick = () => {
     requireAuth(() => setIsApplyOpen(true));
@@ -261,6 +265,7 @@ export default function ListingDetail() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setCurrentIndex(0);
   }, [id]);
 
   if (loading) {
